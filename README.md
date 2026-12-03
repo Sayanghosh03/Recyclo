@@ -1,6 +1,12 @@
-# Recyclo — React and Express frontend
+# Recyclo
 
-A full-stack recycling and recovered-materials marketplace prototype.
+A recycling and recovered-materials marketplace with a React storefront and an Express API.
+
+## Project structure
+
+- `client/` contains the Vite app and its public images. React Router pages live in `client/src/pages`, route definitions in `routes`, and shared state in `context`. Components are grouped under `common`, `layout`, `marketplace` and `home`.
+- `server/` contains the Express API, with endpoint wiring in `routes`, request handlers in `controllers`, and MongoDB schemas in `models`. `app.js` configures Express, and `server.js` connects to MongoDB and starts the listener.
+- The root npm workspace manages both packages with one lockfile. Directories for dashboards and future features are reserved for when those workflows are implemented.
 
 ## Prerequisites
 
@@ -10,7 +16,7 @@ A full-stack recycling and recovered-materials marketplace prototype.
 ## Local setup
 
 1. Run `npm install`.
-2. Copy `.env.example` to `.env`.
+2. Copy the root `.env.example` to `.env`.
 3. Set `MONGO_URI` and a strong `JWT_SECRET` in `.env`.
 4. Run `npm run dev:full`.
 5. Open `http://localhost:5173`. The API runs at `http://localhost:5000`.
@@ -22,7 +28,7 @@ The Express server automatically seeds the four demo products when the product c
 - `npm run dev` — Vite frontend only
 - `npm run dev:server` — Express API only
 - `npm run dev:full` — Frontend and API together
-- `npm run build` — Create the production frontend bundle
+- `npm run build` — Build the frontend into `client/dist`
 - `npm start` — Serve the built frontend and API from Express
 
 ## API
@@ -31,15 +37,21 @@ The Express server automatically seeds the four demo products when the product c
 - `GET /api/products`
 - `POST /api/requests/valuation`
 - `POST /api/requests/pickup`
+- `POST /api/requests/bulk-quote`
+- `POST /api/requests/electronics`
 - `POST /api/requests/contact`
+- `POST /api/requests/feedback`
 - `GET /api/tracking/:reference`
 - `POST /api/auth/register`
 - `POST /api/auth/login`
 - `GET /api/auth/me`
+- `PUT /api/auth/address`
 
 ## Routing
 
-React Router provides the website pages and a catch-all 404 route. Static hosts must rewrite unknown paths to `index.html`. In production, Express serves the built `dist` folder and falls back to `index.html` for website routes.
+React Router provides the website pages and a catch-all 404 route. The catalogue is available on the homepage and at `/shop`, with item pages at `/products/:id`. Static hosts must rewrite unknown paths to `index.html`. In production, Express serves `client/dist` and uses its `index.html` for client-side routes.
+
+The homepage uses scroll-driven photo layers and section reveals. The motion follows the visitor’s reduced-motion preference.
 
 ## Demo behavior
 

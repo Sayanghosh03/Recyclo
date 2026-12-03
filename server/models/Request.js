@@ -1,13 +1,15 @@
 import mongoose from 'mongoose';
 
 const requestSchema = new mongoose.Schema({
-    type: { type: String, enum: ['valuation', 'pickup', 'contact', 'feedback'], required: true },
+    type: { type: String, enum: ['valuation', 'pickup', 'contact', 'feedback', 'quotation'], required: true },
     reference: { type: String, required: true, unique: true, index: true },
     status: { type: String, enum: ['submitted', 'under_review', 'confirmed', 'completed', 'cancelled'], default: 'submitted' },
     name: { type: String, trim: true },
+    organization: { type: String, trim: true, maxlength: 160 },
     email: { type: String, trim: true, lowercase: true },
     phone: { type: String, trim: true },
     material: { type: String, trim: true },
+    deviceCondition: { type: String, enum: ['Working', 'Repairable'] },
     quantity: { type: String, trim: true },
     pinCode: { type: String, trim: true },
     address: { type: String, trim: true },
