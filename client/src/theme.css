@@ -14,7 +14,7 @@
     --theme-hover: #dce6ef;
     --theme-warm: #efe7dc;
     --theme-media: #ece8e2;
-    --theme-footer: #172433;
+    --theme-footer: #142b2b;
     --theme-landscape: #c6d5e2;
     --theme-field-border: #77899b;
     --theme-action: #283f55;
@@ -46,7 +46,7 @@
     --theme-hover: #33434b;
     --theme-warm: #273137;
     --theme-media: #2b373e;
-    --theme-footer: #0d1518;
+    --theme-footer: #142b2b;
     --theme-landscape: #43545c;
     --theme-field-border: #798b94;
     --theme-action: var(--copper);
@@ -180,3 +180,9 @@
     border-radius: .2rem;
     background: #fffdf9;
 }
+
+.site-utility,
+footer {
+    background: #1b2a38;
+}
+
