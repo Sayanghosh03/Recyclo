@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../../services/api';
 import Icon from '../common/Icon';
-import HomeFaq from './HomeFaq';
 
 const customerReviews = [
     {
@@ -218,8 +217,6 @@ export default function HomeSections() {
                     </tbody>
                 </table>
             </section>
-
-            <HomeFaq />
         </div>
     );
 }

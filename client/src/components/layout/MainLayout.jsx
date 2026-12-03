@@ -28,10 +28,10 @@ export default function MainLayout({ children }) {
         navigate(materialsUrl({ query, category, path: pathname === '/shop' ? '/shop' : '/' }));
     }
 
-    return <>
+    return <div className={isHome ? 'home-theme' : undefined}>
         <a className="skip" href="#main">Skip to content</a>
         <Navbar onSearch={search} user={user} checkingSession={checking} onSignOut={signOut} cartCount={cartCount} />
         <main id="main" className={isHome ? undefined : 'page-main'} ref={contentRef}>{children}</main>
         <Footer />
-    </>;
+    </div>;
 }

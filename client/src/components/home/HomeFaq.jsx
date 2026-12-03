@@ -77,8 +77,8 @@ export default function HomeFaq() {
             {topics.map(({ id, questions }, index) => (
                 <div className="home-faq-list" key={id} id={`faq-panel-${id}`} role="tabpanel"
                     aria-labelledby={`faq-tab-${id}`} hidden={index !== activeTopic}>
-                    {questions.map(([question, answer], order) => (
-                        <details key={question} name={`homepage-faq-${id}`} open={order === 0}>
+                    {questions.map(([question, answer]) => (
+                        <details key={question} name={`homepage-faq-${id}`}>
                             <summary>{question}<span className="home-faq-chevron"><Icon name="down" size={17} /></span></summary>
                             <div className="home-faq-answer"><p>{answer}</p></div>
                         </details>

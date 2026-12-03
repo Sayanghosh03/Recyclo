@@ -21,11 +21,21 @@ const refurbishedLinks = [
 
 const sellingLinks = [['Sell Waste', '/sell-waste'], ['How It Works', '/process']];
 
+function ThemeToggle({ dark, onToggle, mobile = false }) {
+    const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+
+    return <button className={`site-theme-toggle${mobile ? ' site-theme-toggle-mobile' : ''}`} type="button"
+        aria-label={label} title={label} onClick={onToggle}>
+        <Icon name={dark ? 'sun' : 'moon'} size={20} />
+    </button>;
+}
+
 export default function Navbar({ onSearch, user, checkingSession, onSignOut, cartCount }) {
     const { key, pathname, search } = useLocation();
     const filters = new URLSearchParams(pathname === '/' || pathname === '/shop' ? search : '');
     const [menuOpen, setMenuOpen] = useState(false);
     const [shopOpen, setShopOpen] = useState(false);
+    const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
     const toggleRef = useRef(null);
     const homeRef = useRef(null);
     const shopRef = useRef(null);
@@ -52,6 +62,17 @@ export default function Navbar({ onSearch, user, checkingSession, onSignOut, car
     function closeMenu() {
         setMenuOpen(false);
         setShopOpen(false);
+    }
+
+    function toggleTheme() {
+        const nextTheme = dark ? 'light' : 'dark';
+        document.documentElement.dataset.theme = nextTheme;
+        setDark(nextTheme === 'dark');
+        try {
+            localStorage.setItem('recyclo-theme', nextTheme);
+        } catch {
+            // Switching themes is still available for this visit.
+        }
     }
 
     return <header id="top" className="site-header">
@@ -94,6 +115,7 @@ export default function Navbar({ onSearch, user, checkingSession, onSignOut, car
                 onClick={() => { if (menuOpen) closeMenu(); else setMenuOpen(true); }}>
                 <Icon name={menuOpen ? 'close' : 'menu'} />
             </button>
+            <ThemeToggle dark={dark} onToggle={toggleTheme} mobile />
         </div>
         <nav className="site-navigation" id="site-navigation" data-open={menuOpen} aria-label="Main navigation"
             onKeyDown={event => {
@@ -149,6 +171,7 @@ export default function Navbar({ onSearch, user, checkingSession, onSignOut, car
                 <NavLink to="/process" onClick={closeMenu}>Our Process</NavLink>
                 <NavLink to="/about" onClick={closeMenu}>About Us</NavLink>
             </div>
+            <ThemeToggle dark={dark} onToggle={toggleTheme} />
         </nav>
     </header>;
 }

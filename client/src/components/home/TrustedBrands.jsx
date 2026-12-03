@@ -1,43 +1,62 @@
 import { Link } from 'react-router-dom';
-import Icon from '../common/Icon';
 
 const brandRows = [
     [
-        ['Raspberry Pi', 'chip', '#c51a4a'],
-        ['Radiomaster', 'radio', '#263238'],
-        ['SpeedyBee', 'chip', '#6b9d45'],
-        ['FlySky', 'layers', '#171717'],
-        ['Arduino', 'chip', '#00979d'],
-        ['T-MOTOR', 'recycle', '#1f5b75'],
-        ['DFRobot', 'robot', '#ef6c2d'],
-        ['YIHUA', 'metal', '#087b96'],
+        ['Reliance Industries', 'reliance.png'],
+        ['Tata', 'tata.png'],
+        ['Adani Group', 'adani.png'],
+        ['ONGC', 'ongc.png'],
+        ['Aditya Birla Group', 'aditya-birla.png'],
+        ['State Bank of India', 'sbi.png'],
+        ['L&T Power', 'lt-power.png'],
+        ['IndianOil', 'indianoil.png'],
+        ['Torrent Power', 'torrent-power.png'],
+        ['Intas Pharmaceuticals', 'intas.png'],
+        ['Lenovo', 'lenovo.png'],
+        ['Honda', 'honda.png'],
+        ['GSFC', 'gsfc.jpg'],
+        ['Amul', 'amul.png'],
+        ['Zydus Cadila', 'zydus-cadila.jpg'],
+        ['Sophos', 'sophos.png'],
+        ['Coca-Cola', 'coca-cola.png'],
+        ['Ford', 'ford.png'],
     ],
     [
-        ['BetaFPV', 'chip', '#1676be'],
-        ['RadioLink', 'radio', '#b91f27'],
-        ['Unitree', 'robot', '#303030'],
-        ['Pine64', 'chip', '#2d9cdb'],
-        ['VISHAY', 'metal', '#9c1c20'],
-        ['STMicroelectronics', 'chip', '#153e87'],
-        ['Xiaomi', 'boxes', '#f56a00'],
-        ['Dell Technologies', 'layers', '#007db8'],
+        ['Ola', 'ola.png'],
+        ['Apollo Tyres', 'apollo-tyres.png'],
+        ['Asian Paints', 'asian-paints.png'],
+        ['Novotel', 'novotel.png'],
+        ['Nirma', 'nirma.png'],
+        ['IIM Ahmedabad', 'iim-ahmedabad.png'],
+        ['Doordarshan', 'doordarshan.png'],
+        ['Punjab National Bank', 'pnb.png'],
+        ['Arvind', 'arvind.png'],
+        ['Milestone', 'milestone.png'],
+        ['Bacancy Systems', 'bacancy.png'],
+        ['Astral Pipes', 'astral-pipes.png'],
+        ['Canara Bank', 'canara-bank.png'],
+        ['Symphony', 'symphony.png'],
+        ['Bandhan Bank', 'bandhan-bank.png'],
+        ['McCain', 'mccain.png'],
+        ['Vadilal', 'vadilal.png'],
     ],
 ];
 
 export default function TrustedBrands() {
     return <section className="trusted-brands" aria-labelledby="trusted-brands-title">
         <div className="shell trusted-brands-heading">
-            <h2 id="trusted-brands-title" className="home-section-title">Our Featured Brands</h2>
+            <div>
+                <h2 id="trusted-brands-title" className="home-section-title">Our Trusted Brands</h2>
+                <p className="trusted-brands-caption">Illustrative brand showcase</p>
+            </div>
             <Link className="trusted-brands-view-all" to="/businesses">View All</Link>
         </div>
         <div className="trusted-brands-rows">
-            {brandRows.map((brands, rowIndex) => <div className="trusted-brands-row" key={brands[0][0]}>
+            {brandRows.map(brands => <div className="trusted-brands-row" key={brands[0][0]}>
                 <div className="trusted-brands-track">
                     {[0, 1].map(copy => <ul className="trusted-brands-list" key={copy} aria-hidden={copy === 1 || undefined}>
-                        {brands.map(([name, icon, color]) => <li className="trusted-brand-card" key={name}>
-                            <span className="trusted-brand-mark" style={{ '--brand-color': color }} aria-hidden="true">
-                                <Icon name={icon} size={24} />
-                            </span>
+                        {brands.map(([name, logo]) => <li className="trusted-brand-card" key={name}>
+                            <img className="trusted-brand-mark" src={`/images/brands/${logo}`} alt="" loading="lazy" decoding="async" />
                             <span className="trusted-brand-name">{name}</span>
                         </li>)}
                     </ul>)}

@@ -1,14 +1,16 @@
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import BusinessBanner from '../components/home/BusinessBanner';
-import CatalogueStats from '../components/home/CatalogueStats';
 import Categories from '../components/home/Categories';
 import FeaturedProducts from '../components/home/FeaturedProducts';
 import Hero from '../components/home/Hero';
+import HomeFaq from '../components/home/HomeFaq';
+import HomeFooterIllustration from '../components/home/HomeFooterIllustration';
 import HomeSections from '../components/home/HomeSections';
 import OffersCarousel from '../components/home/OffersCarousel';
+import RecoveryActions from '../components/home/RecoveryActions';
 import SellBanner from '../components/home/SellBanner';
 import TrustedBrands from '../components/home/TrustedBrands';
-import { filterCatalogue, refurbishedProducts } from '../features/products/catalogue';
+import { filterCatalogue } from '../features/products/catalogue';
 import useHomeMotion from '../hooks/useHomeMotion';
 
 export default function Home({ products, ...actions }) {
@@ -31,6 +33,10 @@ export default function Home({ products, ...actions }) {
             <HomeSections />
         </div>
         <TrustedBrands />
-        <CatalogueStats products={products} refurbishedCount={refurbishedProducts.length} />
+        <div className="shell home-end">
+            <RecoveryActions />
+            <HomeFaq />
+        </div>
+        <HomeFooterIllustration />
     </div>;
 }

@@ -4,5 +4,6 @@ import App from './App.jsx';
 import './tailwind.css';
 import './home.css';
 import './depth.css';
+import './theme.css';
 
 createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
