@@ -1,0 +1,292 @@
+/* Homepage hero and marketplace surfaces */
+body:has(.home-page) {
+    background: linear-gradient(180deg, #e8f6fc 0, #f8fbfb 13rem, #fff 48rem, #f1f7ed 76rem);
+}
+
+.home-page {
+    display: flow-root;
+}
+
+.home-storefront {
+    background: linear-gradient(0deg, #f5faf1, transparent 13rem);
+}
+
+.home-storefront > .shell {
+    padding-block-start: .4rem;
+}
+
+.home-landscape {
+    position: relative;
+    height: clamp(4rem, 6vw, 5.5rem);
+    margin-block-start: clamp(.8rem, 1.35vw, 1.4rem);
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.home-landscape::before,
+.home-landscape::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: clamp(1.55rem, 3vw, 2.65rem);
+}
+
+.home-landscape::before {
+    background: #e0f1db;
+    clip-path: polygon(0 12%, 3% 30%, 6% 41%, 10% 49%, 14% 60%, 19% 75%,
+        23% 80%, 27% 77%, 32% 65%, 37% 51%, 43% 38%, 49% 36%, 54% 41%,
+        59% 53%, 65% 66%, 70% 73%, 75% 70%, 80% 60%, 85% 47%, 90% 41%,
+        94% 47%, 97% 57%, 100% 69%, 100% 100%, 0 100%);
+}
+
+.home-landscape::after {
+    background: linear-gradient(90deg, #bce7b6, #c9ecc3 32%, #bbe6b4 54%, #c9ecc3);
+    clip-path: polygon(0 83%, 3% 83%, 6% 71%, 9% 52%, 12% 41%, 15% 40%,
+        18% 48%, 22% 63%, 26% 71%, 30% 76%, 35% 80%, 39% 72%, 44% 55%,
+        48% 43%, 52% 38%, 56% 41%, 61% 53%, 66% 67%, 71% 79%, 75% 84%,
+        79% 82%, 83% 73%, 88% 59%, 92% 51%, 95% 53%, 98% 63%, 100% 75%,
+        100% 100%, 0 100%);
+}
+
+.home-landscape-leaves {
+    position: absolute;
+    inset: 0 0 0 auto;
+    z-index: 1;
+    width: clamp(3.25rem, 7vw, 6.5rem);
+}
+
+.home-landscape-leaves span {
+    position: absolute;
+    right: 0;
+    width: 42%;
+    height: 44%;
+    border-radius: 0 100% 0 100%;
+    background: linear-gradient(44deg, transparent 48%, #e2f5c14d 50%, transparent 52%),
+        linear-gradient(145deg, #95c554, #4f973d 62%, #327529);
+    transform-origin: bottom right;
+}
+
+.home-landscape-leaves span:nth-child(1) {
+    top: 0;
+    right: -23%;
+    transform: rotate(-12deg);
+}
+
+.home-landscape-leaves span:nth-child(2) {
+    bottom: 15%;
+    right: -18%;
+    width: 48%;
+    transform: rotate(9deg);
+}
+
+.home-landscape-leaves span:nth-child(3) {
+    bottom: -9%;
+    right: -3%;
+    height: 37%;
+    transform: rotate(-33deg);
+}
+
+.home-page .hero {
+    display: flex;
+    min-height: clamp(20rem, 25vw, 23rem);
+    margin-top: 0;
+    border-radius: 1.25rem;
+    background: #14271d;
+    color: #fff;
+}
+
+.home-page .hero > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-position: right center;
+    z-index: -2;
+}
+
+.home-page .hero::after {
+    display: block;
+    background: linear-gradient(90deg, rgb(12 27 18 / .75), rgb(13 27 19 / .45) 43%, transparent 76%);
+}
+
+.home-page .hero-copy {
+    max-width: 64%;
+    padding: clamp(1.25rem, 3vw, 2.8rem) clamp(1.15rem, 5vw, 4.4rem);
+}
+
+.home-page .hero h1 {
+    font: 800 clamp(2rem, 3.8vw, 4rem) / 1.01 Georgia, serif;
+    letter-spacing: -.035em;
+}
+
+.home-page .hero h1 em {
+    color: #8ce879;
+}
+
+.home-page .hero p {
+    max-width: 31rem;
+    margin-top: .55rem;
+    font-size: clamp(1rem, 1.5vw, 1.22rem);
+    line-height: 1.35;
+}
+
+.home-page .hero-actions {
+    display: flex;
+    gap: .65rem;
+    margin-top: 1rem;
+}
+
+.home-page .hero :is(.lime, .outline) {
+    border: 1px solid #a9d3a6;
+    border-radius: 999px;
+}
+
+.home-page .hero .lime {
+    background: #197526;
+    color: #fff;
+}
+
+.home-page .hero .lime:hover {
+    background: #125d20;
+}
+
+.home-page .hero .outline {
+    color: #14571d;
+    background: #f4fbf0;
+}
+
+.home-page .hero .outline:hover {
+    background: #e0f1db;
+}
+
+.home-page .market {
+    margin-inline: .3rem;
+}
+
+.home-page :is(#materials-title, #refurbished-materials-title, #offers-title) {
+    color: #12233a;
+    font: 800 clamp(1.5rem, 2.35vw, 2rem) / 1.1 Georgia, serif;
+    letter-spacing: -.035em;
+}
+
+.home-page :is(#materials-title, #refurbished-materials-title, #offers-title)::after {
+    content: "";
+    display: block;
+    width: 2rem;
+    height: .22rem;
+    margin-top: .35rem;
+    background: #208539;
+}
+
+.home-page :is(#materials-title, #refurbished-materials-title) span {
+    color: #1a7a2b;
+}
+
+.home-page #refurbished-materials {
+    margin-top: clamp(1.4rem, 3vw, 2.4rem);
+}
+
+.home-page .section-head {
+    margin-bottom: .8rem;
+}
+
+.home-page .product {
+    background: #fff;
+    box-shadow: 0 .25rem .6rem rgb(18 35 58 / .10);
+}
+
+.home-page .product-image {
+    aspect-ratio: 2.5 / 1;
+}
+
+.home-page .product-image img {
+    object-position: center 84%;
+}
+
+.product-image-device {
+    background: #e5ede4;
+}
+
+.product-image-device img,
+.home-page .product-image-device img {
+    width: auto;
+    margin-inline: auto;
+    object-fit: contain;
+    object-position: center;
+    mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+
+.home-page .product-info {
+    padding: .9rem .85rem 1.15rem;
+}
+
+.home-page .product-info p {
+    margin: .15rem 0 .55rem;
+}
+
+.home-page .product-bottom button {
+    border-color: #d5ebd2;
+    border-radius: 999px;
+    background: #e5f6e1;
+}
+
+.home-page .product-bottom button:hover {
+    background: #d3edcc;
+}
+
+.home-page .offers-section {
+    margin: 1.05rem 0 .65rem;
+}
+
+.home-page .offer-frame {
+    padding: 0;
+    background: transparent;
+}
+
+.home-page .offers-track {
+    border: 1px solid #f0e8e2;
+    border-radius: 1rem;
+    box-shadow: 0 .25rem .6rem rgb(18 35 58 / .11);
+}
+
+.home-page .offer-content {
+    gap: .5rem;
+    padding: .85rem clamp(1rem, 4vw, 3.75rem);
+}
+
+.home-page .offer-content h3 {
+    font-size: clamp(1.25rem, 2.85vw, 2.6rem);
+}
+
+.home-page .offer-banner {
+    gap: .3rem;
+    padding: .36rem .65rem;
+}
+
+.home-page .offer-dot {
+    height: 1.8rem;
+}
+
+@media (min-width: 681px) {
+    .home-page .offer-media {
+        min-height: clamp(14rem, 15.5vw, 15.5rem);
+    }
+
+    .home-page .offer-content {
+        padding-block: 2.1rem;
+    }
+}
+
+@media (max-width: 760px) {
+    .home-page .hero-copy {
+        max-width: 100%;
+    }
+
+    .home-page .hero::after {
+        background: linear-gradient(90deg, rgb(10 24 15 / .9), rgb(10 24 15 / .64));
+    }
+
+    .home-page .product-image {
+        aspect-ratio: 1.72 / 1;
+    }
+}

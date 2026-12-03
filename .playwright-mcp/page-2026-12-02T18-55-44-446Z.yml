@@ -1,0 +1,383 @@
+- generic [ref=f4e2]:
+  - link "Skip to content" [ref=f4e3] [cursor=pointer]:
+    - /url: "#main"
+  - banner [ref=f4e4]:
+    - generic [ref=f4e6]:
+      - generic [ref=f4e7]: Collection service
+      - generic [ref=f4e10]: +91 98765 43210
+      - generic [ref=f4e13]: support@recyclo.example
+      - generic [ref=f4e16]:
+        - link "Track Pickup" [ref=f4e17] [cursor=pointer]:
+          - /url: /tracking?type=pickup
+        - link "Track Order" [ref=f4e18] [cursor=pointer]:
+          - /url: /tracking?type=order
+        - link "Help" [ref=f4e19] [cursor=pointer]:
+          - /url: /help
+    - generic [ref=f4e20]:
+      - link "Recyclo home" [ref=f4e21] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f4e22]:
+          - text: Recyclo
+          - generic [ref=f4e23]: WASTE TO RESOURCES
+      - search [ref=f4e24]:
+        - generic [ref=f4e27]: Search recovered materials
+        - textbox "Search recovered materials" [ref=f4e28]:
+          - /placeholder: Search recovered materials (e.g., copper, plastic, aluminium...)
+        - button "Search" [ref=f4e29] [cursor=pointer]
+      - generic [ref=f4e30]:
+        - link "Account" [ref=f4e31] [cursor=pointer]:
+          - /url: /account
+        - link "Cart, 0 items" [ref=f4e35] [cursor=pointer]:
+          - /url: /cart
+          - generic [ref=f4e38]: Cart
+          - generic [ref=f4e39]: "0"
+    - navigation "Main navigation" [ref=f4e40]:
+      - generic [ref=f4e41]:
+        - button "All Categories" [ref=f4e43] [cursor=pointer]
+        - link "Shop Materials" [ref=f4e48] [cursor=pointer]:
+          - /url: /
+        - link "Sell Waste" [ref=f4e51] [cursor=pointer]:
+          - /url: /sell-waste
+        - link "For Businesses" [ref=f4e54] [cursor=pointer]:
+          - /url: /businesses
+        - link "Our Process" [ref=f4e55] [cursor=pointer]:
+          - /url: /process
+        - link "About Us" [ref=f4e56] [cursor=pointer]:
+          - /url: /about
+        - link "Book Pickup" [ref=f4e57] [cursor=pointer]:
+          - /url: /pickup
+  - main [ref=f4e60]:
+    - generic [ref=f4e61]:
+      - region "Turn Recoverable Waste into Valuable Resources." [ref=f4e62]:
+        - img "Metal recycling and industrial recovery workshop" [ref=f4e63]
+        - generic [ref=f4e64]:
+          - generic [ref=f4e65]: Circular materials marketplace
+          - heading [level=1] [ref=f4e66]:
+            - text: Turn RecoverableWaste into
+            - emphasis [ref=f4e67]: Valuable Resources.
+          - paragraph [ref=f4e68]: Buy verified recovered materials or arrange responsible collection for unwanted electronics and industrial waste.
+          - generic [ref=f4e69]:
+            - link "Sell Waste" [ref=f4e70] [cursor=pointer]:
+              - /url: /sell-waste
+            - link "Shop Materials" [ref=f4e75] [cursor=pointer]:
+              - /url: /?category=
+        - generic [ref=f4e80]:
+          - strong [ref=f4e81]: 4.8/5
+          - generic [ref=f4e82]: Buyer & seller experience
+      - generic [ref=f4e83]:
+        - region "Browse material categories" [ref=f4e84]:
+          - button [ref=f4e85] [cursor=pointer]:
+            - strong [ref=f4e89]: Copper
+          - button [ref=f4e90] [cursor=pointer]:
+            - strong [ref=f4e94]: Plastic
+          - button [ref=f4e95] [cursor=pointer]:
+            - strong [ref=f4e99]: Aluminium
+          - button [ref=f4e100] [cursor=pointer]:
+            - strong [ref=f4e104]: Other Metals
+          - button [ref=f4e105] [cursor=pointer]:
+            - strong [ref=f4e109]: E-Waste
+          - button [ref=f4e110] [cursor=pointer]:
+            - strong [ref=f4e114]: More Materials
+        - region "Featured Materials" [ref=f4e115]:
+          - generic [ref=f4e116]:
+            - generic [ref=f4e117]:
+              - generic [ref=f4e118]: Fresh recovered stock
+              - heading "Featured Materials" [level=2] [ref=f4e119]
+              - paragraph [ref=f4e120]: Explore recovered materials for industrial and manufacturing use.
+            - button "View All Materials" [ref=f4e121] [cursor=pointer]
+          - generic [ref=f4e124]:
+            - article [ref=f4e125]:
+              - generic [ref=f4e126]:
+                - img "Recovered Copper" [ref=f4e127]
+                - 'button "Save to wishlist: Recovered Copper" [ref=f4e128] [cursor=pointer]'
+              - generic [ref=f4e131]:
+                - heading "Recovered Copper" [level=3] [ref=f4e132]
+                - paragraph [ref=f4e133]: Sorted, clean and ready for use
+                - generic [ref=f4e134]:
+                  - strong [ref=f4e135]: ₹820 / kg
+                  - button "Add to Cart" [ref=f4e136] [cursor=pointer]
+            - article [ref=f4e139]:
+              - generic [ref=f4e140]:
+                - img "Recycled Plastic (Pellets)" [ref=f4e141]
+                - 'button "Save to wishlist: Recycled Plastic (Pellets)" [ref=f4e142] [cursor=pointer]'
+              - generic [ref=f4e145]:
+                - heading "Recycled Plastic (Pellets)" [level=3] [ref=f4e146]
+                - paragraph [ref=f4e147]: Processed plastic for manufacturing
+                - generic [ref=f4e148]:
+                  - strong [ref=f4e149]: ₹62 / kg
+                  - button "Add to Cart" [ref=f4e150] [cursor=pointer]
+            - article [ref=f4e153]:
+              - generic [ref=f4e154]:
+                - img "Recovered Aluminium" [ref=f4e155]
+                - 'button "Save to wishlist: Recovered Aluminium" [ref=f4e156] [cursor=pointer]'
+              - generic [ref=f4e159]:
+                - heading "Recovered Aluminium" [level=3] [ref=f4e160]
+                - paragraph [ref=f4e161]: Aluminium scrap, sorted by grade
+                - generic [ref=f4e162]:
+                  - strong [ref=f4e163]: ₹210 / kg
+                  - button "Add to Cart" [ref=f4e164] [cursor=pointer]
+            - article [ref=f4e167]:
+              - generic [ref=f4e168]:
+                - img "Electronic Components" [ref=f4e169]
+                - 'button "Save to wishlist: Electronic Components" [ref=f4e170] [cursor=pointer]'
+              - generic [ref=f4e173]:
+                - heading "Electronic Components" [level=3] [ref=f4e174]
+                - paragraph [ref=f4e175]: Selected boards and reusable parts
+                - generic [ref=f4e176]:
+                  - strong [ref=f4e177]: ₹78 / kg
+                  - button "Add to Cart" [ref=f4e178] [cursor=pointer]
+          - paragraph [ref=f4e181]: Catalogue prices and promotions are illustrative.
+        - region "Offers & Bulk Deals" [ref=f4e182]:
+          - heading "Offers & Bulk Deals" [level=2] [ref=f4e183]
+          - generic [ref=f4e184]:
+            - generic [ref=f4e186]:
+              - group [aria-hidden] [ref=f4e187]:
+                - generic [ref=f4e189]:
+                  - generic [ref=f4e190]:
+                    - heading [level=3] [ref=f4e191]: Electronic components
+                    - paragraph [ref=f4e192]:
+                      - text: From
+                      - strong [ref=f4e193]: ₹78/kg
+                  - paragraph [ref=f4e195]:
+                    - text: Up to
+                    - strong [ref=f4e196]: 10%
+                    - text: Instant Discount
+              - group "1 of 4" [ref=f4e203]:
+                - generic [ref=f4e205]:
+                  - generic [ref=f4e206]:
+                    - heading "Bulk recovered copper" [level=3] [ref=f4e207]
+                    - paragraph [ref=f4e208]:
+                      - text: From
+                      - strong [ref=f4e209]: ₹820/kg
+                  - generic [ref=f4e210]:
+                    - paragraph [ref=f4e211]:
+                      - text: Up to
+                      - strong [ref=f4e212]: 10%
+                      - text: Instant Discount
+                    - generic [ref=f4e213]:
+                      - img "Axis Bank" [ref=f4e214]
+                      - img "Mastercard" [ref=f4e215]
+                      - img "J&K Bank" [ref=f4e216]
+                      - img "IndusInd Bank" [ref=f4e217]
+                      - img "Kotak Mahindra Bank" [ref=f4e218]
+              - group [aria-hidden] [ref=f4e219]:
+                - generic [ref=f4e221]:
+                  - generic [ref=f4e222]:
+                    - heading [level=3] [ref=f4e223]: Processed aluminium scrap
+                    - paragraph [ref=f4e224]:
+                      - text: From
+                      - strong [ref=f4e225]: ₹210/kg
+                  - paragraph [ref=f4e227]:
+                    - text: Up to
+                    - strong [ref=f4e228]: 10%
+                    - text: Instant Discount
+              - group [aria-hidden] [ref=f4e235]:
+                - generic [ref=f4e237]:
+                  - generic [ref=f4e238]:
+                    - heading [level=3] [ref=f4e239]: Recycled plastic pellets
+                    - paragraph [ref=f4e240]:
+                      - text: From
+                      - strong [ref=f4e241]: ₹62/kg
+                  - paragraph [ref=f4e243]:
+                    - text: Up to
+                    - strong [ref=f4e244]: 10%
+                    - text: Instant Discount
+              - group [aria-hidden] [ref=f4e251]:
+                - generic [ref=f4e253]:
+                  - generic [ref=f4e254]:
+                    - heading [level=3] [ref=f4e255]: Electronic components
+                    - paragraph [ref=f4e256]:
+                      - text: From
+                      - strong [ref=f4e257]: ₹78/kg
+                  - paragraph [ref=f4e259]:
+                    - text: Up to
+                    - strong [ref=f4e260]: 10%
+                    - text: Instant Discount
+              - group [aria-hidden] [ref=f4e267]:
+                - generic [ref=f4e269]:
+                  - generic [ref=f4e270]:
+                    - heading [level=3] [ref=f4e271]: Bulk recovered copper
+                    - paragraph [ref=f4e272]:
+                      - text: From
+                      - strong [ref=f4e273]: ₹820/kg
+                  - paragraph [ref=f4e275]:
+                    - text: Up to
+                    - strong [ref=f4e276]: 10%
+                    - text: Instant Discount
+            - group "Select an offer" [ref=f4e283]:
+              - button "Bulk recovered copper" [ref=f4e284] [cursor=pointer]
+              - button "Processed aluminium scrap" [ref=f4e285] [cursor=pointer]
+              - button "Recycled plastic pellets" [ref=f4e286] [cursor=pointer]
+              - button "Electronic components" [ref=f4e287] [cursor=pointer]
+      - generic [ref=f4e288]:
+        - generic [ref=f4e289]:
+          - img "Blue recycling bin marked with the recycling symbol" [ref=f4e290]
+          - generic [ref=f4e291]: Collection support
+        - generic [ref=f4e294]:
+          - generic [ref=f4e295]: For businesses & institutions
+          - heading [level=2] [ref=f4e296]:
+            - text: Request
+            - emphasis [ref=f4e297]: Bulk Collection
+          - paragraph [ref=f4e298]: Arrange collections for larger volumes of recovered materials, office equipment or institutional e-waste.
+          - link "Request Bulk Collection" [ref=f4e299] [cursor=pointer]:
+            - /url: /pickup
+      - generic [ref=f4e302]:
+        - generic [ref=f4e303]:
+          - region "What our customers say" [ref=f4e304]:
+            - heading "What our customers say" [level=2] [ref=f4e305]
+            - paragraph [ref=f4e306]: Sample reviews from the buyer and seller perspective.
+            - generic [ref=f4e307]:
+              - figure "Buyer perspective" [ref=f4e308]:
+                - generic [ref=f4e309]:
+                  - heading "Easy to find materials" [level=3] [ref=f4e310]
+                  - img "5 out of 5 stars" [ref=f4e311]: ★★★★★
+                - blockquote [ref=f4e312]:
+                  - paragraph [ref=f4e313]: I can browse the catalogue by material and see which grades and descriptions are relevant to my order.
+              - figure "Seller perspective" [ref=f4e317]:
+                - generic [ref=f4e318]:
+                  - heading "Clear pickup requests" [level=3] [ref=f4e319]
+                  - img "5 out of 5 stars" [ref=f4e320]: ★★★★★
+                - blockquote [ref=f4e321]:
+                  - paragraph [ref=f4e322]: Sharing the material, quantity and location in one request makes it easier to explain what needs collecting.
+              - figure "Buyer perspective" [ref=f4e326]:
+                - generic [ref=f4e327]:
+                  - heading "Useful pricing information" [level=3] [ref=f4e328]
+                  - img "4 out of 5 stars" [ref=f4e329]: ★★★★☆
+                - blockquote [ref=f4e330]:
+                  - paragraph [ref=f4e331]: Seeing indicative prices per kilogram gives me a starting point when I compare recovered materials.
+          - region "Share your experience" [ref=f4e335]:
+            - heading "Share your experience" [level=2] [ref=f4e336]
+            - paragraph [ref=f4e337]: Tell us what worked well and what we could improve.
+            - generic [ref=f4e338]:
+              - group "Your rating" [ref=f4e339]:
+                - generic [ref=f4e341]:
+                  - generic [ref=f4e342] [cursor=pointer]:
+                    - radio "1 star" [ref=f4e343]
+                    - generic [aria-hidden] [ref=f4e344]: ☆
+                  - generic [ref=f4e345] [cursor=pointer]:
+                    - radio "2 stars" [ref=f4e346]
+                    - generic [aria-hidden] [ref=f4e347]: ☆
+                  - generic [ref=f4e348] [cursor=pointer]:
+                    - radio "3 stars" [ref=f4e349]
+                    - generic [aria-hidden] [ref=f4e350]: ☆
+                  - generic [ref=f4e351] [cursor=pointer]:
+                    - radio "4 stars" [ref=f4e352]
+                    - generic [aria-hidden] [ref=f4e353]: ☆
+                  - generic [ref=f4e354] [cursor=pointer]:
+                    - radio "5 stars" [ref=f4e355]
+                    - generic [aria-hidden] [ref=f4e356]: ☆
+              - group "I am a" [ref=f4e357]:
+                - generic [ref=f4e359]:
+                  - generic [ref=f4e360] [cursor=pointer]:
+                    - radio "Buyer" [checked] [ref=f4e361]
+                    - generic [ref=f4e362]: Buyer
+                  - generic [ref=f4e363] [cursor=pointer]:
+                    - radio "Seller" [ref=f4e364]
+                    - generic [ref=f4e365]: Seller
+              - generic [ref=f4e366]:
+                - text: Your feedback
+                - textbox "Your feedback" [ref=f4e367]:
+                  - /placeholder: Tell us about your experience
+              - button "Submit feedback" [ref=f4e368] [cursor=pointer]
+        - region "What brands say" [ref=f4e369]:
+          - generic [ref=f4e370]:
+            - heading "What brands say" [level=2] [ref=f4e371]
+            - paragraph [ref=f4e372]: Sample perspectives from procurement and IT operations.
+          - figure "Procurement teams" [ref=f4e373]:
+            - text: “
+            - blockquote [ref=f4e374]:
+              - paragraph [ref=f4e375]: When we source recovered materials, we want clear specifications and a straightforward way to discuss volume and supply.
+          - figure "IT operations teams" [ref=f4e377]:
+            - text: “
+            - blockquote [ref=f4e378]:
+              - paragraph [ref=f4e379]: When equipment is ready to be retired, we need to share an inventory, discuss device handling and agree on a collection window.
+        - region "Why choose Recyclo for e-waste disposal?" [ref=f4e381]:
+          - generic [ref=f4e382]:
+            - heading "Why choose Recyclo for e-waste disposal?" [level=2] [ref=f4e383]
+            - paragraph [ref=f4e384]: Plan collection, explore recovery value and track your request in one place.
+            - img "Gloved hands sorting circuit boards and cables on a workbench" [ref=f4e385]
+          - generic [ref=f4e386]:
+            - generic [ref=f4e387]:
+              - generic [ref=f4e388]:
+                - term [ref=f4e389]:
+                  - generic [ref=f4e392]: Equipment and materials assessment
+                - definition [ref=f4e393]: Share the type, amount and condition of your electronics before arranging collection.
+              - generic [ref=f4e394]:
+                - term [ref=f4e395]:
+                  - generic [ref=f4e398]: Recovery and valuation
+                - definition [ref=f4e399]: Request an indicative valuation for equipment or components with potential recovery value.
+              - generic [ref=f4e400]:
+                - term [ref=f4e401]:
+                  - generic [ref=f4e404]: Bulk pickup planning
+                - definition [ref=f4e405]: Provide the site address, quantity and preferred date for an office or institutional collection.
+              - generic [ref=f4e406]:
+                - term [ref=f4e407]:
+                  - generic [ref=f4e410]: Request tracking
+                - definition [ref=f4e411]: Use your reference number to see updates on your pickup or valuation request.
+            - link "Request e-waste pickup" [ref=f4e412] [cursor=pointer]:
+              - /url: /pickup
+        - region "Frequently asked questions" [ref=f4e413]:
+          - generic [ref=f4e414]:
+            - heading "Frequently asked questions" [level=2] [ref=f4e415]
+            - paragraph [ref=f4e416]: Find answers about preparing and booking an e-waste collection.
+            - link "Contact Recyclo" [ref=f4e417] [cursor=pointer]:
+              - /url: /contact
+          - generic [ref=f4e418]:
+            - group [ref=f4e419]:
+              - generic "What types of electronics can I enquire about?" [ref=f4e420] [cursor=pointer]
+              - paragraph [ref=f4e423]:
+                - text: You can describe unwanted computers, circuit boards, cables and other electronic equipment in the
+                - link "pickup form" [ref=f4e424] [cursor=pointer]:
+                  - /url: /pickup
+                - text: . The team can confirm which items and quantities can be collected.
+            - group [ref=f4e425]:
+              - generic "Can I get value back from old electronics?" [ref=f4e426] [cursor=pointer]
+            - group [ref=f4e428]:
+              - generic "What if my devices contain sensitive data?" [ref=f4e429] [cursor=pointer]
+            - group [ref=f4e431]:
+              - generic "Can my business arrange a bulk or recurring collection?" [ref=f4e432] [cursor=pointer]
+            - group [ref=f4e434]:
+              - generic "Is pickup available in my area?" [ref=f4e435] [cursor=pointer]
+            - group [ref=f4e437]:
+              - generic "How do I track a pickup or valuation request?" [ref=f4e438] [cursor=pointer]
+  - contentinfo [ref=f4e440]:
+    - generic [ref=f4e441]:
+      - generic [ref=f4e442]:
+        - link "Recyclo home" [ref=f4e443] [cursor=pointer]:
+          - /url: /
+          - generic [ref=f4e444]:
+            - text: Recyclo
+            - generic [ref=f4e445]: WASTE TO RESOURCES
+        - paragraph [ref=f4e446]: Connecting waste collection, material recovery and supply for a circular economy.
+      - generic [ref=f4e447]:
+        - heading "Quick Links" [level=3] [ref=f4e448]
+        - link "Sell Waste" [ref=f4e449] [cursor=pointer]:
+          - /url: /sell-waste
+        - link "Buy Materials" [ref=f4e450] [cursor=pointer]:
+          - /url: /
+        - link "For Businesses" [ref=f4e451] [cursor=pointer]:
+          - /url: /businesses
+        - link "Our Process" [ref=f4e452] [cursor=pointer]:
+          - /url: /process
+      - generic [ref=f4e453]:
+        - heading "Contact" [level=3] [ref=f4e454]
+        - paragraph [ref=f4e455]: +91 98765 43210
+        - paragraph [ref=f4e458]: support@recyclo.example
+        - paragraph [ref=f4e461]: India
+      - generic [ref=f4e464]:
+        - heading "Follow Us" [level=3] [ref=f4e465]
+        - generic [ref=f4e466]:
+          - button "Facebook" [ref=f4e467]: f
+          - button "Instagram" [ref=f4e468]: ◎
+          - button "LinkedIn" [ref=f4e469]: in
+          - button "X" [ref=f4e470]: 𝕏
+          - button "YouTube" [ref=f4e471]: ▶
+    - generic [ref=f4e472]:
+      - generic [ref=f4e473]: © 2026 Recyclo. All rights reserved.
+      - generic [ref=f4e474]:
+        - link "Privacy Policy" [ref=f4e475] [cursor=pointer]:
+          - /url: /privacy
+        - link "Terms of Use" [ref=f4e476] [cursor=pointer]:
+          - /url: /terms
+        - link "Pickup Policy" [ref=f4e477] [cursor=pointer]:
+          - /url: /pickup-policy
