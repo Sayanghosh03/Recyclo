@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { submitCredentials } from '../services/authService';
+import { useState } from 'react';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import PageHero from '../components/layout/PageHero';
 
 function AddressForm({ address, onSave }) {
@@ -34,41 +33,16 @@ function AddressForm({ address, onSave }) {
     </form>;
 }
 
-export default function Account({ user, checkingSession, onSignIn, onSignOut, onSaveAddress }) {
+export default function Account({ user, checkingSession, onSignOut, onSaveAddress }) {
     const [params, setParams] = useSearchParams();
     const showAddress = params.get('view') === 'address';
-    const mode = params.get('mode') === 'register' ? 'register' : 'login';
-    const [pending, setPending] = useState(false);
-    const [error, setError] = useState(null);
-    const request = useRef(null);
 
-    useEffect(() => () => request.current?.abort(), []);
-
-    async function submit(event) {
-        event.preventDefault();
-        if (request.current || checkingSession) return;
-        const values = Object.fromEntries(new FormData(event.currentTarget));
-        const controller = new AbortController();
-        request.current = controller;
-        setError(null);
-        setPending(true);
-        try {
-            const result = await submitCredentials(mode, values, controller.signal);
-            if (!controller.signal.aborted) onSignIn(result);
-        } catch (err) {
-            if (!controller.signal.aborted) setError({ mode, message: err.message });
-        } finally {
-            if (request.current === controller) {
-                request.current = null;
-                if (!controller.signal.aborted) setPending(false);
-            }
-        }
+    if (!checkingSession && !user) {
+        const authMode = params.get('mode') === 'register' ? 'register' : 'login';
+        return <Navigate to="/" replace state={{ authMode, accountView: params.get('view') }} />;
     }
 
     function signOut() {
-        request.current?.abort();
-        request.current = null;
-        setPending(false);
         onSignOut();
         setParams({}, { replace: true });
     }
@@ -76,33 +50,12 @@ export default function Account({ user, checkingSession, onSignIn, onSignOut, on
     return <div className="account-page">
         <PageHero eyebrow="Account" title={showAddress ? 'My Address' : user ? 'Welcome, ' + user.name + '.' : 'Your Recyclo account.'} />
         <section className="shell page-section">
-            {checkingSession ? <p role="status">Checking your account…</p> : user && showAddress ? (
+            {checkingSession ? <p role="status">Checking your account…</p> : showAddress ? (
                 <AddressForm key={user.id} address={user.address} onSave={onSaveAddress} />
-            ) : user ? <div className="account-card">
+            ) : <div className="account-card">
                 <h2>{user.email}</h2>
                 <button className="outline-green" onClick={signOut}>Sign out</button>
-            </div> : <>
-                <div className="hero-actions">
-                    {['login', 'register'].map(option => <button type="button" className={mode === option ? 'lime' : 'outline-green'}
-                        key={option} disabled={pending} aria-pressed={mode === option}
-                        onClick={() => {
-                            setParams(current => {
-                                const next = new URLSearchParams(current);
-                                if (option === 'register') next.set('mode', 'register');
-                                else next.delete('mode');
-                                return next;
-                            }, { replace: true });
-                            setError(null);
-                        }}>{option === 'login' ? 'Sign in' : 'Create account'}</button>)}
-                </div>
-                <form className="site-form" onSubmit={submit}>
-                    {mode === 'register' && <label>Name<input name="name" autoComplete="name" required /></label>}
-                    <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-                    <label>Password<input name="password" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} minLength={8} required /></label>
-                    {error?.mode === mode && <p className="demo-note" role="alert">{error.message}</p>}
-                    <button className="lime" disabled={pending} type="submit">{pending ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
-                </form>
-            </>}
+            </div>}
         </section>
     </div>;
 }

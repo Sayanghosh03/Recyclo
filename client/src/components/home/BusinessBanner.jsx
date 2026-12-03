@@ -4,7 +4,8 @@ import Icon from '../common/Icon';
 export default function BusinessBanner() {
     return <section id="bulk" className="home-business" aria-labelledby="home-business-title">
         <div className="home-business-media">
-            <img src="/images/truck.webp" alt="Recycling collection truck" width="437" height="141" loading="lazy" />
+            <img src="/images/home/bulk-collection-truck.webp" alt="Green and white recycling collection truck"
+                width="1672" height="941" loading="lazy" decoding="async" />
         </div>
         <div className="home-business-copy" data-home-reveal>
             <p className="home-kicker"><Icon name="truck" size={19} /> For businesses and institutions</p>

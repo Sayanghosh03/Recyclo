@@ -27,7 +27,7 @@ import Wishlist from '../pages/Wishlist';
 
 export default function AppRoutes() {
     const { key } = useLocation();
-    const { user, checking, signIn, signOut, saveAddress } = useAuth();
+    const { user, checking, signOut, saveAddress } = useAuth();
     const { cart, changeQuantity } = useCart();
     const { favorites, toggleFavorite } = useWishlist();
     const [products, setProducts] = useState(fallbackProducts);
@@ -64,7 +64,7 @@ export default function AppRoutes() {
             <Route path="/about" element={<About />} />
             <Route path="/pickup" element={<Pickup />} />
             <Route path="/tracking" element={<Tracking key={key} />} />
-            <Route path="/account" element={<Account user={user} checkingSession={checking} onSignIn={signIn}
+            <Route path="/account" element={<Account user={user} checkingSession={checking}
                 onSignOut={signOut} onSaveAddress={saveAddress} />} />
             <Route path="/cart" element={<Cart entries={cart} onChangeQuantity={changeQuantity} />} />
             <Route path="/wishlist" element={<Wishlist products={allProducts} {...catalogueActions} />} />

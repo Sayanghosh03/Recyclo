@@ -30,7 +30,7 @@ function ThemeToggle({ dark, onToggle, mobile = false }) {
     </button>;
 }
 
-export default function Navbar({ onSearch, user, checkingSession, onSignOut, cartCount }) {
+export default function Navbar({ onSearch, user, checkingSession, onLogin, onSignOut, cartCount }) {
     const { key, pathname, search } = useLocation();
     const filters = new URLSearchParams(pathname === '/' || pathname === '/shop' ? search : '');
     const [menuOpen, setMenuOpen] = useState(false);
@@ -78,9 +78,9 @@ export default function Navbar({ onSearch, user, checkingSession, onSignOut, car
     return <header id="top" className="site-header">
         <div className="site-utility">
             <div className="shell site-utility-inner">
-                <span className="site-utility-tagline">Collect. Recover. Resell.</span>
-                <nav className="site-utility-links" aria-label="Support navigation">
-                    <Link to="/help" onClick={closeMenu}><Icon name="help" size={15} /> Help Centre</Link>
+                <Link className="site-utility-support" to="/help" onClick={closeMenu}><Icon name="help" size={15} /> Customer Support</Link>
+                <nav className="site-utility-links" aria-label="Quick links">
+                    <Link to="/businesses/bulk-order" onClick={closeMenu}>Bulk Orders</Link>
                     <Link to="/tracking?type=order" onClick={closeMenu}><Icon name="truck" size={15} /> Track Order</Link>
                 </nav>
             </div>
@@ -95,9 +95,10 @@ export default function Navbar({ onSearch, user, checkingSession, onSignOut, car
                 ) : user ? (
                     <AccountMenu key={key} user={user} onSignOut={onSignOut} />
                 ) : (
-                    <Link className="site-shortcut" to="/account" aria-label="Login" onClick={closeMenu}>
+                    <button className="site-shortcut" type="button" aria-label="Login" aria-haspopup="dialog"
+                        onClick={() => { closeMenu(); onLogin(); }}>
                         <Icon name="user" size={19} /><span className="site-shortcut-label">Login</span>
-                    </Link>
+                    </button>
                 )}
                 <Link className="site-shortcut" to="/wishlist" aria-label="Wishlist" title="Wishlist" onClick={closeMenu}>
                     <Icon name="heart" size={20} />

@@ -13,7 +13,6 @@
     --theme-tint: #e9eef3;
     --theme-hover: #dce6ef;
     --theme-warm: #efe7dc;
-    --theme-warm-deep: #e8dccf;
     --theme-media: #ece8e2;
     --theme-footer: #172433;
     --theme-landscape: #c6d5e2;
@@ -28,6 +27,7 @@
     --theme-rating-line: #ba8b62;
     --theme-rating-fill: #f6e3d1;
     --theme-error: #8d2828;
+    --heading-mark: #2f8459;
 }
 
 :root[data-theme="dark"] {
@@ -45,7 +45,6 @@
     --theme-tint: #28343b;
     --theme-hover: #33434b;
     --theme-warm: #273137;
-    --theme-warm-deep: #202a30;
     --theme-media: #2b373e;
     --theme-footer: #0d1518;
     --theme-landscape: #43545c;
@@ -60,6 +59,46 @@
     --theme-rating-line: #a87b53;
     --theme-rating-fill: #483225;
     --theme-error: #ffb9b1;
+    --heading-mark: #70b591;
+}
+
+:root:not([data-theme="dark"]) :is(.home-theme, .site-header, footer, .auth-dialog) {
+    --ink: #1b302e;
+    --muted: #4e625e;
+    --accent: #2e6257;
+    --line: #cbdad3;
+    --theme-surface: #fafcf8;
+    --theme-tint: #e4eee8;
+    --theme-hover: #d5e5dd;
+    --theme-footer: #142b2b;
+    --theme-field-border: #6b8b7e;
+    --theme-action: #1b623f;
+    --theme-action-hover: #154d33;
+    --theme-action-ink: #f8fffb;
+    --theme-focus: #2b6859;
+    --theme-toggle-icon: #2e6257;
+}
+
+.home-page :is(h1, h2)::after,
+.auth-dialog :is(.auth-form-panel h2, .auth-story h3)::after,
+.page-main :is(.page-hero h1, .section-head h2, .content-grid h2, .business-collection h2,
+    .electronics-options h2, .electronics-form-title, .process-hero h1, .process-intro h2,
+    .process-detail h3)::after {
+    display: block;
+    width: 2.35rem;
+    height: 3px;
+    margin-top: .54rem;
+    border-radius: 2px;
+    background: var(--heading-mark);
+    content: "";
+}
+
+:is(.home-hero, .page-hero, .process-hero) {
+    --heading-mark: #8cc6a4;
+}
+
+:is(.home-disposal-heading, .home-recovery, .process-intro) h2::after {
+    margin-inline: auto;
 }
 
 .site-navigation {
