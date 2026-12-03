@@ -12,6 +12,7 @@
         "preview": "vite preview"
     },
     "dependencies": {
+        "@tailwindcss/vite": "^4.3.5",
         "bcryptjs": "^3.0.3",
         "cors": "^2.8.6",
         "dotenv": "^18.0.10",
@@ -20,7 +21,8 @@
         "mongoose": "^9.13.1",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
-        "react-router-dom": "^7.18.7"
+        "react-router-dom": "^7.18.7",
+        "tailwindcss": "^4.3.5"
     },
     "devDependencies": {
         "@vitejs/plugin-react": "^4.4.0",
