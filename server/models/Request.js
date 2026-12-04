@@ -8,6 +8,8 @@ const requestSchema = new mongoose.Schema({
     organization: { type: String, trim: true, maxlength: 160 },
     email: { type: String, trim: true, lowercase: true },
     phone: { type: String, trim: true },
+    relatedReference: { type: String, trim: true, maxlength: 80 },
+    preferredContact: { type: String, enum: ['', 'email', 'phone', 'whatsapp'], trim: true },
     material: { type: String, trim: true },
     deviceCondition: { type: String, enum: ['Working', 'Repairable'] },
     quantity: { type: String, trim: true },

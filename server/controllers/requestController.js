@@ -3,12 +3,13 @@ import { reference } from '../utils/requestReference.js';
 
 export async function createContactRequest(req, res, next) {
     try {
-        const { name, email, topic, message } = req.body;
+        const { name, email, topic, message, phone, organization, relatedReference, address, preferredContact } = req.body;
         if (!name || !email || !message) {
             return res.status(400).json({ message: 'Name, email and message are required.' });
         }
         const created = await Request.create({
-            type: 'contact', reference: reference('CT'), status: 'submitted', name, email, topic, message,
+            type: 'contact', reference: reference('CT'), status: 'submitted',
+            name, email, topic, message, phone, organization, relatedReference, address, preferredContact,
         });
         res.status(201).json({ reference: created.reference, status: created.status, message: 'Contact request received.' });
     } catch (error) {
