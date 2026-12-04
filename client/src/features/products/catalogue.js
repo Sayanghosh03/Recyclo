@@ -44,7 +44,7 @@ export function materialsUrl({ query = '', category = '', anchor = 'materials', 
 
 const categoryOrder = ['E-Waste', 'Plastic', 'Aluminium', 'Copper'];
 
-export function filterCatalogue(products, query, category) {
+/*export function filterCatalogue(products, query, category) {
     const searchTerm = query.toLowerCase().trim();
     const matches = item => matchesMaterialCategory(item.category, category) &&
         (!searchTerm || `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(searchTerm));
@@ -57,4 +57,28 @@ export function filterCatalogue(products, query, category) {
         items: products.filter(matches).sort((first, second) => rank(first.category) - rank(second.category)),
         refurbishedItems: refurbishedProducts.filter(matches),
     };
+}*/
+
+
+export function filterCatalogue(products, query, category, accountType = 'individual') {
+    const searchTerm = query.toLowerCase().trim();
+
+    const matches = item => matchesMaterialCategory(item.category, category) &&
+        (!searchTerm || `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(searchTerm));
+
+    function rank(name) {
+        const position = categoryOrder.indexOf(name);
+        return position === -1 ? categoryOrder.length : position;
+    }
+
+    return {
+        items: products.filter(matches).sort(
+            (first, second) => rank(first.category) - rank(second.category)
+        ),
+
+        refurbishedItems: accountType === 'business'
+            ? []
+            : refurbishedProducts.filter(matches),
+    };
 }
+

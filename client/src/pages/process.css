@@ -36,7 +36,33 @@
 }
 
 .process-journey {
+    position: relative;
+    isolation: isolate;
     padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.process-journey::before {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    left: 50%;
+    width: 100vw;
+    transform: translateX(-50%);
+    clip-path: inset(0);
+    background-image:
+        linear-gradient(rgb(255 253 249 / 50%), rgb(255 253 249 / 50%)),
+        url("/images/process/park-journey-bg.jpg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    content: "";
+    filter: blur(3px);
+}
+
+:root[data-theme="dark"] .process-journey::before {
+    background-image:
+        linear-gradient(rgb(24 33 38 / 58%), rgb(24 33 38 / 58%)),
+        url("/images/process/park-journey-bg.jpg");
 }
 
 .process-intro {
@@ -197,6 +223,194 @@
     background: var(--theme-action);
 }
 
+/* =========================================
+   E-WASTE OUTCOMES
+========================================= */
+
+.process-outcomes {
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.process-outcome-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 1.5rem);
+    max-width: 70rem;
+    margin: clamp(1.5rem, 4vw, 3rem) auto 0;
+}
+
+.process-outcome-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--media-radius);
+    background: var(--theme-surface);
+    box-shadow: 0 .2rem .75rem rgb(8 24 18 / .07);
+}
+
+.process-outcome-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+}
+
+.process-outcome-copy {
+    padding: clamp(1rem, 2vw, 1.4rem);
+}
+
+.process-outcome-copy h3 {
+    margin: 0 0 .55rem;
+    font-size: clamp(1.15rem, 2vw, 1.4rem);
+    font-weight: 760;
+    line-height: 1.2;
+}
+
+.process-outcome-copy p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.process-benefits {
+    padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.process-benefit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 7vw, 6rem);
+    max-width: 58rem;
+    margin: clamp(1.5rem, 4vw, 3rem) auto 0;
+}
+
+.process-benefit-card {
+    min-width: 0;
+}
+
+.process-benefit-card svg {
+    margin-bottom: .65rem;
+    color: var(--accent);
+}
+
+.process-benefit-card h3 {
+    margin: 0 0 .4rem;
+    font-size: 1.15rem;
+    font-weight: 760;
+    line-height: 1.25;
+}
+
+.process-benefit-card p {
+    margin: 0;
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+.process-cta {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    min-height: 22rem;
+    margin-top: clamp(2rem, 5vw, 4rem);
+    padding: clamp(2rem, 6vw, 4rem) 1rem;
+    overflow: hidden;
+}
+
+.process-cta::before {
+    position: absolute;
+    z-index: -1;
+    inset: -.5rem;
+    background-image:
+        linear-gradient(rgb(8 24 18 / 58%), rgb(8 24 18 / 58%)),
+        url("/images/process/process-cta-bg.jpg");
+    background-position: center;
+    background-size: cover;
+    content: "";
+    filter: blur(3px);
+}
+
+.process-cta-banner {
+    width: min(100%, 72rem);
+    padding: clamp(1.5rem, 4vw, 2.5rem) 0;
+    color: #ffffff;
+    text-align: left;
+}
+
+.process-cta-eyebrow {
+    margin: 0 0 .65rem;
+    color: #c3e8ce;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.process-cta-banner h2 {
+    max-width: 22ch;
+    margin: 0;
+    font-size: clamp(2rem, 4.5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.08;
+    text-wrap: balance;
+}
+
+.process-cta-banner p:not(.process-cta-eyebrow) {
+    max-width: 52ch;
+    margin: .8rem 0 1.4rem;
+    color: rgb(255 255 255 / 90%);
+    line-height: 1.55;
+}
+
+.process-cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: .75rem;
+}
+
+.process-cta-actions a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.9rem;
+    padding: .65rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: .6rem;
+    font-weight: 750;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.process-cta-primary {
+    background: #27834a;
+    color: #ffffff;
+}
+
+.process-cta-primary:hover {
+    background: #1e6c3c;
+}
+
+.process-cta-secondary {
+    border-color: #ffffff;
+    background: #ffffff;
+    color: #20372b;
+}
+
+.process-cta-secondary:hover {
+    background: #edf7f0;
+}
+
+.process-cta-actions a:focus-visible {
+    outline: 3px solid #c3e8ce;
+    outline-offset: 3px;
+}
+
+@media (max-width: 56rem) {
+    .process-outcome-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 42rem) {
     .process-layout {
         grid-template-columns: minmax(0, 1fr);
@@ -205,5 +419,25 @@
 
     .process-cycle {
         width: min(100%, 20rem);
+    }
+
+    .process-outcome-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 27rem;
+    }
+
+    .process-benefit-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 27rem;
+    }
+}
+
+@media (max-width: 28rem) {
+    .process-cta-actions {
+        flex-direction: column;
+    }
+
+    .process-cta-actions a {
+        width: 100%;
     }
 }
