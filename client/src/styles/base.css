@@ -1,0 +1,110 @@
+:root {
+    --site-gutter: clamp(.625rem, 1.45vw, 1.75rem);
+    --site-width: min(128rem, calc(100% - 2 * var(--site-gutter)));
+    --media-radius: clamp(.95rem, 1.35vw, 1.55rem);
+    font-family: Inter, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--theme-page);
+    font-synthesis: none
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0
+}
+
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 20px
+}
+
+button,
+input {
+    font: inherit
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent
+}
+
+button {
+    cursor: pointer;
+    color: inherit
+}
+
+button {
+    border: 0;
+    background: none
+}
+
+a {
+    color: inherit;
+    text-decoration: none
+}
+
+img {
+    display: block;
+    max-width: 100%
+}
+
+h1,
+h2,
+h3,
+p {
+    margin: 0
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+    outline: 3px solid var(--theme-focus);
+    outline-offset: 3px
+}
+
+button,
+a {
+    transition: background .15s, color .15s
+}
+
+svg {
+    flex-shrink: 0
+}
+
+.shell {
+    width: var(--site-width);
+    margin: auto
+}
+
+.sr-only,
+.skip {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%)
+}
+
+.skip:focus {
+    clip-path: none;
+    width: auto;
+    height: auto;
+    top: 8px;
+    left: 8px;
+    background: var(--theme-surface);
+    z-index: 10;
+    padding: 12px
+}
+
+@media (prefers-reduced-motion:reduce) {
+    html {
+        scroll-behavior: auto
+    }
+
+    * {
+        transition: none !important
+    }
+}

@@ -5,9 +5,10 @@ import Icon from '../common/Icon';
 export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index }) {
     const id = item.id ?? item._id;
     const unit = item.unit || 'kg';
+    const isDevice = unit === 'each';
 
     return <article className="product" data-home-reveal style={{ '--reveal-delay': `${index % 4 * 55}ms` }}>
-        <div className={unit === 'each' ? 'product-image product-image-device' : 'product-image'} data-parallax="15">
+        <div className={isDevice ? 'product-image product-image-device' : 'product-image'} data-parallax={isDevice ? undefined : 15}>
             <img src={productImageUrl(item.image)} alt={item.name} loading="lazy" />
             <button type="button" className={isFavorite ? 'favorite saved' : 'favorite'}
                 aria-label={(isFavorite ? 'Remove from' : 'Save to') + ' wishlist: ' + item.name}

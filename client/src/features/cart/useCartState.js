@@ -1,21 +1,12 @@
-import { useEffect, useState } from 'react';
+import useStoredList from '../../hooks/useStoredList';
 
-function readCart() {
-    try {
-        const saved = JSON.parse(localStorage.getItem('recyclo-cart') || '[]');
-        return Array.isArray(saved) ? saved.filter(entry => entry?.item && Number.isInteger(entry.quantity) && entry.quantity > 0) : [];
-    } catch {
-        return [];
-    }
+function isCartEntry(entry) {
+    return entry?.item && Number.isInteger(entry.quantity) && entry.quantity > 0;
 }
 
 export default function useCartState() {
-    const [cart, setCart] = useState(readCart);
+    const [cart, setCart] = useStoredList('recyclo-cart', isCartEntry);
     const cartCount = cart.reduce((total, entry) => total + entry.quantity, 0);
-
-    useEffect(() => {
-        try { localStorage.setItem('recyclo-cart', JSON.stringify(cart)); } catch { /* The cart still works for this session. */ }
-    }, [cart]);
 
     function changeQuantity(item, delta) {
         const id = item.id ?? item._id;

@@ -47,7 +47,7 @@ const categoryOrder = ['E-Waste', 'Plastic', 'Aluminium', 'Copper'];
 export function filterCatalogue(products, query, category) {
     const searchTerm = query.toLowerCase().trim();
     const matches = item => matchesMaterialCategory(item.category, category) &&
-        `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(searchTerm);
+        (!searchTerm || `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(searchTerm));
     function rank(name) {
         const position = categoryOrder.indexOf(name);
         return position === -1 ? categoryOrder.length : position;

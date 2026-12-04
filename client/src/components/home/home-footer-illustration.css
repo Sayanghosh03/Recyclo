@@ -1,0 +1,16 @@
+.home-footer-art {
+    --footer-landscape: url('/images/home/footer-landscape-light.webp');
+    /* Reserve room for the leaves below the image's transparent upper area. */
+    height: max(5.75rem, 16.25vw);
+}
+
+:root[data-theme="dark"] .home-footer-art {
+    --footer-landscape: url('/images/home/footer-landscape-dark.webp');
+}
+
+.home-footer-art::before {
+    position: absolute;
+    inset: 0;
+    background: var(--footer-landscape) right bottom / max(100%, 35rem) auto no-repeat;
+    content: "";
+}

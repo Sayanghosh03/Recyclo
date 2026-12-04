@@ -1,0 +1,141 @@
+.home-business,
+.home-sell {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: var(--media-radius);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-business-media,
+.home-sell-media {
+    position: relative;
+    overflow: hidden;
+}
+
+.home-business-media {
+    aspect-ratio: 2.4;
+}
+
+.home-business-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 54%;
+}
+
+.home-business {
+    min-height: clamp(18rem, 20vw, 23rem);
+    background: var(--theme-warm);
+    color: var(--ink);
+}
+
+.home-business .home-kicker {
+    color: var(--accent);
+}
+
+.home-business .home-action-primary {
+    background: var(--theme-action);
+    color: var(--theme-action-ink);
+}
+
+.home-business .home-action-primary:hover {
+    background: var(--theme-action-hover);
+}
+
+.home-business .home-action-secondary {
+    border-color: var(--theme-field-border);
+    background: var(--theme-surface);
+    color: var(--ink);
+}
+
+.home-business .home-action-secondary:hover {
+    background: var(--theme-hover);
+}
+
+.home-business-copy,
+.home-sell-copy {
+    align-self: center;
+    padding: clamp(1.4rem, 3.25vw, 3.5rem);
+}
+
+.home-business h2,
+.home-sell h2 {
+    max-width: 16ch;
+    font-size: clamp(1.95rem, 4.2vw, 4rem);
+    font-weight: 750;
+    letter-spacing: -.066em;
+    line-height: 1;
+}
+
+.home-business-copy > p:not(.home-kicker),
+.home-sell-copy > p {
+    max-width: 36ch;
+    margin-top: .85rem;
+    line-height: 1.55;
+}
+
+.home-sell {
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+    grid-template-areas: "photo valuation";
+    min-height: clamp(20rem, 24vw, 28rem);
+    margin-top: clamp(1.55rem, 3.15vw, 3.4rem);
+    border: 1px solid var(--line);
+    background: linear-gradient(120deg, var(--theme-raised), var(--theme-tint));
+    color: var(--ink);
+}
+
+.home-sell-media {
+    grid-area: photo;
+}
+
+.home-sell-media img {
+    object-position: center;
+}
+
+.home-sell-copy {
+    grid-area: valuation;
+}
+
+.home-sell h2 em {
+    color: var(--accent);
+    font-family: Georgia, serif;
+    font-weight: 400;
+}
+
+.home-sell-copy > p {
+    color: var(--muted);
+}
+
+.home-sell .home-action-primary {
+    margin-top: 1.1rem;
+    background: var(--theme-action);
+    color: var(--theme-action-ink);
+}
+
+.home-sell .home-action-primary:hover {
+    background: var(--theme-action-hover);
+}
+
+@media (max-width: 760px) {
+    .home-business,
+    .home-sell {
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 0;
+    }
+
+    .home-business-media {
+        aspect-ratio: 2.3;
+    }
+
+    .home-sell {
+        grid-template-areas: "valuation" "photo";
+    }
+
+    .home-sell-media {
+        aspect-ratio: 1.72;
+    }
+}

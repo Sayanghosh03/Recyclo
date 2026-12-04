@@ -1,20 +1,7 @@
-import { useEffect, useState } from 'react';
-
-function readFavorites() {
-    try {
-        const saved = JSON.parse(localStorage.getItem('recyclo-wishlist') || '[]');
-        return Array.isArray(saved) ? saved : [];
-    } catch {
-        return [];
-    }
-}
+import useStoredList from '../../hooks/useStoredList';
 
 export default function useWishlist() {
-    const [favorites, setFavorites] = useState(readFavorites);
-
-    useEffect(() => {
-        try { localStorage.setItem('recyclo-wishlist', JSON.stringify(favorites)); } catch { /* The wishlist still works for this session. */ }
-    }, [favorites]);
+    const [favorites, setFavorites] = useStoredList('recyclo-wishlist');
 
     function toggleFavorite(id) {
         setFavorites(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]);

@@ -5,8 +5,15 @@ A recycling and recovered-materials marketplace with a React storefront and an E
 ## Project structure
 
 - `client/` contains the Vite app and its public images. React Router pages live in `client/src/pages`, route definitions in `routes`, and shared state in `context`. Components are grouped under `common`, `layout`, `marketplace` and `home`.
+- Keep source images in `client/public/images`. Vite serves them during development and copies them into `client/dist` when it creates a standalone deployment bundle. Git ignores that generated folder.
 - `server/` contains the Express API, with endpoint wiring in `routes`, request handlers in `controllers`, and MongoDB schemas in `models`. `app.js` configures Express, and `server.js` connects to MongoDB and starts the listener.
 - The root npm workspace manages both packages with one lockfile. Directories for dashboards and future features are reserved for when those workflows are implemented.
+
+## Frontend styles
+
+- `client/src/styles/index.css` loads Tailwind CSS and imports the shared styles and component styles in order.
+- `styles/base.css` handles resets and accessibility defaults. `styles/theme.css` holds light and dark tokens, and `styles/motion.css` handles shared scroll effects.
+- Component and page styles live beside their JSX. Use Tailwind utilities in JSX for small layout details and a named stylesheet for shared or multi-state styles.
 
 ## Prerequisites
 
@@ -29,7 +36,8 @@ The Express server automatically seeds the four demo products when the product c
 - `npm run dev:server` — Express API only
 - `npm run dev:full` — Frontend and API together
 - `npm run build` — Build the frontend into `client/dist`
-- `npm start` — Serve the built frontend and API from Express
+- `npm run preview` — Preview the frontend after building
+- `npm start` — Serve the built frontend and API from Express after running `npm run build`
 
 ## API
 
