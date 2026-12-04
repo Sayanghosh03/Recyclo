@@ -3,7 +3,20 @@ import { Link } from 'react-router-dom';
 import { apiRequest } from '../../services/api';
 import PageHero from '../../components/layout/PageHero';
 
-export default function RequestPage({ eyebrow, title, description, endpoint, children, intro, submitLabel = 'Submit request' }) {
+export default function RequestPage({
+    eyebrow,
+    title,
+    description,
+    endpoint,
+    children,
+    intro,
+    hero,
+    aside,
+    sectionClassName,
+    layoutClassName,
+    formClassName,
+    submitLabel = 'Submit request',
+}) {
     const [pending, setPending] = useState(false);
     const [reference, setReference] = useState('');
     const [error, setError] = useState('');
@@ -25,24 +38,33 @@ export default function RequestPage({ eyebrow, title, description, endpoint, chi
         }
     }
 
+    const sectionClasses = ['shell', 'page-section', sectionClassName].filter(Boolean).join(' ');
+    const formClasses = ['site-form', formClassName].filter(Boolean).join(' ');
+    const requestContent = reference ? (
+        <div className="success-card" role="status">
+            <h2>Request received</h2>
+            <p>Your reference is <strong>{reference}</strong>.</p>
+            <Link className="outline-green" to={'/tracking?code=' + encodeURIComponent(reference)}>Track this request</Link>
+            <button type="button" className="text-button" onClick={() => setReference('')}>Submit another request</button>
+        </div>
+    ) : (
+        <form className={formClasses} onSubmit={submit} aria-busy={pending}>
+            {children}
+            {error && <p className="demo-note" role="alert">{error}</p>}
+            <button className="lime" type="submit" disabled={pending}>{pending ? 'Sending…' : submitLabel}</button>
+        </form>
+    );
+
     return <>
-        <PageHero eyebrow={eyebrow} title={title}><p>{description}</p></PageHero>
+        {hero || <PageHero eyebrow={eyebrow} title={title}><p>{description}</p></PageHero>}
         {intro}
-        <section className="shell page-section">
-            {reference ? (
-                <div className="success-card" role="status">
-                    <h2>Request received</h2>
-                    <p>Your reference is <strong>{reference}</strong>.</p>
-                    <Link className="outline-green" to={'/tracking?code=' + encodeURIComponent(reference)}>Track this request</Link>
-                    <button type="button" className="text-button" onClick={() => setReference('')}>Submit another request</button>
+        <section className={sectionClasses}>
+            {aside ? (
+                <div className={['request-page-layout', layoutClassName].filter(Boolean).join(' ')}>
+                    {requestContent}
+                    {aside}
                 </div>
-            ) : (
-                <form className="site-form" onSubmit={submit} aria-busy={pending}>
-                    {children}
-                    {error && <p className="demo-note" role="alert">{error}</p>}
-                    <button className="lime" type="submit" disabled={pending}>{pending ? 'Sending…' : submitLabel}</button>
-                </form>
-            )}
+            ) : requestContent}
         </section>
     </>;
 }

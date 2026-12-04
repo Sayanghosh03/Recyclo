@@ -26,7 +26,7 @@
     align-items: center;
     overflow: hidden;
     border-radius: var(--media-radius);
-    background: #0c3829;
+    background: #112318;
     color: #fff;
 }
 
@@ -38,13 +38,16 @@
     height: 100%;
     object-fit: cover;
     object-position: center 32%;
+    filter: brightness(1.13) saturate(1.07);
 }
 
 .order-tracking-hero::after {
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: linear-gradient(90deg, #073d2c 0%, #09422f 31%, #0d432fd9 44%, #174a3470 58%, transparent 79%);
+    background:
+        linear-gradient(90deg, #091910fa 0%, #0b1c12eb 22%, #0d2415c7 38%, #10251555 56%, transparent 76%),
+        linear-gradient(0deg, #091a1052, transparent 24%);
     content: "";
 }
 
@@ -414,7 +417,7 @@
     }
 
     .order-tracking-hero::after {
-        background: linear-gradient(90deg, #073d2c 0%, #09422f 38%, #0d432fe0 60%, #174a3480 100%);
+        background: linear-gradient(90deg, #091910fa 0%, #0b1c12eb 38%, #0d2415c7 60%, #10251580 100%);
     }
 
     .order-lookup {
