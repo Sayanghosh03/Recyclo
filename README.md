@@ -43,6 +43,7 @@ The Express server automatically seeds the four demo products when the product c
 
 - `GET /api/health`
 - `GET /api/products`
+- `POST /api/newsletter`
 - `POST /api/requests/valuation`
 - `POST /api/requests/pickup`
 - `POST /api/requests/bulk-quote`
@@ -57,10 +58,14 @@ The Express server automatically seeds the four demo products when the product c
 
 ## Routing
 
-React Router provides the website pages and a catch-all 404 route. The catalogue is available on the homepage and at `/shop`, with item pages at `/products/:id`. Static hosts must rewrite unknown paths to `index.html`. In production, Express serves `client/dist` and uses its `index.html` for client-side routes.
+React Router provides the website pages and a catch-all 404 route. The marketplace at `/shop` links to `/shop/raw-materials`, `/shop/refurbished`, and `/shop/recycled-products`. Item pages are at `/products/:id`. Static hosts must rewrite unknown paths to `index.html`. In production, Express serves `client/dist` and uses its `index.html` for client-side routes.
 
 The homepage uses scroll-driven photo layers and section reveals. The motion follows the visitor’s reduced-motion preference.
 
 ## Demo behavior
 
 Catalogue data is loaded from MongoDB with the local static catalogue as a fallback. Valuation, pickup and contact requests are saved in MongoDB and can be tracked by reference. Accounts use bcrypt password hashing and JWT sessions. Cart, wishlist and checkout remain local unless a database-backed checkout is added.
+
+Newsletter signups are stored in MongoDB. Sending campaigns requires an email delivery service.
+
+To link the footer's social icons to Recyclo profiles, set the corresponding `VITE_*_URL` values from `.env.example` in the root `.env`.

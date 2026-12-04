@@ -134,6 +134,11 @@
     font-weight: 800;
 }
 
+.process-hub .brand-mark {
+    width: clamp(1.65rem, 4vw, 2.5rem);
+    height: auto;
+}
+
 .process-step {
     display: grid;
     place-items: center;

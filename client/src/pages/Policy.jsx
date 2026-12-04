@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import PageHero from '../components/layout/PageHero';
 
 const policies = {
-    privacy: ['Privacy Policy', 'Recyclo uses the information you enter to manage your account and respond to your requests.'],
+    privacy: ['Privacy Policy', 'Recyclo uses the information you enter to manage your account and respond to your requests. If you subscribe to updates, we save your email address for that purpose.'],
     terms: ['Terms of Use', 'Catalogue prices, stock and discounts are illustrative. Confirm rates and availability with Recyclo before arranging a transaction.'],
     pickup: ['Pickup Policy', 'The team must confirm pickup availability, accepted materials and pricing before collection.'],
 };

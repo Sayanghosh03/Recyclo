@@ -35,13 +35,6 @@ export function getBulkMaterials(products) {
         (item.category === 'Plastic' || matchesMaterialCategory(item.category, 'Metals')));
 }
 
-export function materialsUrl({ query = '', category = '', anchor = 'materials', path = '/' } = {}) {
-    const params = new URLSearchParams();
-    if (query.trim()) params.set('q', query.trim());
-    if (category) params.set('category', category);
-    return `${path}${params.size ? '?' + params : ''}#${anchor}`;
-}
-
 const categoryOrder = ['E-Waste', 'Plastic', 'Aluminium', 'Copper'];
 
 /*export function filterCatalogue(products, query, category) {

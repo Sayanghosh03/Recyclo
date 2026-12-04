@@ -11,16 +11,13 @@ export default function SearchBar({ filters, categories, onSearch }) {
         <label className="site-search-category">
             <span className="sr-only">Search category</span>
             <select name="category" defaultValue={filters.get('category') || ''}>
-                <option value="">All materials</option>
+                <option value="">All products</option>
                 {categories.map(([label, category]) => <option value={category} key={category}>{label}</option>)}
-                <option value="Copper">Copper</option>
-                <option value="Aluminium">Aluminium</option>
-                <option value="Refurbished">Refurbished</option>
             </select>
             <Icon name="down" size={13} />
         </label>
-        <label className="sr-only" htmlFor="site-search">Search materials</label>
-        <input id="site-search" name="query" defaultValue={filters.get('q') || ''} placeholder="Search materials" />
+        <label className="sr-only" htmlFor="site-search">Search marketplace</label>
+        <input id="site-search" name="query" defaultValue={filters.get('q') || ''} placeholder="Search materials, devices, and recycled products" />
         <button type="submit" aria-label="Search"><Icon name="search" size={19} /></button>
     </form>;
 }

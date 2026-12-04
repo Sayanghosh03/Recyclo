@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31" fill="#065536"/><path fill="#cafa65" d="M5 15h31c12 0 19 7 19 17S48 48 39 48h-4l15 14-15 1L14 38h22c5 0 8-2 8-6s-3-6-8-6H2z"/><path fill="#a3d63a" d="m4 44 14-6v21z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 144">
+  <defs>
+    <symbol id="mark" viewBox="0 0 144 144">
+      <circle cx="72" cy="72" r="71" fill="#f8fbf4" stroke="#dbe7d6" stroke-width="1.5"/>
+      <g transform="translate(19 19) scale(.828125)">
+        <path fill="#155436" d="M17 6h57c25 0 44 17 44 40 0 17-11 31-27 38l29 36H94c-6 0-10-2-14-7L57 84a44 44 0 0 0-1-21h17c11 0 19-6 19-16s-8-16-19-16H31c7 2 11 6 11 12v5a87 87 0 0 0-25-5z"/>
+        <path fill="#629e2d" d="M6 48c29 0 51 12 61 32 6 12 8 24 5 39-10-21-25-39-46-53 17 16 30 34 39 54C29 123 7 99 6 48z"/>
+      </g>
+    </symbol>
+  </defs>
+  <use href="#mark" width="144" height="144"/>
+</svg>

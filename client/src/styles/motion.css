@@ -87,6 +87,20 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    [data-home-motion] [data-home-reveal] {
+        transition: opacity .55s ease var(--reveal-delay, 0s), translate .65s cubic-bezier(.2, .65, .28, 1) var(--reveal-delay, 0s);
+    }
+
+    [data-home-motion] [data-home-reveal]:not([data-home-visible]):not(:focus-within):not(:focus) {
+        opacity: 0;
+        translate: 0 1.3rem;
+    }
+
+    [data-home-motion] [data-home-reveal]:is(:focus-within, :focus) {
+        transition-delay: 0s;
+        transition-duration: 0s;
+    }
+
     .home-parallax-image {
         transform: perspective(1300px)
             translate3d(0, var(--parallax-offset, 0px), calc(var(--depth-progress, 0) * 25px))
@@ -110,7 +124,6 @@
     }
 
     .depth-media img,
-    .home-category img,
     .product-image:not(.product-image-device) img,
     .offer-image {
         transform: perspective(850px)
@@ -119,9 +132,17 @@
         transition: scale .35s ease;
     }
 
-    .home-category:is(:hover, :focus-visible) img,
     .product:is(:hover, :focus-within) .product-image:not(.product-image-device) img {
         scale: 1.035;
+    }
+
+    .product-image-device img {
+        transform: translateY(calc(var(--parallax-offset, 0px) * .3)) scale(.97);
+        transition: scale .35s ease;
+    }
+
+    .product:is(:hover, :focus-within) .product-image-device img {
+        scale: 1.045;
     }
 }
 

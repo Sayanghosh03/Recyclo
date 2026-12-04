@@ -4,21 +4,24 @@ import Icon from '../common/Icon';
 
 const customerReviews = [
     {
-        title: 'Easy to find materials',
-        quote: 'I can browse the catalogue by material and see which grades and descriptions are relevant to my order.',
-        role: 'Buyer',
+        name: 'Rohan D.',
+        photo: 'portrait-seller',
+        quote: 'I could list the old devices and cables together and suggest a day when someone would be home for collection.',
+        role: 'Household Seller',
         rating: 5,
     },
     {
-        title: 'Clear pickup requests',
-        quote: 'Sharing the material, quantity and location in one request makes it easier to explain what needs collecting.',
-        role: 'Seller',
+        name: 'Priya S.',
+        photo: 'portrait-business',
+        quote: 'The bulk enquiry let me share what we needed collected from our office and ask about regular pickups.',
+        role: 'Small Business',
         rating: 5,
     },
     {
-        title: 'Useful pricing information',
-        quote: 'Seeing indicative prices per kilogram gives me a starting point when I compare recovered materials.',
-        role: 'Buyer',
+        name: 'Amit R.',
+        photo: 'portrait-buyer',
+        quote: 'The descriptions helped me compare refurbished devices before choosing one for our spare workstation.',
+        role: 'Marketplace Buyer',
         rating: 4,
     },
 ];
@@ -142,28 +145,46 @@ function FeedbackForm() {
     );
 }
 
+function CustomerReviews() {
+    const [first, setFirst] = useState(0);
+    const count = customerReviews.length;
+    const reviews = [...customerReviews.slice(first), ...customerReviews.slice(0, first)];
+
+    return <section className="home-customer-reviews" aria-labelledby="home-reviews-title" data-home-reveal>
+        <div className="home-review-top">
+            <div>
+                <h2 id="home-reviews-title" className="home-section-title">What our customers say</h2>
+                <p className="home-section-intro">Illustrative reviews and portraits</p>
+            </div>
+            <div className="home-review-controls">
+                <button type="button" aria-label="Previous review" aria-controls="home-review-cards"
+                    onClick={() => setFirst(index => (index + count - 1) % count)}><Icon name="arrow" size={18} /></button>
+                <button type="button" aria-label="Next review" aria-controls="home-review-cards"
+                    onClick={() => setFirst(index => (index + 1) % count)}><Icon name="arrow" size={18} /></button>
+            </div>
+        </div>
+        <div className="home-review-list" id="home-review-cards" aria-live="polite">
+            {reviews.map(({ name, photo, quote, rating, role }) => (
+                <figure className="home-review home-customer-card" key={photo}>
+                    <figcaption>
+                        <img src={`/images/home/reviews/${photo}.webp`} width="54" height="54" loading="lazy" alt="" />
+                        <span><strong>{name}</strong><small>{role}</small></span>
+                    </figcaption>
+                    <span className="home-review-stars" aria-label={rating + ' out of 5 stars'} role="img">
+                        {'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
+                    </span>
+                    <blockquote><p>“{quote}”</p></blockquote>
+                </figure>
+            ))}
+        </div>
+    </section>;
+}
+
 export default function HomeSections() {
     return (
         <div className="home-sections">
             <div className="home-review-layout">
-                <section aria-labelledby="home-reviews-title" data-home-reveal>
-                    <h2 id="home-reviews-title" className="home-section-title">What our customers say</h2>
-                    <p className="home-section-intro">Sample reviews from buyers and sellers.</p>
-                    <div className="home-review-list">
-                        {customerReviews.map(({ title, quote, rating, role }) => (
-                            <figure className="home-review" key={title}>
-                                <div className="home-review-heading">
-                                    <h3>{title}</h3>
-                                    <span className="home-review-stars" aria-label={rating + ' out of 5 stars'} role="img">
-                                        {'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
-                                    </span>
-                                </div>
-                                <blockquote><p>{quote}</p></blockquote>
-                                <figcaption><Icon name="user" size={15} /> {role}</figcaption>
-                            </figure>
-                        ))}
-                    </div>
-                </section>
+                <CustomerReviews />
                 <FeedbackForm />
             </div>
 

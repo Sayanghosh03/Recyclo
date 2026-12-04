@@ -2,6 +2,7 @@
     --site-gutter: clamp(.625rem, 1.45vw, 1.75rem);
     --site-width: min(128rem, calc(100% - 2 * var(--site-gutter)));
     --media-radius: clamp(.95rem, 1.35vw, 1.55rem);
+    --site-nav-height: 3.4rem;
     font-family: Inter, Arial, sans-serif;
     color: var(--ink);
     background: var(--theme-page);
@@ -18,7 +19,7 @@ body {
 
 html {
     scroll-behavior: smooth;
-    scroll-padding-top: 20px
+    scroll-padding-top: calc(var(--site-nav-height) + .75rem)
 }
 
 button,

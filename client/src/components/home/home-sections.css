@@ -42,17 +42,73 @@
     box-shadow: 0 .2rem .7rem rgb(23 36 51 / .035);
 }
 
-.home-review-heading {
+.home-review-top {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: .25rem 1rem;
+    gap: .65rem;
 }
 
-.home-review-heading h3 {
-    font-size: 1.0625rem;
-    line-height: 1.25;
+.home-review-controls {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.home-review-controls button {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--theme-tint);
+    color: var(--accent);
+}
+
+.home-review-controls button:first-child svg {
+    rotate: 180deg;
+}
+
+.home-review-controls button:hover {
+    background: var(--theme-hover);
+}
+
+.home-customer-card {
+    align-content: start;
+    gap: .55rem;
+}
+
+.home-customer-card figcaption {
+    gap: .7rem;
+}
+
+.home-customer-card img {
+    width: 3.375rem;
+    height: 3.375rem;
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: center 42%;
+}
+
+.home-customer-card strong,
+.home-customer-card small {
+    display: block;
+    line-height: 1.35;
+}
+
+.home-customer-card strong {
+    color: var(--ink);
+    font-size: 1rem;
+}
+
+.home-customer-card small {
+    margin-top: .16rem;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 600;
 }
 
 .home-review-stars {

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/common/Icon';
+import BrandMark from '../components/layout/BrandMark';
 import { recoverySteps } from '../features/waste-listings/recoverySteps';
 import './process.css';
 
@@ -74,7 +75,7 @@ export default function Process() {
             </div>
             <div className="process-layout">
                 <div className="process-cycle" role="group" aria-label="Recovery steps">
-                    <div className="process-hub" aria-hidden="true"><img src="/logo.svg" alt="" width="40" height="40" /> Recyclo</div>
+                    <div className="process-hub" aria-hidden="true"><BrandMark /> Recyclo</div>
                     {recoverySteps.map(({ title }, index) => (
                         <button key={title} type="button" className="process-step" aria-pressed={active === index}
                             aria-controls="process-detail" onClick={() => setActive(index)}>

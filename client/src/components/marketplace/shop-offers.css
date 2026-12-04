@@ -1,0 +1,261 @@
+#shop-offers-title {
+    margin-bottom: .55rem;
+    font: 750 clamp(1.55rem, 3vw, 2.4rem) / 1.08 Georgia, serif;
+    letter-spacing: -.035em;
+}
+
+.shop-offers-track {
+    border-radius: var(--media-radius);
+}
+
+.shop-offer-panel {
+    --offer-start: #1e6258;
+    --offer-end: #123b42;
+    --offer-highlight: #bbf2df;
+    --offer-stage: #dfeee8;
+    --offer-stage-glow: #a6dbcc;
+    display: grid;
+    flex: 0 0 100%;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+    min-height: clamp(13rem, 18.5vw, 15.5rem);
+    overflow: hidden;
+    background: linear-gradient(115deg, var(--offer-start), var(--offer-end) 75%);
+    color: #fcfcff;
+}
+
+.shop-offer-panel[data-department="refurbished"] {
+    --offer-start: #334d86;
+    --offer-end: #22315e;
+    --offer-highlight: #dedfff;
+    --offer-stage: #e7edff;
+    --offer-stage-glow: #b6c9f4;
+}
+
+.shop-offer-panel[data-department="recycled-products"] {
+    --offer-start: #773f50;
+    --offer-end: #482a46;
+    --offer-highlight: #ffdfbf;
+    --offer-stage: #faede2;
+    --offer-stage-glow: #eec4af;
+}
+
+.shop-offer-copy {
+    align-self: center;
+    padding: clamp(.85rem, 1.4vw, 1.35rem) clamp(1.1rem, 3.4vw, 3.2rem);
+}
+
+.shop-offer-category {
+    display: inline-flex;
+    align-items: center;
+    gap: .38rem;
+    margin-bottom: .42rem;
+    padding: .18rem .48rem;
+    border: 1px solid color-mix(in srgb, var(--offer-highlight) 40%, transparent);
+    border-radius: 999px;
+    color: var(--offer-highlight);
+    font-size: .78rem;
+    font-weight: 720;
+    line-height: 1.18;
+}
+
+.shop-offer-copy h3 {
+    font-size: clamp(1.28rem, 2.65vw, 2.12rem);
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -.026em;
+}
+
+.shop-offer-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: .2rem .65rem;
+    margin: .35rem 0 .6rem;
+}
+
+.shop-offer-price strong { font-size: clamp(1.28rem, 2.3vw, 1.85rem); }
+.shop-offer-price small { font-size: .7em; }
+.shop-offer-price del { color: #d1e4d6; font-size: .9rem; }
+.shop-offer-price span {
+    padding: .2rem .48rem;
+    border-radius: .3rem;
+    background: var(--offer-highlight);
+    color: var(--offer-end);
+    font-size: .76rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.shop-offer-banks {
+    width: fit-content;
+    max-width: 100%;
+    margin-bottom: .6rem;
+    padding: .34rem .58rem;
+    border-radius: .45rem;
+    background: #f8f9fb;
+}
+
+.shop-offer-banks .offer-bank-logos img {
+    width: clamp(2.35rem, 13vw, 4.1rem);
+}
+
+.shop-offer-panel .shop-button {
+    background: var(--offer-highlight);
+    color: var(--offer-end);
+}
+
+.shop-offer-panel .shop-button:hover {
+    background: #fff;
+}
+
+.shop-offer-panel .shop-button:focus-visible {
+    outline-color: var(--offer-highlight);
+}
+
+.shop-offer-media {
+    position: relative;
+    background: radial-gradient(ellipse at 52% 58%, var(--offer-stage-glow), transparent 71%), var(--offer-stage);
+}
+
+:root[data-theme="dark"] .shop-offer-media {
+    background:
+        radial-gradient(ellipse at 52% 58%, color-mix(in srgb, var(--offer-stage-glow) 45%, var(--theme-media)), transparent 71%),
+        color-mix(in srgb, var(--offer-stage) 27%, var(--theme-media));
+}
+
+.shop-offer-media img {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: calc(100% - 1.5rem);
+    max-height: calc(100% - 1.2rem);
+    margin: auto;
+    border: 1px solid rgb(255 255 255 / .5);
+    border-radius: .7rem;
+    object-fit: contain;
+    box-shadow: 0 .45rem 1.35rem rgb(22 29 43 / .17);
+}
+
+.shop-offer-dots {
+    margin-top: .16rem;
+}
+
+.shop-offer-dots .offer-dot {
+    width: 2.2rem;
+    height: 2.2rem;
+}
+
+.shop-offer-dots .offer-dot::before {
+    width: .57rem;
+    height: .57rem;
+}
+
+.shop-offer-dots .offer-dot[aria-current="true"]::before {
+    width: 1.2rem;
+}
+
+.shop-offers .demo-note {
+    margin-top: .12rem;
+    text-align: center;
+}
+
+.shop-offer-spotlight {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .55rem clamp(.75rem, 2.1vw, 1.65rem);
+    padding: .75rem clamp(.75rem, 1.55vw, 1.4rem);
+    border: 1px solid var(--line);
+    border-inline-start: .24rem solid var(--heading-mark);
+    border-radius: .85rem;
+    background: var(--theme-tint);
+}
+
+.shop-spotlight-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.65rem, 1.3vw, 1.1rem);
+}
+
+.shop-spotlight-photo {
+    display: grid;
+    place-items: center;
+    width: clamp(3.5rem, 6vw, 5.1rem);
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: .6rem;
+    background: var(--theme-media);
+}
+
+.shop-spotlight-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.shop-spotlight-label {
+    color: var(--accent);
+    font-size: .74rem;
+    font-weight: 800;
+}
+
+.shop-offer-spotlight h2 {
+    margin-top: .2rem;
+    font-size: clamp(1.03rem, 2vw, 1.38rem);
+    font-weight: 750;
+    line-height: 1.15;
+}
+
+.shop-offer-spotlight .shop-offer-price {
+    margin: .2rem 0 0;
+}
+
+.shop-offer-spotlight .shop-offer-price strong {
+    font-size: 1.03rem;
+}
+
+.shop-offer-spotlight .shop-offer-price del {
+    color: var(--muted);
+}
+
+.shop-offer-spotlight .shop-offer-price span {
+    background: var(--theme-surface);
+    color: var(--accent);
+}
+
+.shop-offer-spotlight .shop-button {
+    background: var(--theme-action);
+    color: var(--theme-action-ink);
+}
+
+.shop-offer-spotlight .shop-button:hover {
+    background: var(--theme-action-hover);
+}
+
+@media (max-width: 36rem) {
+    .shop-offer-panel {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .shop-offer-media {
+        order: -1;
+        min-height: clamp(8.5rem, 41vw, 11.75rem);
+    }
+
+    .shop-offer-spotlight {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .shop-offer-spotlight .shop-button {
+        grid-column: 2;
+        justify-self: start;
+    }
+}
+
+@media (max-width: 61rem) {
+    .shop-spotlight-pair {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

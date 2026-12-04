@@ -1,19 +1,17 @@
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
 import AuthDialog from '../../features/auth/AuthDialog';
-import { materialsUrl } from '../../features/products/catalogue';
+import { departments, shopUrl } from '../../features/products/shopCatalogue';
 import useScrollDepth from '../../hooks/useScrollDepth';
 import Footer from './Footer';
 import Navbar from './Navbar';
 
-export default function MainLayout({ children }) {
+export default function MainLayout({ children, cartCount }) {
     const { pathname, search: queryString, hash, key, state } = useLocation();
     const navigate = useNavigate();
     const { user, checking, signIn, signOut } = useAuth();
     const [loginOpen, setLoginOpen] = useState(false);
-    const { cartCount } = useCart();
     const isHome = pathname === '/';
     const contentRef = useScrollDepth();
 
@@ -28,7 +26,11 @@ export default function MainLayout({ children }) {
     }, [pathname]);
 
     function search(query, category) {
-        navigate(materialsUrl({ query, category, path: pathname === '/shop' ? '/shop' : '/' }));
+        const department = departments.find(group => group.slug === category);
+        const filters = new URLSearchParams();
+        if (query.trim()) filters.set('q', query.trim());
+        if (category && !department) filters.set('category', category);
+        navigate(`${shopUrl(department?.slug)}${filters.size ? '?' + filters : ''}`);
     }
 
     function dismissLogin() {

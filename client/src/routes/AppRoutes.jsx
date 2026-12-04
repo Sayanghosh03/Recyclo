@@ -3,7 +3,8 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { getBulkMaterials, products as fallbackProducts, refurbishedProducts } from '../features/products/catalogue';
+import { getBulkMaterials, products as fallbackProducts } from '../features/products/catalogue';
+import { shopDepartment, shopProducts } from '../features/products/shopCatalogue';
 import useWishlist from '../features/products/useWishlist';
 import { apiRequest } from '../services/api';
 import About from '../pages/About';
@@ -44,30 +45,25 @@ export default function AppRoutes() {
         return () => controller.abort();
     }, []);
 
-    const allProducts = [...products, ...refurbishedProducts];
-
-    const availableProducts = accountType === 'business'
-         ? products
-         : allProducts;
+    const canBuy = item => accountType !== 'business' ||
+        (shopDepartment(item) === 'raw-materials' && (item.unit ?? 'kg') === 'kg');
+    const availableProducts = shopProducts(products).filter(canBuy);
+    const cartEntries = cart.filter(({ item }) => canBuy(item));
+    const cartCount = cartEntries.reduce((total, { quantity }) => total + quantity, 0);
     const bulkMaterials = getBulkMaterials(products);
-    /*const catalogueActions = {
+    const catalogueActions = {
         favorites,
         onFavorite: toggleFavorite,
-        onAdd: item => changeQuantity(item, 1),
-    };*/
-    const catalogueActions = {
-    favorites,
-    onFavorite: toggleFavorite,
-    onAdd: item => {
-        if (accountType === 'business' && item.unit === 'each') return;
-        changeQuantity(item, 1);
-    },
-};
+        onAdd: item => {
+            if (canBuy(item)) changeQuantity(item, 1);
+        },
+    };
 
-    return <MainLayout>
+    return <MainLayout cartCount={cartCount}>
         <Routes>
-            <Route path="/" element={<Home products={products} accountType={accountType}  />} />
-            <Route path="/shop" element={<Shop products={products} accountType={accountType} {...catalogueActions} />} />
+            <Route path="/" element={<Home products={products.filter(canBuy)} accountType={accountType} {...catalogueActions} />} />
+            <Route path="/shop" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />
+            <Route path="/shop/:department" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />
             <Route path="/products/:id" element={<ProductDetails products={availableProducts} loading={loadingProducts} {...catalogueActions} />} />
             <Route path="/sell-waste" element={<SellWaste />} />
             <Route path="/sell-electronics" element={<SellElectronics />} />
@@ -79,16 +75,8 @@ export default function AppRoutes() {
             <Route path="/tracking" element={<Tracking key={key} />} />
             <Route path="/account" element={<Account user={user} checkingSession={checking}
                 onSignOut={signOut} onSaveAddress={saveAddress} />} />
-            
-            <Route path="/cart" element={
-                <Cart
-                    entries={cart.filter(({ item }) =>
-                        accountType !== 'business' && item.unit === 'each' ? false : true
-                    )}
-                    onChangeQuantity={changeQuantity}
-                />
-            } />
-            <Route path="/wishlist" element={<Wishlist products={allProducts} {...catalogueActions} />} />
+            <Route path="/cart" element={<Cart entries={cartEntries} onChangeQuantity={changeQuantity} />} />
+            <Route path="/wishlist" element={<Wishlist products={availableProducts} {...catalogueActions} />} />
             <Route path="/help" element={<Help />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/privacy" element={<Policy kind="privacy" />} />
