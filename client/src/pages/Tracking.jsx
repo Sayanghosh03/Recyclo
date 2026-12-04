@@ -51,7 +51,7 @@ export default function Tracking() {
     return (
         <div className="order-tracking-page">
             <section className="shell order-tracking-hero">
-                <img src="/images/business/order-tracking-hero.png" alt="" fetchPriority="high" />
+                <img src="/images/business/collection-loading.webp" alt="" fetchPriority="high" />
                 <div className="order-tracking-hero-copy">
                     <span className="order-tracking-eyebrow">Order tracking</span>
                     <h1>Your order, every<br /><em>step of the way.</em></h1>

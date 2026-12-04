@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import './Help.css';
 
 const helpTopics = [
-    { title: 'Buying Materials', description: 'Browse materials and request quotations.', icon: 'bag' },
-    { title: 'Selling E-Waste', description: 'List electronic scrap and connect with buyers.', icon: 'recycle' },
-    { title: 'Pickup & Collection', description: 'Understand collection arrangements.', icon: 'truck' },
-    { title: 'Requests & Quotations', description: 'Manage and track your requests.', icon: 'request' },
+    { title: 'Buying Materials', description: 'Browse and request quotes.', icon: 'bag' },
+    { title: 'Selling E-Waste', description: 'List scrap and find buyers.', icon: 'recycle' },
+    { title: 'Pickup & Collection', description: 'Collection and scheduling.', icon: 'truck' },
+    { title: 'Requests & Quotations', description: 'Manage requests and status.', icon: 'request' },
+    { title: 'Payments', description: 'Methods and payment status.', icon: 'card' },
+    { title: 'Account Support', description: 'Profile and preferences.', icon: 'user' },
 ];
 
 const faqQuestions = [
@@ -108,6 +110,36 @@ const topicQuestions = [
         topics: ['Requests & Quotations'],
         answer: <>Check the latest update on the <Link to="/tracking">tracking page</Link>. If you still need help, contact <Link to="/contact">Support</Link> with your reference number.</>,
     },
+    {
+        question: 'What payment methods can I use?',
+        topics: ['Payments'],
+        answer: <>Available payment options can depend on the order. Contact <Link to="/contact">Recyclo Support</Link> if you need help before placing a request.</>,
+    },
+    {
+        question: 'When will I receive payment for a sale?',
+        topics: ['Payments'],
+        answer: <>Payment timing depends on the request and its confirmation. Contact <Link to="/contact">Recyclo Support</Link> with your reference for an update.</>,
+    },
+    {
+        question: 'What should I do if a payment does not look right?',
+        topics: ['Payments'],
+        answer: <>Contact <Link to="/contact">Recyclo Support</Link> with your order or request reference and a short description of the issue.</>,
+    },
+    {
+        question: 'Can I change my account email address?',
+        topics: ['Account Support'],
+        answer: <>Contact <Link to="/contact">Recyclo Support</Link> from your current email address and include the email you would like to use.</>,
+    },
+    {
+        question: 'How can I get help with my Recyclo account?',
+        topics: ['Account Support'],
+        answer: <>Visit your <Link to="/account">account page</Link> or contact <Link to="/contact">Recyclo Support</Link> if you need help with access or profile details.</>,
+    },
+    {
+        question: 'Can I create an account before placing a request?',
+        topics: ['Account Support'],
+        answer: <>Yes. Visit the <Link to="/account">account page</Link> to register or sign in before managing your Recyclo requests.</>,
+    },
 ];
 
 function TopicIcon({ name }) {
@@ -116,6 +148,9 @@ function TopicIcon({ name }) {
         recycle: <><path d="m8 5 2-2 2 2" /><path d="M10 3v6a3 3 0 0 1-3 3H4" /><path d="m4 10-2 2 2 2" /><path d="M4 12h5a3 3 0 0 1 3 3v2" /><path d="m10 17 2 2 2-2" /><path d="M12 19v-4a3 3 0 0 1 3-3h4" /><path d="m19 14 2-2-2-2" /></>,
         truck: <><path d="M3 6h11v11H3z" /><path d="M14 10h4l3 3v4h-7z" /><circle cx="7.5" cy="18" r="1.5" /><circle cx="17.5" cy="18" r="1.5" /></>,
         request: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v5h5M10 12h5M10 16h5" /></>,
+        card: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h4" /></>,
+        user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
+        chat: <><path d="M4 5h16v12H9l-5 4V5Z" /><path d="M8 9h8M8 13h5" /></>,
     };
 
     return (
@@ -165,50 +200,88 @@ export default function Help() {
                 </div>
                 <div className="help-topic-grid">
                     {helpTopics.map(({ title, description, icon }) => (
-                        <a
-                            aria-current={activeTopic === title ? 'true' : undefined}
-                            aria-controls="help-topic-questions"
-                            aria-expanded={activeTopic === title}
+                        <button
+                            aria-pressed={activeTopic === title}
                             className={`help-topic-card${activeTopic === title ? ' is-active' : ''}`}
-                            href="#help-topic-questions"
                             key={title}
-                            onClick={() => setActiveTopic(title)}
+                            onClick={() => {
+                                setActiveTopic(title);
+                                document.getElementById('help-topic-questions')?.scrollIntoView();
+                            }}
+                            type="button"
                         >
                             <TopicIcon name={icon} />
                             <strong>{title}</strong>
                             <span>{description}</span>
-                            <span className="help-topic-action">Explore topic <span aria-hidden="true">→</span></span>
-                        </a>
+                        </button>
                     ))}
                 </div>
-                <section className="help-topic-questions" id="help-topic-questions" aria-labelledby="help-topic-questions-heading" aria-live="polite">
-                    <div className="help-section-heading help-topic-questions-heading">
-                        <div>
-                            <h2 id="help-topic-questions-heading">{activeTopic ? `${activeTopic} Questions` : 'Topic Questions'}</h2>
-                            <p>{activeTopic ? `Answers related to ${activeTopic.toLowerCase()}.` : 'Select a topic above to explore 5–6 related questions.'}</p>
+            </section>
+
+            <section className="shell help-more" aria-labelledby="help-more-heading">
+                <div className="help-section-heading">
+                    <h2 id="help-more-heading">Need More Help?</h2>
+                    <p>Get in touch with our support team through your preferred channel.</p>
+                </div>
+                <div className="help-assistance-grid">
+                    <article className="help-assistance-card help-chat-card">
+                        <div className="help-assistance-copy">
+                            <span className="help-availability">Support team</span>
+                            <h3>Chat with Us</h3>
+                            <p>Find answers or contact our team for help with orders, pickups, and recycling.</p>
+                            <Link to="/contact">Contact Support <span aria-hidden="true">→</span></Link>
                         </div>
-                        {activeTopic && (
-                            <button className="help-filter-reset" type="button" onClick={() => setActiveTopic('')}>
-                                Clear topic <span aria-hidden="true">×</span>
-                            </button>
-                        )}
+                        <img src="/images/home/chat-support-illustration.svg" alt="" className="help-chat-art" loading="lazy" />
+                    </article>
+                    <article className="help-assistance-card help-track-card">
+                        <img className="help-track-art" src="/images/home/bulk-collection-truck.webp" alt="Recyclo collection truck" loading="lazy" />
+                        <div className="help-assistance-copy">
+                            <h3>Track Request / Pickup</h3>
+                            <p>Check the latest update for a Recyclo request or pickup.</p>
+                            <form action="/tracking" className="help-track-form" method="get">
+                                <label className="sr-only" htmlFor="help-track-reference">Request or pickup reference</label>
+                                <input id="help-track-reference" name="code" placeholder="Enter Order / Request ID" required />
+                                <button type="submit">Track Now <span aria-hidden="true">→</span></button>
+                            </form>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section className="shell help-topic-questions" id="help-topic-questions" aria-labelledby="help-topic-questions-heading" aria-live="polite">
+                <div className="help-section-heading help-topic-questions-heading">
+                    <div>
+                        <h2 id="help-topic-questions-heading">Topic Questions</h2>
+                        <p>{activeTopic ? `Answers related to ${activeTopic.toLowerCase()}.` : 'Select a topic to explore related questions and quick answers.'}</p>
                     </div>
-                    {activeTopic ? (
-                        <div className="help-question-list">
-                            {visibleTopicQuestions.map(({ question, answer }, index) => (
-                                <details className="help-question" key={question} open={index === 0}>
-                                    <summary>
-                                        <span>{question}</span>
-                                        <span className="help-question-toggle" aria-hidden="true">+</span>
-                                    </summary>
-                                    <p>{answer}</p>
-                                </details>
-                            ))}
-                        </div>
-                    ) : (
-                        <p className="help-topic-prompt">Choose a help topic to see its related questions here.</p>
-                    )}
-                </section>
+                </div>
+                <div className="help-topic-tabs" role="group" aria-label="Filter questions by topic">
+                    {helpTopics.map(({ title, icon }) => (
+                        <button
+                            aria-pressed={activeTopic === title}
+                            className={activeTopic === title ? 'is-active' : ''}
+                            key={title}
+                            onClick={() => setActiveTopic(title)}
+                            type="button"
+                        >
+                            <TopicIcon name={icon} />
+                            <span>{title}</span>
+                        </button>
+                    ))}
+                </div>
+                {activeTopic ? (
+                    <div className="help-question-list help-topic-question-list">
+                        {visibleTopicQuestions.map(({ question, answer }, index) => (
+                            <details className="help-question" key={question} open={index === 0}>
+                                <summary>
+                                    <span>{question}</span>
+                                    <span className="help-question-toggle" aria-hidden="true">+</span>
+                                </summary>
+                                <p>{answer}</p>
+                            </details>
+                        ))}
+                    </div>
+                ) : null}
             </section>
 
             <section className="shell help-faq" id="help-faq" aria-labelledby="help-faq-heading">
@@ -236,6 +309,7 @@ export default function Help() {
             </section>
 
             <section className="shell help-contact">
+                <span className="help-contact-icon" aria-hidden="true"><TopicIcon name="chat" /></span>
                 <div>
                     <h2>Still need assistance?</h2>
                     <p>Our support team can help you with your Recyclo questions.</p>
