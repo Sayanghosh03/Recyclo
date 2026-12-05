@@ -152,10 +152,7 @@ function CustomerReviews() {
 
     return <section className="home-customer-reviews" aria-labelledby="home-reviews-title" data-home-reveal>
         <div className="home-review-top">
-            <div>
-                <h2 id="home-reviews-title" className="home-section-title">What our customers say</h2>
-                <p className="home-section-intro">Illustrative reviews and portraits</p>
-            </div>
+            <h2 id="home-reviews-title" className="home-section-title">What our customers say</h2>
             <div className="home-review-controls">
                 <button type="button" aria-label="Previous review" aria-controls="home-review-cards"
                     onClick={() => setFirst(index => (index + count - 1) % count)}><Icon name="arrow" size={18} /></button>
@@ -190,7 +187,6 @@ export default function HomeSections() {
 
             <section className="home-brands" aria-labelledby="home-brands-title" data-home-reveal>
                 <h2 id="home-brands-title" className="home-section-title">What brands say</h2>
-                <p className="home-section-intro">Sample business perspectives and public statements on electronics reuse.</p>
                 <div className="home-brand-list">
                     {brandQuotes.map(({ role, quote, source }) => (
                         <figure className="home-review home-brand-quote" key={role}>

@@ -283,10 +283,6 @@
     font-family: Georgia, serif;
 }
 
-.home-page .offers-section > .demo-note {
-    margin-top: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .offer-rail { transition: none; }
 }

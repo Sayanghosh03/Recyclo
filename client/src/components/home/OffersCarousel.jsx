@@ -53,7 +53,6 @@ export default function OffersCarousel() {
                     ))}
                 </div>
             </div>
-            <p className="demo-note">Prices and promotions are illustrative.</p>
         </section>
     );
 }

@@ -156,11 +156,6 @@
     width: 1.2rem;
 }
 
-.shop-offers .demo-note {
-    margin-top: .12rem;
-    text-align: center;
-}
-
 .shop-offer-spotlight {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;

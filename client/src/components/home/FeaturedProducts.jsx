@@ -25,6 +25,5 @@ export default function FeaturedProducts({ items, refurbishedItems, category, qu
             </div>
             <MaterialGrid items={refurbishedItems} favorites={favorites} onFavorite={onFavorite} onAdd={onAdd} />
         </section>
-        <p className="demo-note">Catalogue prices are illustrative.</p>
     </div>;
 }

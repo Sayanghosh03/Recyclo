@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom';
-
 const brandRows = [
     [
         ['Reliance Industries', 'reliance.png'],
@@ -44,12 +42,8 @@ const brandRows = [
 
 export default function TrustedBrands() {
     return <section className="trusted-brands" aria-labelledby="trusted-brands-title">
-        <div className="shell trusted-brands-heading">
-            <div>
-                <h2 id="trusted-brands-title" className="home-section-title">Our Trusted Brands</h2>
-                <p className="trusted-brands-caption">Illustrative brand showcase</p>
-            </div>
-            <Link className="trusted-brands-view-all" to="/businesses">View All</Link>
+        <div className="shell">
+            <h2 id="trusted-brands-title" className="home-section-title">Our Trusted Brands</h2>
         </div>
         <div className="trusted-brands-rows">
             {brandRows.map(brands => <div className="trusted-brands-row" key={brands[0][0]}>

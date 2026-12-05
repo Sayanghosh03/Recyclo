@@ -79,6 +79,5 @@ export default function ShopOffers({ offers }) {
                 aria-controls="shop-offer-slide" aria-current={position === activeIndex ? 'true' : undefined}
                 onClick={() => selectOffer(position)} />)}
         </div>}
-        <p className="demo-note">Featured prices and discounts are illustrative.</p>
     </section>;
 }

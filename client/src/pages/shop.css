@@ -371,7 +371,6 @@
 }
 .shop-pagination button[aria-current="page"] { background: var(--theme-action); color: var(--theme-action-ink); }
 .shop-pagination > span { display: inline-flex; align-items: center; gap: .4rem; }
-.shop-catalogue-note { color: var(--muted); font-size: .73rem; font-weight: 400; }
 
 .shop-result-toolbar,
 .shop-result-toolbar > div,
@@ -391,7 +390,6 @@
     font-size: .86rem;
     font-weight: 650;
 }
-.shop-result-toolbar .shop-result-count { display: grid; gap: .15rem; }
 .shop-result-toolbar label { white-space: nowrap; }
 .shop-view-toggle button { display: grid; place-items: center; width: 2.35rem; height: 2.35rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--theme-surface); }
 .shop-view-toggle button[aria-pressed="true"] { background: var(--theme-action); color: var(--theme-action-ink); }

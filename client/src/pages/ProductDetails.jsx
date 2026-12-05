@@ -30,7 +30,6 @@ export default function ProductDetails({ products, loading, favorites, onFavorit
                         <Icon name="heart" size={18} /> {saved ? 'Saved to wishlist' : 'Save to wishlist'}
                     </button>
                 </div>
-                <p className="demo-note">Catalogue photos and prices are illustrative.</p>
             </div>
         </div>
     </section>;

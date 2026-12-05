@@ -69,7 +69,7 @@ export default function Navbar({ onSearch, user, checkingSession, onLogin, onSig
         <header id="top" className="site-header">
             <div className="site-utility">
                 <div className="shell site-utility-inner">
-                    <Link className="site-utility-support" to="/help" onClick={closeMenu}><Icon name="help" size={15} /> Customer Support</Link>
+                    <Link className="site-utility-support" to="/help" onClick={closeMenu}><Icon name="help" size={15} /> Help Center</Link>
                     <nav className="site-utility-links" aria-label="Quick links">
                         <Link to="/businesses/bulk-order" onClick={closeMenu}>Bulk Orders</Link>
                         <Link to="/tracking?type=order" onClick={closeMenu}><Icon name="truck" size={15} /> Track Order</Link>

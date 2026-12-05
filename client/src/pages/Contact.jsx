@@ -25,8 +25,7 @@ const supportShortcuts = [
 
 const recentSupportCards = [
     {
-        image: '/images/refurbished/laptop.webp',
-        alt: 'Laptop',
+        icon: 'package',
         title: 'Track an Order',
         category: 'Marketplace',
         description: 'Check the latest update for a marketplace order.',
@@ -34,8 +33,7 @@ const recentSupportCards = [
         to: '/tracking?type=order',
     },
     {
-        image: '/images/refurbished/monitor.webp',
-        alt: 'Desktop monitor',
+        icon: 'truck',
         title: 'Track a Pickup',
         category: 'Collection',
         description: 'View updates for a scheduled e-waste pickup.',
@@ -43,8 +41,7 @@ const recentSupportCards = [
         to: '/tracking?type=pickup',
     },
     {
-        image: '/images/electronics.webp',
-        alt: 'Electronic circuit boards',
+        icon: 'message',
         title: 'Raise a Request',
         category: 'Support',
         description: 'Ask about an order, pickup, or business enquiry.',
@@ -102,7 +99,7 @@ function TrackCard() {
                 <p>Check the real-time status of your marketplace order or e-waste pickup request.</p>
                 <form action="/tracking" className="support-track-form" method="get">
                     <label className="sr-only" htmlFor="support-track-reference">Order or pickup reference</label>
-                    <input id="support-track-reference" name="code" placeholder="Enter Order / Pickup ID" required />
+                    <input id="support-track-reference" name="code" placeholder="Order or pickup ID" required />
                     <button type="submit">Track Now <span aria-hidden="true">→</span></button>
                 </form>
             </div>
@@ -173,7 +170,7 @@ function ContactSupportPage({ initialTopic }) {
                     }}>
                         <SupportIcon name="search" />
                         <label className="sr-only" htmlFor="support-search-input">Search help articles and questions</label>
-                        <input id="support-search-input" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search for help articles, guides, or support..." />
+                        <input id="support-search-input" type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search help articles" />
                         <button type="submit">Search</button>
                     </form>
                     <nav className="support-shortcuts" aria-label="Support shortcuts">
@@ -195,9 +192,11 @@ function ContactSupportPage({ initialTopic }) {
                     <Link className="support-view-link" to="/tracking">View All Orders &amp; Requests <span aria-hidden="true">→</span></Link>
                 </div>
                 <div className="support-feature-grid">
-                    {recentSupportCards.map(({ image, alt, title, category, description, action, to }) => (
+                    {recentSupportCards.map(({ icon, title, category, description, action, to }) => (
                         <article className="support-recent-card" key={title}>
-                            <img className="support-recent-image" src={image} alt={alt} loading="lazy" />
+                            <span className="support-recent-icon">
+                                <SupportIcon name={icon} size={25} />
+                            </span>
                             <div className="support-recent-copy">
                                 <div className="support-recent-title">
                                     <h3>{title}</h3>
@@ -275,9 +274,9 @@ function ContactSupportPage({ initialTopic }) {
                             <label><span>Email Address <b className="support-required">*</b></span><input name="email" type="email" autoComplete="email" placeholder="Enter your email address" required /></label>
                             <label><span>Phone Number <b className="support-required">*</b></span><input name="phone" type="tel" autoComplete="tel" placeholder="Enter your phone number" required /></label>
                             <label><span>Topic <b className="support-required">*</b></span><select name="topic" defaultValue={topics.includes(initialTopic) ? initialTopic : topics[0]} required>{topics.map(option => <option key={option}>{option}</option>)}</select></label>
-                            <label>Order / pickup ID (optional)<input name="relatedReference" placeholder="Enter an order or request reference" /></label>
-                            <label>Company / organization (optional)<input name="organization" autoComplete="organization" placeholder="Enter your company name" /></label>
-                            <label>City / location (optional)<input name="address" autoComplete="address-level2" placeholder="Enter your city or collection location" /></label>
+                            <label>Order / pickup ID (optional)<input name="relatedReference" placeholder="Order or pickup ID" /></label>
+                            <label>Company / organization (optional)<input name="organization" autoComplete="organization" placeholder="Company name" /></label>
+                            <label>City / location (optional)<input name="address" autoComplete="address-level2" placeholder="City or collection location" /></label>
                             <label>Preferred contact method (optional)<select name="preferredContact" defaultValue=""><option value="">No preference</option><option value="email">Email</option><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option></select></label>
                             <label className="support-message-field"><span>Message <b className="support-required">*</b></span><textarea name="message" rows={4} maxLength={1000} placeholder="Tell us how we can help you..." onChange={event => setMessageLength(event.target.value.length)} required /><span>{messageLength} / 1000</span></label>
                             {error && <p className="support-form-error" role="alert">{error}</p>}
@@ -319,7 +318,7 @@ function ContactSupportPage({ initialTopic }) {
                         <div className="support-info-row support-info-row-multiline">
                             <SupportIcon name="clock" size={17} />
                             <span><strong>Support Timings</strong><small>Mon - Fri: 9:00 AM - 6:00 PM (IST)<br />Sat: 10:00 AM - 2:00 PM (IST)</small></span>
-                            <span className="support-info-badge">Closed on Sundays<br />&amp; Public Holidays</span>
+                            <span className="support-info-badge">Closed on Sundays &amp; public holidays</span>
                         </div>
                     </section>
 
@@ -334,25 +333,25 @@ function ContactSupportPage({ initialTopic }) {
                             </div>
                         </div>
                     </section>
+                </div>
+            </section>
 
-                    <section className="support-panel support-faq-panel" id="support-faq" aria-labelledby="support-faq-title">
-                        <div className="support-panel-heading support-faq-heading">
-                            <span className="support-section-icon"><SupportIcon name="info" /></span>
-                            <div>
-                                <h2 id="support-faq-title">Frequently Asked Questions</h2>
-                                <p>Quick answers to common questions.</p>
-                            </div>
-                            <Link to="/help">View All FAQs <span aria-hidden="true">→</span></Link>
-                        </div>
-                        <div className="support-faq-list">
-                            {visibleFaqs.length ? visibleFaqs.map(({ question, answer }, index) => (
-                                <details key={question} open={index === 0}>
-                                    <summary>{question}<span aria-hidden="true">⌄</span></summary>
-                                    <p>{answer}</p>
-                                </details>
-                            )) : <p className="support-no-results">No matching questions. Try another search or <a href="#support-contact-form">contact our team</a>.</p>}
-                        </div>
-                    </section>
+            <section className="shell support-panel support-faq-panel" id="support-faq" aria-labelledby="support-faq-title">
+                <div className="support-panel-heading support-faq-heading">
+                    <span className="support-section-icon"><SupportIcon name="info" /></span>
+                    <div>
+                        <h2 id="support-faq-title">Frequently Asked Questions</h2>
+                        <p>Quick answers to common questions.</p>
+                    </div>
+                    <Link className="support-view-link" to="/help">View All FAQs <span aria-hidden="true">→</span></Link>
+                </div>
+                <div className="support-faq-list">
+                    {visibleFaqs.length ? visibleFaqs.map(({ question, answer }, index) => (
+                        <details key={question} open={index === 0}>
+                            <summary>{question}<span aria-hidden="true">⌄</span></summary>
+                            <p>{answer}</p>
+                        </details>
+                    )) : <p className="support-no-results">No matching questions. Try another search or <a href="#support-contact-form">contact our team</a>.</p>}
                 </div>
             </section>
         </div>

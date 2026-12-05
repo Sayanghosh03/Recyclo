@@ -102,12 +102,9 @@ export default function ShopBrowse({ department, visibleDepartments, products, .
             <FilterSidebar categories={categories} inventory={inventory} filters={filters} onChange={updateFilters} />
             <section className="shop-results" id="shop-results" aria-label="Catalogue results">
                 <div className="shop-result-toolbar">
-                    <div className="shop-result-count">
-                        <p role="status">{matched.length
-                            ? `Showing ${first + 1}–${Math.min(first + perPage, matched.length)} of ${matched.length} products`
-                            : 'No matching products'}{query && ` for “${query}”`}</p>
-                        <p className="shop-catalogue-note">Illustrative photos, ratings, offers, and stock.</p>
-                    </div>
+                    <p role="status">{matched.length
+                        ? `Showing ${first + 1}–${Math.min(first + perPage, matched.length)} of ${matched.length} products`
+                        : 'No matching products'}{query && ` for “${query}”`}</p>
                     <div>
                         <label>Sort by <select value={order} onChange={event => updateFilters({ sort: event.target.value })}>
                             <option value="featured">Featured</option>

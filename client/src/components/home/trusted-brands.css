@@ -5,41 +5,9 @@
     background: var(--theme-surface);
 }
 
-.trusted-brands-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: .85rem;
-}
-
-.trusted-brands-caption {
-    margin-top: .35rem;
-    color: var(--muted);
-    font-size: .875rem;
-}
-
 .trusted-brands h2 {
     margin: 0;
     text-align: left;
-}
-
-.trusted-brands-view-all {
-    display: inline-flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    min-height: 2.75rem;
-    padding: .75rem 1.25rem;
-    border: 1px solid var(--line);
-    border-radius: .85rem;
-    background: var(--theme-tint);
-    color: var(--accent);
-    font-weight: 800;
-    box-shadow: 0 2px 8px rgba(31, 26, 86, .03);
-}
-
-.trusted-brands-view-all:hover {
-    background: var(--theme-hover);
 }
 
 .trusted-brands-rows {

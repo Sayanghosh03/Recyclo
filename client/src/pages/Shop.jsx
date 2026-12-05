@@ -87,7 +87,6 @@ function ShopLanding({ products, visibleDepartments, ...actions }) {
                 </div>}
             </Fragment>)}
         </div>
-        <p className="demo-note">Catalogue photos, ratings, offers, and availability are illustrative.</p>
 
         <section className="shop-bulk-callout" id="bulk-deals" aria-labelledby="shop-bulk-title">
             <img src="/images/shop/bulk-deals.webp" alt="" loading="lazy" />

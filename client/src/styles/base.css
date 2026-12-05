@@ -3,6 +3,10 @@
     --site-width: min(128rem, calc(100% - 2 * var(--site-gutter)));
     --media-radius: clamp(.95rem, 1.35vw, 1.55rem);
     --site-nav-height: 3.4rem;
+    --hero-photo-filter: brightness(1.13) saturate(1.07);
+    --hero-photo-gradient: linear-gradient(90deg, #091910fa 0%, #0b1c12eb 22%, #0d2415c7 38%, #10251555 56%, transparent 76%),
+        linear-gradient(0deg, #091a1052, transparent 24%);
+    --hero-photo-gradient-mobile: linear-gradient(0deg, #091910 9%, #0b1c12f0 43%, #132b1d73 70%, transparent);
     font-family: Inter, Arial, sans-serif;
     color: var(--ink);
     background: var(--theme-page);
