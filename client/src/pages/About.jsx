@@ -68,7 +68,6 @@ export default function About() {
                 <h2 id="about-values-title" className="about-heading">Our Mission, Vision and Values</h2>
                 <ul className="about-values-grid">
                     {commitments.map(({ title, text }) => <li key={title}>
-                        <Icon name="arrow" size={24} />
                         <h3>{title}</h3>
                         <p>{text}</p>
                     </li>)}
