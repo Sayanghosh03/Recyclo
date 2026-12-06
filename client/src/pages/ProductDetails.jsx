@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/common/Icon';
 import ProductGallery from '../components/marketplace/ProductGallery';
@@ -8,7 +8,7 @@ import ProductReviews, { ReviewStars, useProductReviews } from '../components/ma
 import { bulkPriceFor, bulkPrices, formatBulkPrice, isBulkPriced } from '../features/products/bulkPricing';
 import { products as catalogue } from '../features/products/catalogue';
 import { detailContent, productReviewKey } from '../features/products/productDetailContent';
-import { departments, productDiscount, shopDepartment } from '../features/products/shopCatalogue';
+import { departments, productDiscount, shopDepartment, shopUrl } from '../features/products/shopCatalogue';
 import NotFound from './NotFound';
 import './product-details.css';
 import './product-order-layout.css';
@@ -17,12 +17,74 @@ const formatPrice = new Intl.NumberFormat('en-IN', { style: 'currency', currency
 const formatQuantity = new Intl.NumberFormat('en-IN').format;
 const contactForm = '/contact#support-contact-form';
 
-function openSection(id) {
+function useProductOverviewScroll() {
+    const overviewRef = useRef(null);
+
+    useLayoutEffect(() => {
+        const overview = overviewRef.current;
+        const grid = overview.parentElement;
+
+        function sizeOverview() {
+            const top = grid.getBoundingClientRect().top + window.scrollY;
+            overview.style.setProperty('--pd-overview-top', `${top}px`);
+        }
+
+        function scrollOverview(event) {
+            if (window.scrollY > 0 || !event.cancelable || event.ctrlKey || event.shiftKey ||
+                !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
+                event.target.closest('dialog, .pd-overview') || getComputedStyle(overview).overflowY !== 'auto') return;
+
+            const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? overview.clientHeight : 1;
+            const delta = event.deltaY * scale;
+            const roomToScroll = element => delta > 0
+                ? element.scrollHeight - element.clientHeight - element.scrollTop > 1
+                : element.scrollTop > 0;
+            const thumbnails = event.target.closest('.pd-thumbnails');
+            if (!roomToScroll(overview) || (thumbnails && roomToScroll(thumbnails))) return;
+
+            event.preventDefault();
+            overview.scrollTop += delta;
+        }
+
+        sizeOverview();
+        const observer = new ResizeObserver(sizeOverview);
+        for (const element of [grid.previousElementSibling, document.getElementById('top'), document.getElementById('site-navigation')]) {
+            if (element) observer.observe(element);
+        }
+        window.addEventListener('resize', sizeOverview);
+        grid.addEventListener('wheel', scrollOverview, { passive: false });
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', sizeOverview);
+            grid.removeEventListener('wheel', scrollOverview);
+        };
+    }, []);
+
+    return overviewRef;
+}
+
+function openSection(id, scrollArea) {
     const section = document.getElementById(id);
     if (!section) return;
     if (section instanceof HTMLDetailsElement) section.open = true;
     (section.querySelector(':scope > summary') ?? section).focus({ preventScroll: true });
+    if (scrollArea?.clientHeight > 0 && getComputedStyle(scrollArea).overflowY === 'auto') {
+        scrollArea.scrollBy({ top: section.getBoundingClientRect().top - scrollArea.getBoundingClientRect().top });
+        return;
+    }
     section.scrollIntoView({ block: 'start' });
+}
+
+function ProductBreadcrumb({ name, department, category }) {
+    return <nav className="pd-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+            <li><Link to={shopUrl()}>Shop</Link></li>
+            {department && <li><Icon name="chevronRight" size={13} /><Link to={shopUrl(department.slug)}>{department.title}</Link></li>}
+            {category && <li><Icon name="chevronRight" size={13} /><Link to={shopUrl(department.slug, category[1])}>{category[0]}</Link></li>}
+            <li><Icon name="chevronRight" size={13} /><span aria-current="page">{name}</span></li>
+        </ol>
+    </nav>;
 }
 
 function Specifications({ rows, compact = false }) {
@@ -171,6 +233,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
     const byWeight = isBulkPriced(item);
     const reviewKey = productReviewKey(item);
     const [quantity, setQuantity] = useState('1');
+    const overviewRef = useProductOverviewScroll();
     const [savedPin, savePin] = useDeliveryPin();
     const content = detailContent(item, category?.[0]);
     const feed = useProductReviews(reviewKey);
@@ -199,12 +262,13 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
 
     return <article className="pd-page" data-department={department}>
         <div className="pd-shell">
+            <ProductBreadcrumb name={item.name} department={group} category={category} />
             <div className="pd-grid">
                 <div className="pd-media">
                     <ProductGallery item={item} theme={content.theme} favorite={favorite} onFavorite={() => onFavorite(productId)} />
                 </div>
-                <div className="pd-overview">
-                    <header><h1>{item.name}</h1>
+                <section className="pd-overview" ref={overviewRef} tabIndex={0} aria-labelledby="pd-product-name">
+                    <header><h1 id="pd-product-name">{item.name}</h1>
                         <button className="pd-rating-link" type="button" onClick={() => openSection('pd-reviews')}
                             aria-label={reviewCount ? `Read customer reviews, ${rating.toFixed(1)} out of 5 from ${formatQuantity(reviewCount)} ${reviewCount === 1 ? 'review' : 'reviews'}` : 'Read customer reviews'}>
                             {reviewCount ? <><strong>{rating.toFixed(1)} <span aria-label="out of 5 stars">★</span></strong>
@@ -222,7 +286,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
                         <p className="pd-bulk-contact">For bulk orders or B2B inquiries, <Link {...bulkContact}>contact us</Link>.</p>
                     </div>
                     <ProductOffers item={item} byWeight={byWeight} discount={discount} formatPrice={formatPrice} quote={quote}
-                        onBulkPricing={() => openSection('pd-bulk-pricing')} />
+                        onBulkPricing={() => openSection('pd-bulk-pricing', overviewRef.current)} />
                     <section className="pd-overview-details" aria-labelledby="pd-overview-details-title">
                         <div><h2 id="pd-overview-details-title">Product highlights</h2>
                             <button className="pd-text-button" type="button" onClick={() => openSection('pd-all-specifications')}>All specifications <Icon name="chevronRight" size={15} /></button></div>
@@ -231,7 +295,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
                     <ProductOrderServices name={item.name} savedPin={savedPin} device={device}
                         onSupport={() => openSection(device ? 'pd-warranty' : 'pd-quality')} />
                     {byWeight && <BulkPricing price={item.price} quantity={selectedWeight} />}
-                </div>
+                </section>
                 <aside className="pd-order" aria-label="Ordering and delivery">
                     <div className="pd-buy-box">
                         <p className="pd-buy-price"><strong>{money(sale.price)}</strong>{unit !== 'each' && <small> / {unit}</small>}</p>

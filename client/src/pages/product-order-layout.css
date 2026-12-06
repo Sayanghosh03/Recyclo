@@ -10,6 +10,18 @@
 .pd-overview { grid-area: overview; }
 .pd-order { grid-area: order; min-width: 0; }
 
+@media (width > 70rem) {
+    .pd-overview {
+        grid-auto-rows: max-content;
+        max-block-size: max(12rem, calc(100dvh - var(--pd-overview-top, 0px) - .75rem));
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-gutter: stable;
+    }
+
+    .pd-overview:focus-visible { outline: 2px solid var(--pd-green); outline-offset: .2rem; }
+}
+
 .pd-grid .pd-gallery { gap: .5rem; padding: .48rem; }
 .pd-grid .pd-thumbnails { flex-basis: clamp(2.65rem, 4.25vw, 4rem); }
 .pd-grid .pd-hero-photo { aspect-ratio: .98; }
@@ -30,6 +42,7 @@
 .pd-buy-price strong { color: var(--pd-ink); font-size: clamp(1.54rem, 2.15vw, 1.85rem); font-weight: 780; letter-spacing: -.045em; }
 .pd-buy-price small { font-size: .82rem; }
 .pd-buy-stock { margin: .06rem 0 0; font-size: 1.01rem; }
+.pd-buy-stock[data-available="true"] { color: var(--pd-green); }
 .pd-buy-seller { display: flex; align-items: center; gap: .48rem; color: var(--pd-muted); font-size: .77rem; }
 .pd-buy-seller strong { color: var(--pd-ink); font-weight: 670; }
 .pd-order-links { display: grid; gap: .43rem; padding-top: .6rem; border-top: 1px solid var(--pd-line); }

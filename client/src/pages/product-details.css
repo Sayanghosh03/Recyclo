@@ -36,6 +36,12 @@
     padding-bottom: clamp(2.25rem, 4vw, 4rem);
 }
 
+.pd-breadcrumb { margin-bottom: .85rem; color: var(--pd-muted); font-size: .82rem; }
+.pd-breadcrumb ol { display: flex; flex-wrap: wrap; gap: .24rem .42rem; margin: 0; padding: 0; list-style: none; }
+.pd-breadcrumb li { display: flex; align-items: center; gap: .42rem; min-width: 0; }
+.pd-breadcrumb a:hover { color: var(--pd-green); text-decoration: underline; text-underline-offset: .17em; }
+.pd-breadcrumb [aria-current="page"] { color: var(--pd-ink); font-weight: 710; overflow-wrap: anywhere; }
+
 .pd-muted { color: var(--pd-muted); }
 
 .pd-media, .pd-overview {
