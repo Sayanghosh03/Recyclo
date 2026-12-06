@@ -12,12 +12,12 @@ const supportTopics = [
     { title: 'Recyclo Account', icon: 'user', to: '/account' },
     { title: 'Payments', icon: 'card', to: '/contact?topic=Payments' },
     { title: 'Bulk Collection', icon: 'truck', to: '/pickup' },
-    { title: 'Recycling & Disposal', icon: 'recycle', to: '/pickup' },
+    { title: 'Recycling & Disposal', icon: 'leaf', to: '/pickup' },
     { title: 'Others', icon: 'info', to: '#support-contact-form' },
 ];
 
 const supportShortcuts = [
-    { title: 'Recycling Support', icon: 'recycle', to: '/pickup' },
+    { title: 'Recycling Support', icon: 'leaf', to: '/pickup' },
     { title: 'Marketplace Help', icon: 'cart', to: '/shop' },
     { title: 'Pickup Assistance', icon: 'truck', to: '/tracking?type=pickup' },
     { title: 'Business Assistance', icon: 'package', to: '/businesses' },
@@ -78,7 +78,7 @@ function SupportIcon({ name, size = 21 }) {
         user: <><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></>,
         card: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h4" /></>,
         truck: <><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z" /><circle cx="7.5" cy="18" r="1.5" /><circle cx="17.5" cy="18" r="1.5" /></>,
-        recycle: <><path d="m8 5 2-2 2 2M10 3v6a3 3 0 0 1-3 3H4m0-2-2 2 2 2M4 12h5a3 3 0 0 1 3 3v2m-2 0 2 2 2-2m-2 2v-4a3 3 0 0 1 3-3h4m0 2 2-2-2-2" /></>,
+        leaf: <><path d="M4 19c1-6 4-9 10-13M6 17C2 7 11 3 21 3c0 10-4 19-14 16" /></>,
         message: <><path d="M4 5h16v12H9l-5 4V5Z" /><path d="M8 9h8M8 13h5" /></>,
         info: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></>,
         phone: <><path d="M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 3a14 14 0 0 1-6-6l3-2-2-5Z" /></>,
@@ -126,15 +126,15 @@ export default function Contact() {
         </RequestPage>;
     }
 
-    return <ContactSupportPage initialTopic={topic} />;
+    return <ContactSupportPage key={key} initialTopic={topic} initialMessage={state?.message || ''} />;
 }
 
-function ContactSupportPage({ initialTopic }) {
+function ContactSupportPage({ initialTopic, initialMessage }) {
     const [search, setSearch] = useState('');
     const [pending, setPending] = useState(false);
     const [reference, setReference] = useState('');
     const [error, setError] = useState('');
-    const [messageLength, setMessageLength] = useState(0);
+    const [messageLength, setMessageLength] = useState(initialMessage.length);
     const normalizedSearch = search.trim().toLowerCase();
     const visibleFaqs = faqs.filter(({ question, answer }) =>
         `${question} ${typeof answer === 'string' ? answer : ''}`.toLowerCase().includes(normalizedSearch)
@@ -212,7 +212,7 @@ function ContactSupportPage({ initialTopic }) {
 
             <section className="shell support-browse" aria-labelledby="support-browse-title">
                 <div className="support-section-title">
-                    <span className="support-section-icon"><SupportIcon name="recycle" /></span>
+                    <span className="support-section-icon"><SupportIcon name="leaf" /></span>
                     <div>
                         <h2 id="support-browse-title">Browse Topics</h2>
                         <p>Find answers, step-by-step guides, and useful information on common queries.</p>
@@ -278,7 +278,7 @@ function ContactSupportPage({ initialTopic }) {
                             <label>Company / organization (optional)<input name="organization" autoComplete="organization" placeholder="Company name" /></label>
                             <label>City / location (optional)<input name="address" autoComplete="address-level2" placeholder="City or collection location" /></label>
                             <label>Preferred contact method (optional)<select name="preferredContact" defaultValue=""><option value="">No preference</option><option value="email">Email</option><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option></select></label>
-                            <label className="support-message-field"><span>Message <b className="support-required">*</b></span><textarea name="message" rows={4} maxLength={1000} placeholder="Tell us how we can help you..." onChange={event => setMessageLength(event.target.value.length)} required /><span>{messageLength} / 1000</span></label>
+                            <label className="support-message-field"><span>Message <b className="support-required">*</b></span><textarea name="message" rows={4} maxLength={1000} placeholder="Tell us how we can help you..." defaultValue={initialMessage} onChange={event => setMessageLength(event.target.value.length)} required /><span>{messageLength} / 1000</span></label>
                             {error && <p className="support-form-error" role="alert">{error}</p>}
                             <button className="support-submit" type="submit" disabled={pending}>{pending ? 'Sending…' : 'Submit Request'} <span aria-hidden="true">→</span></button>
                             <p className="support-privacy-note">Your information is safe with us. We’ll use it only to respond to your query.</p>

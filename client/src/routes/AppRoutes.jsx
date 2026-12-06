@@ -54,8 +54,8 @@ export default function AppRoutes() {
     const catalogueActions = {
         favorites,
         onFavorite: toggleFavorite,
-        onAdd: item => {
-            if (canBuy(item)) changeQuantity(item, 1);
+        onAdd: (item, quantity = 1) => {
+            if (canBuy(item)) changeQuantity(item, quantity);
         },
     };
 
@@ -64,7 +64,8 @@ export default function AppRoutes() {
             <Route path="/" element={<Home products={products.filter(canBuy)} accountType={accountType} {...catalogueActions} />} />
             <Route path="/shop" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />
             <Route path="/shop/:department" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />
-            <Route path="/products/:id" element={<ProductDetails products={availableProducts} loading={loadingProducts} {...catalogueActions} />} />
+            <Route path="/products/:id" element={<ProductDetails products={availableProducts} loading={loadingProducts}
+                bulkMaterials={bulkMaterials} {...catalogueActions} />} />
             <Route path="/sell-waste" element={<SellWaste />} />
             <Route path="/sell-electronics" element={<SellElectronics />} />
             <Route path="/businesses" element={<Business materials={bulkMaterials} />} />

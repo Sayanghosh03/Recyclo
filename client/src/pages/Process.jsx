@@ -5,7 +5,7 @@ import BrandMark from '../components/layout/BrandMark';
 import { recoverySteps } from '../features/waste-listings/recoverySteps';
 import './process.css';
 
-const stepIcons = ['truck', 'search', 'chip', 'recycle'];
+const stepIcons = ['truck', 'search', 'chip', 'sprout'];
 const stepLabels = ['Collect', 'Sort and assess', 'Refurbish or recover', 'Residual treatment'];
 const processOutcomes = [
     {
@@ -36,7 +36,7 @@ const processBenefits = [
     {
         title: 'Material Recovery',
         description: 'We recover reusable materials from electronic waste.',
-        icon: 'recycle',
+        icon: 'sprout',
     },
     {
         title: 'Responsible Handling',

@@ -5,7 +5,7 @@ import NewsletterForm from '../common/NewsletterForm';
 const highlights = [
     ['truck', 'Reliable Pickup', 'Choose a preferred collection date.', '/pickup'],
     ['shield', 'Clear Order Requests', 'Review your items before sending.', '/cart'],
-    ['recycle', 'Responsible Processing', 'See how Recyclo handles materials.', '/process'],
+    ['sprout', 'Responsible Processing', 'See how Recyclo handles materials.', '/process'],
     ['headset', 'Dedicated Support', 'Get help with orders and pickups.', '/help'],
 ];
 

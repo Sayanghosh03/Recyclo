@@ -3,7 +3,7 @@ import Icon from '../common/Icon';
 
 const actions = [
     { label: 'Sell electronics', icon: 'chip', to: '/sell-electronics' },
-    { label: 'Get a scrap valuation', icon: 'recycle', to: '/sell-waste' },
+    { label: 'Get a scrap valuation', icon: 'layers', to: '/sell-waste' },
     { label: 'Arrange a bulk pickup', icon: 'truck', to: '/pickup?type=bulk' },
     { label: 'Discuss an agreement', icon: 'file', to: '/contact?topic=Collection+agreement' },
 ];

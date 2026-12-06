@@ -4,7 +4,7 @@ import './Help.css';
 
 const helpTopics = [
     { title: 'Buying Materials', description: 'Browse and request quotes.', icon: 'bag' },
-    { title: 'Selling E-Waste', description: 'List scrap and find buyers.', icon: 'recycle' },
+    { title: 'Selling E-Waste', description: 'List scrap and find buyers.', icon: 'leaf' },
     { title: 'Pickup & Collection', description: 'Collection and scheduling.', icon: 'truck' },
     { title: 'Requests & Quotations', description: 'Manage requests and status.', icon: 'request' },
     { title: 'Payments', description: 'Methods and payment status.', icon: 'card' },
@@ -145,7 +145,7 @@ const topicQuestions = [
 function TopicIcon({ name }) {
     const icons = {
         bag: <><path d="M5 8h14l1 12H4L5 8Z" /><path d="M9 9V6a3 3 0 0 1 6 0v3" /><path d="M8 12h.01M16 12h.01" /></>,
-        recycle: <><path d="m8 5 2-2 2 2" /><path d="M10 3v6a3 3 0 0 1-3 3H4" /><path d="m4 10-2 2 2 2" /><path d="M4 12h5a3 3 0 0 1 3 3v2" /><path d="m10 17 2 2 2-2" /><path d="M12 19v-4a3 3 0 0 1 3-3h4" /><path d="m19 14 2-2-2-2" /></>,
+        leaf: <><path d="M4 19c1-6 4-9 10-13M6 17C2 7 11 3 21 3c0 10-4 19-14 16" /></>,
         truck: <><path d="M3 6h11v11H3z" /><path d="M14 10h4l3 3v4h-7z" /><circle cx="7.5" cy="18" r="1.5" /><circle cx="17.5" cy="18" r="1.5" /></>,
         request: <><path d="M7 3h7l4 4v14H7z" /><path d="M14 3v5h5M10 12h5M10 16h5" /></>,
         card: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 10h18M7 15h4" /></>,

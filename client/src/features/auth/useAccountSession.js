@@ -102,6 +102,7 @@ export default function useAccountSession() {
     }
 
     return {
+        token: session.token,
         user: session.user,
         checking: session.checking,
         signIn,

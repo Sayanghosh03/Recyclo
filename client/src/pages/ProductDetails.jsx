@@ -1,36 +1,265 @@
-import { Link, useParams } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import Icon from '../components/common/Icon';
-import { availableToOrder, productPhoto, shopDepartment, shopUrl } from '../features/products/shopCatalogue';
+import ProductGallery from '../components/marketplace/ProductGallery';
+import { ProductDelivery, ProductOffers, ProductOrderServices, useDeliveryPin } from '../components/marketplace/ProductOrderDetails';
+import ProductRecommendations from '../components/marketplace/ProductRecommendations';
+import ProductReviews, { ReviewStars, useProductReviews } from '../components/marketplace/ProductReviews';
+import { bulkPriceFor, bulkPrices, formatBulkPrice, isBulkPriced } from '../features/products/bulkPricing';
+import { products as catalogue } from '../features/products/catalogue';
+import { detailContent, productReviewKey } from '../features/products/productDetailContent';
+import { departments, productDiscount, shopDepartment } from '../features/products/shopCatalogue';
 import NotFound from './NotFound';
+import './product-details.css';
+import './product-order-layout.css';
 
-export default function ProductDetails({ products, loading, favorites, onFavorite, onAdd }) {
-    const { id } = useParams();
-    const item = products.find(product => String(product.id ?? product._id) === id);
-    if (!item) return loading ? <p className="shell page-section" role="status">Loading product…</p> : <NotFound />;
+const formatPrice = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format;
+const formatQuantity = new Intl.NumberFormat('en-IN').format;
+const contactForm = '/contact#support-contact-form';
 
-    const productId = item.id ?? item._id;
-    const saved = favorites.includes(productId);
-    const inStock = availableToOrder(item);
-    return <section className="shell page-section product-detail">
-        <Link className="text-button" to={shopUrl(shopDepartment(item))}>Back to catalogue</Link>
-        <div className="product-detail-grid">
-            <div className="depth-media product-detail-media" data-parallax="24">
-                <img src={productPhoto(item, 'detail')} alt={item.name} />
-            </div>
-            <div>
-                <p className="home-kicker">{item.category}</p>
-                <h1>{item.name}</h1>
-                <p>{item.description}</p>
-                <p className="product-detail-price">₹{item.price}<small> / {item.unit || 'kg'}</small></p>
-                <div className="hero-actions">
-                    <button className="lime" type="button" disabled={!inStock} onClick={() => onAdd(item)}>
-                        {inStock && <Icon name="cart" size={18} />} {inStock ? 'Add to cart' : 'Out of stock'}
-                    </button>
-                    <button className="outline-green" type="button" aria-pressed={saved} onClick={() => onFavorite(productId)}>
-                        <Icon name="heart" size={18} /> {saved ? 'Saved to wishlist' : 'Save to wishlist'}
-                    </button>
-                </div>
+function openSection(id) {
+    const section = document.getElementById(id);
+    if (!section) return;
+    if (section instanceof HTMLDetailsElement) section.open = true;
+    (section.querySelector(':scope > summary') ?? section).focus({ preventScroll: true });
+    section.scrollIntoView({ block: 'start' });
+}
+
+function Specifications({ rows, compact = false }) {
+    return <dl className={`pd-specifications${compact ? ' pd-spec-compact' : ''}`}>
+        {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+    </dl>;
+}
+
+function BulkPricing({ price, quantity }) {
+    return <section id="pd-bulk-pricing" className="pd-bulk-pricing" aria-labelledby="pd-bulk-title" tabIndex={-1}>
+        <h2 id="pd-bulk-title"><Icon name="boxes" size={17} /> Bulk Order – MOQ Discounts</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Order quantity (kg)</th>
+                    <th scope="col">Price per kg (₹)</th>
+                    <th scope="col">You save</th>
+                    <th scope="col">Shipping</th>
+                </tr>
+            </thead>
+            <tbody>
+                {bulkPrices(price).map(({ minimum, maximum, unitPrice, savings }) => <tr key={minimum}
+                    data-selected={quantity >= minimum && quantity <= maximum}>
+                    <th scope="row">{formatQuantity(minimum)}{Number.isFinite(maximum) ? `–${formatQuantity(maximum)}` : '+'}</th>
+                    <td><strong>{formatBulkPrice(unitPrice)}</strong></td>
+                    <td className="pd-bulk-savings">{savings > 0 ? `${savings.toFixed(1)}%` : '–'}</td>
+                    <td><span className="pd-shipping-label" data-bulk={minimum > 1}>{minimum === 1 ? 'Standard' : 'Bulk'}</span></td>
+                </tr>)}
+            </tbody>
+        </table>
+    </section>;
+}
+
+function PurchaseControls({ item, inStock, byWeight, quantity, setQuantity, onAdd }) {
+    const navigate = useNavigate();
+    const [added, setAdded] = useState(0);
+    const max = Number.isFinite(item.stock) ? Math.floor(item.stock) : Number.MAX_SAFE_INTEGER;
+    const amount = Number(quantity);
+    const valid = Number.isSafeInteger(amount) && amount >= 1;
+    const buyable = inStock && valid && amount <= max;
+    const quantityLimit = byWeight ? 999_999_999_999_999 : max;
+    const canChangeQuantity = inStock || byWeight;
+    const unit = item.unit ?? 'kg';
+    const pricing = byWeight && valid ? bulkPriceFor(item.price, amount) : null;
+
+    function order(immediate) {
+        if (!buyable) return;
+        onAdd(item, amount);
+        if (immediate) navigate('/cart');
+        else setAdded(added + amount);
+    }
+
+    return <div className="pd-purchase">
+        <div className="pd-quantity">
+            <label htmlFor="pd-quantity">Quantity{unit !== 'each' ? ` (${unit})` : ''}</label>
+            <div className="pd-stepper">
+                <button type="button" aria-label="Decrease quantity" disabled={!canChangeQuantity || !valid || amount <= 1} onClick={() => setQuantity(String(amount - 1))}>−</button>
+                <input id="pd-quantity" value={quantity} inputMode="numeric" maxLength={15} disabled={!canChangeQuantity}
+                    aria-invalid={canChangeQuantity && !(byWeight ? valid : buyable)}
+                    onChange={event => setQuantity(event.target.value.replace(/\D/g, ''))}
+                    onBlur={() => setQuantity(String(Math.max(1, Math.min(quantityLimit, amount))))} />
+                <button type="button" aria-label="Increase quantity" disabled={!canChangeQuantity || !valid || amount >= quantityLimit} onClick={() => setQuantity(String(amount + 1))}>+</button>
             </div>
         </div>
-    </section>;
+        <div className="pd-subtotal"><span>Total price</span>
+            <strong>{pricing ? formatBulkPrice(pricing.total) : buyable ? formatPrice(item.price * amount) : '—'}</strong>
+            {pricing && <small>{formatBulkPrice(pricing.unitPrice)} × {formatQuantity(amount)} kg</small>}
+        </div>
+        {byWeight && valid && !buyable && <p className="pd-bulk-stock" role="status">
+            {inStock && `Up to ${formatQuantity(max)} kg is available to buy now. `}Request a bulk quote for {formatQuantity(amount)} kg.
+        </p>}
+        <div className="pd-purchase-buttons">
+            <button className="pd-button pd-primary" type="button" disabled={!buyable} onClick={() => order(false)}>
+                <Icon name="cart" size={19} /> Add to Cart
+            </button>
+            <button className="pd-button pd-lime" type="button" disabled={!buyable} onClick={() => order(true)}>
+                <Icon name="bolt" size={19} /> Buy Now
+            </button>
+        </div>
+        <p className="pd-cart-status" role="status">{added > 0 && <>Added {formatQuantity(added)} {unit === 'each' ? (added === 1 ? 'item' : 'items') : unit} to cart. <Link to="/cart">View cart</Link></>}</p>
+    </div>;
+}
+
+function Questions({ item, questions }) {
+    const [filter, setFilter] = useState('');
+    const query = filter.trim().toLowerCase();
+    const matches = questions.filter(([title, answer]) => `${title} ${answer}`.toLowerCase().includes(query));
+    return <div className="pd-questions">
+        <div><h2>Product questions & answers</h2>
+            <Link className="pd-button pd-outline" to={contactForm} state={{ message: `I have a question about ${item.name}:` }}>Ask a question <Icon name="arrow" size={16} /></Link></div>
+        <label className="pd-question-search"><Icon name="search" size={17} /><input type="search" aria-label="Search product questions"
+            value={filter} placeholder="Search questions and answers" onChange={event => setFilter(event.target.value)} /></label>
+        {matches.length ? matches.map(([title, answer]) => <details key={title}>
+            <summary>{title}<Icon name="down" size={16} /></summary><p>{answer}</p>
+        </details>) : <p role="status">No questions match your search.</p>}
+    </div>;
+}
+
+function ProductInformation({ item, content, department, feed }) {
+    const { count = 0 } = feed.result || {};
+    return <div className="pd-information">
+        <nav className="pd-detail-nav" aria-label="Product information">
+            <button type="button" onClick={() => openSection('pd-details')}>Product details</button>
+            <button type="button" onClick={() => openSection('pd-all-specifications')}>Specifications</button>
+            <button type="button" onClick={() => openSection('pd-reviews')}>Reviews{count > 0 && ` (${formatQuantity(count)})`}</button>
+            <button type="button" onClick={() => openSection('pd-questions')}>Q&A ({content.questions.length})</button>
+        </nav>
+        <section className="pd-info-card" id="pd-details" aria-labelledby="pd-details-title" tabIndex={-1}>
+            <h2 id="pd-details-title">Product details</h2>
+            <details className="pd-detail-item" open>
+                <summary>About this product <Icon name="down" size={18} /></summary>
+                <div className="pd-detail-copy"><p>{content.overview}</p>{content.use && <p>{content.use}</p>}
+                    <h3>Before you order</h3><p>{content.theme.guide}</p></div>
+            </details>
+            <details className="pd-detail-item" id="pd-all-specifications">
+                <summary>All specifications <Icon name="down" size={18} /></summary>
+                <Specifications rows={content.rows} />
+            </details>
+            {department === 'refurbished' && <details className="pd-detail-item" id="pd-warranty">
+                <summary>Warranty & support <Icon name="down" size={18} /></summary>
+                <p>Confirm the coverage, service options and accessories for this device before ordering.</p>
+                <Link className="pd-text-button" to={contactForm} state={{ message: `Could you confirm the warranty coverage for ${item.name}?` }}>Ask about warranty <Icon name="arrow" size={16} /></Link>
+            </details>}
+            <details className="pd-detail-item" id="pd-quality">
+                <summary>{content.theme.qualityTitle} <Icon name="down" size={18} /></summary>
+                <p>{content.theme.quality}</p>
+                <Link className="pd-text-button" to="/process">Explore Recyclo’s process <Icon name="arrow" size={16} /></Link>
+            </details>
+        </section>
+        <section className="pd-info-card" id="pd-reviews" aria-labelledby="pd-reviews-title" tabIndex={-1}>
+            <ProductReviews item={item} department={department} content={content} feed={feed} />
+        </section>
+        <section className="pd-info-card" id="pd-questions" aria-label="Product questions and answers" tabIndex={-1}>
+            <Questions item={item} questions={content.questions} />
+        </section>
+    </div>;
+}
+
+function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMaterials = [] }) {
+    const productId = item.id ?? item._id;
+    const department = shopDepartment(item);
+    const group = departments.find(entry => entry.slug === department);
+    const category = group?.categories.find(([, value]) => value === (item.type || item.category));
+    const raw = department === 'raw-materials';
+    const device = department === 'refurbished';
+    const byWeight = isBulkPriced(item);
+    const reviewKey = productReviewKey(item);
+    const [quantity, setQuantity] = useState('1');
+    const [savedPin, savePin] = useDeliveryPin();
+    const content = detailContent(item, category?.[0]);
+    const feed = useProductReviews(reviewKey);
+    const actualBulkItem = bulkMaterials.find(product => (product.id ?? product._id) === productId);
+    const stock = item.stock;
+    const inStock = !Number.isFinite(stock) || stock >= 1;
+    const stockLabel = inStock ? (Number.isFinite(stock) ? 'In Stock' : 'Available to Order') : 'Out of Stock';
+    const unit = item.unit ?? 'kg';
+    const discount = item.isSample ? 0 : productDiscount(item);
+    const selectedWeight = Number(quantity);
+    const quoteQuantity = byWeight && (selectedWeight >= 500 || selectedWeight > stock) ? selectedWeight : undefined;
+    const bulk = byWeight && selectedWeight > 0 ? bulkPriceFor(item.price, selectedWeight) : null;
+    const sale = bulk?.savings > 0 ? { price: bulk.unitPrice, previous: item.price, savings: Number(bulk.savings.toFixed(1)) }
+        : { price: item.price, previous: item.previousPrice, savings: discount };
+    const money = byWeight ? formatBulkPrice : formatPrice;
+    const rating = feed.result?.rating ?? 0;
+    const reviewCount = feed.result?.count ?? 0;
+    const favorite = favorites.includes(productId);
+
+    const amount = quoteQuantity ? `${formatQuantity(quoteQuantity)} kg of ` : '';
+    const bulkContact = { to: raw ? '/contact?topic=Material+supply#support-contact-form' : contactForm,
+        state: { message: `I'd like a bulk quote for ${amount}${item.name}.` } };
+    const quote = !quoteQuantity && actualBulkItem?._id
+        ? { to: `/businesses/bulk-order?material=${encodeURIComponent(productId)}` }
+        : bulkContact;
+
+    return <article className="pd-page" data-department={department}>
+        <div className="pd-shell">
+            <div className="pd-grid">
+                <div className="pd-media">
+                    <ProductGallery item={item} theme={content.theme} favorite={favorite} onFavorite={() => onFavorite(productId)} />
+                </div>
+                <div className="pd-overview">
+                    <header><h1>{item.name}</h1>
+                        <button className="pd-rating-link" type="button" onClick={() => openSection('pd-reviews')}
+                            aria-label={reviewCount ? `Read customer reviews, ${rating.toFixed(1)} out of 5 from ${formatQuantity(reviewCount)} ${reviewCount === 1 ? 'review' : 'reviews'}` : 'Read customer reviews'}>
+                            {reviewCount ? <><strong>{rating.toFixed(1)} <span aria-label="out of 5 stars">★</span></strong>
+                                <span>{formatQuantity(reviewCount)} {reviewCount === 1 ? 'review' : 'reviews'}</span></>
+                                : <><ReviewStars value={0} /><span>Customer reviews</span></>}
+                        </button>
+                        {item.sku && <p className="pd-muted">SKU {item.sku}</p>}
+                    </header>
+                    <div className="pd-price-block">
+                        <div className="pd-price">
+                            {sale.savings > 0 && <><span className="pd-price-saving"><span aria-hidden="true">↓</span>{sale.savings}% off</span><del>{money(sale.previous)}</del></>}
+                            <strong>{money(sale.price)}{unit !== 'each' && <small> / {unit}</small>}</strong>
+                        </div>
+                        <p className="pd-stock" data-available={inStock}><strong>Availability:</strong> <span>{stockLabel}</span></p>
+                        <p className="pd-bulk-contact">For bulk orders or B2B inquiries, <Link {...bulkContact}>contact us</Link>.</p>
+                    </div>
+                    <ProductOffers item={item} byWeight={byWeight} discount={discount} formatPrice={formatPrice} quote={quote}
+                        onBulkPricing={() => openSection('pd-bulk-pricing')} />
+                    <section className="pd-overview-details" aria-labelledby="pd-overview-details-title">
+                        <div><h2 id="pd-overview-details-title">Product highlights</h2>
+                            <button className="pd-text-button" type="button" onClick={() => openSection('pd-all-specifications')}>All specifications <Icon name="chevronRight" size={15} /></button></div>
+                        <Specifications rows={content.rows} compact />
+                    </section>
+                    <ProductOrderServices name={item.name} savedPin={savedPin} device={device}
+                        onSupport={() => openSection(device ? 'pd-warranty' : 'pd-quality')} />
+                    {byWeight && <BulkPricing price={item.price} quantity={selectedWeight} />}
+                </div>
+                <aside className="pd-order" aria-label="Ordering and delivery">
+                    <div className="pd-buy-box">
+                        <p className="pd-buy-price"><strong>{money(sale.price)}</strong>{unit !== 'each' && <small> / {unit}</small>}</p>
+                        <ProductDelivery name={item.name} savedPin={savedPin} onSavePin={savePin} />
+                        <p className="pd-stock pd-buy-stock" data-available={inStock}>{stockLabel}</p>
+                        <PurchaseControls item={item} inStock={inStock} byWeight={byWeight}
+                            quantity={quantity} setQuantity={setQuantity} onAdd={onAdd} />
+                        <p className="pd-buy-seller"><span>Sold by</span><strong>Recyclo</strong></p>
+                        <div className="pd-order-links">
+                            <Link className="pd-button pd-outline pd-bulk-action" {...quote}><Icon name="file" size={19} /> Request bulk quote</Link>
+                            <button className="pd-button pd-buy-wishlist" type="button" aria-pressed={favorite} onClick={() => onFavorite(productId)}>
+                                <Icon name="heart" size={17} /> {favorite ? 'Saved to wishlist' : 'Save to wishlist'}
+                            </button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            <ProductRecommendations item={item} products={products} />
+            <ProductInformation item={item} department={department} content={content} feed={feed} />
+        </div>
+    </article>;
+}
+
+export default function ProductDetails({ products, loading, ...actions }) {
+    const { id } = useParams();
+    const fallback = catalogue.find(product => String(product.id) === id);
+    const item = products.find(product => String(product.id ?? product._id) === id) ||
+        (fallback && products.find(product => product.image === fallback.image && product.name === fallback.name));
+    if (!item) return loading ? <p className="shell page-section" role="status">Loading product…</p> : <NotFound />;
+    return <ProductPage key={productReviewKey(item)} item={item} products={products} {...actions} />;
 }

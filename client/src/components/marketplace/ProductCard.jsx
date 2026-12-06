@@ -14,12 +14,12 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
     const productPath = `/products/${encodeURIComponent(id)}`;
     const badge = merchandising && (item.badge || tag);
     const discount = merchandising ? productDiscount(item) : 0;
-    const photo = <img src={productPhoto(item, photoView)} alt={merchandising ? '' : item.name}
+    const photo = <img src={productPhoto(item, photoView)} alt=""
         loading={photoView === 'listing' && index < 4 ? 'eager' : 'lazy'} decoding="async" />;
 
     return <article className={merchandising ? 'product shop-product' : 'product'} data-home-reveal style={{ '--reveal-delay': `${index % 4 * 55}ms` }}>
         <div className={isDevice ? 'product-image product-image-device' : 'product-image'} data-parallax={isDevice ? 8 : 15}>
-            {merchandising ? <Link className="shop-product-photo" to={productPath} aria-label={`View ${item.name}`} tabIndex={-1}>{photo}</Link> : photo}
+            <Link className="shop-product-photo" to={productPath} aria-label={`View ${item.name}`} tabIndex={-1}>{photo}</Link>
             {badge && <span className="shop-product-tag" data-bestseller={badge === 'Bestseller'}>{badge}</span>}
             <button type="button" className={isFavorite ? 'favorite saved' : 'favorite'}
                 aria-label={(isFavorite ? 'Remove from' : 'Save to') + ' wishlist: ' + item.name}

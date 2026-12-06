@@ -12,7 +12,7 @@ import './shop.css';
 const services = [
     ['delivery', 'Pan-India Delivery', 'Safe & Reliable Shipping', '/contact?topic=Customer+order'],
     ['shield', 'Quality Assured', 'Tested & Verified Products', '/shop?browse=all'],
-    ['recycleSolid', 'Sustainable Choice', 'Choose Recycled & Refurbished', '/shop/recycled-products'],
+    ['leaf', 'Sustainable Choice', 'Choose Recycled & Refurbished', '/shop/recycled-products'],
     ['buildings', 'Bulk Supply', 'For Businesses & Institutions', '/businesses/bulk-order'],
     ['sprout', 'Eco-Friendly Impact', 'Reduce • Reuse • Recycle', '/process'],
 ];

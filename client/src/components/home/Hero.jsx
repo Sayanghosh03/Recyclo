@@ -13,7 +13,7 @@ export default function Hero() {
             </h1>
             <p className="home-hero-description">Sell your unwanted electronics and explore recovered materials for your business.</p>
             <div className="home-actions">
-                <Link className="home-action home-action-primary" to="/sell-waste"><Icon name="recycle" size={19} /> Sell Waste <Icon name="arrow" size={18} /></Link>
+                <Link className="home-action home-action-primary" to="/sell-waste"><Icon name="leaf" size={19} /> Sell Waste <Icon name="arrow" size={18} /></Link>
                 <Link className="home-action home-action-secondary" to="/shop"><Icon name="cart" size={19} /> Shop Materials <Icon name="arrow" size={18} /></Link>
             </div>
         </div>

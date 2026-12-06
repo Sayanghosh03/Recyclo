@@ -12,7 +12,7 @@ const topics = [
         ],
     },
     {
-        id: 'selling', label: 'Selling', icon: 'recycle', questions: [
+        id: 'selling', label: 'Selling', icon: 'sprout', questions: [
             ['Can I get value back from old electronics?', <>The potential value depends on the quantity, condition and recoverable materials. Use <Link to="/sell-electronics">Sell Electronics</Link> for working or repairable devices, or <Link to="/sell-waste">Sell Waste</Link> for scrap.</>],
             ['Which devices can I sell through Sell Electronics?', <>Request a valuation for working or repairable laptops, smartphones, tablets, and desktop computers through <Link to="/sell-electronics">Sell Electronics</Link>.</>],
         ],

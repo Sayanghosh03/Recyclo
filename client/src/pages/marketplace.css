@@ -124,46 +124,9 @@
     height: 100%;
 }
 
-.product-detail-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: clamp(1.4rem, 5vw, 4rem);
-    margin-block: 1.4rem;
-}
-
-.product-detail-media {
-    background: var(--theme-media);
-}
-
-.product-detail-media img {
-    max-height: 28rem;
-    object-fit: contain;
-}
-
-.product-detail h1 {
-    margin-bottom: .6rem;
-    font-size: clamp(2rem, 5vw, 4rem);
-    font-weight: 750;
-    line-height: 1;
-    letter-spacing: -.05em;
-}
-
-.product-detail-price {
-    margin-top: 1rem;
-    font-size: 1.5rem;
-    font-weight: 750;
-}
-
-.product-detail-price small {
-    color: var(--muted);
-    font-size: .9rem;
-}
-
 @media (max-width: 640px) {
 
-    .business-collection,
-    .product-detail-grid {
+    .business-collection {
         grid-template-columns: 1fr;
     }
 }
