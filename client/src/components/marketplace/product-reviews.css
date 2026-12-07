@@ -1,0 +1,85 @@
+.pd-reviews { display: grid; grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); gap: clamp(1rem, 4vw, 4rem); min-width: 0; }
+.pd-review-sidebar { align-self: start; }
+.pd-review-sidebar h2 { font-size: clamp(1.23rem, 2vw, 1.53rem); }
+.pd-average { display: flex; flex-wrap: wrap; align-items: center; gap: .24rem .55rem; margin-bottom: .2rem; }
+.pd-average .pd-stars { font-size: 1.24rem; }
+.pd-average strong { font-size: .91rem; }
+.pd-ratings-breakdown { display: grid; gap: .22rem; margin-top: .62rem; }
+.pd-ratings-breakdown button {
+    display: grid;
+    grid-template-columns: 2.3rem minmax(0, 1fr) 2.5rem;
+    align-items: center;
+    gap: .52rem;
+    min-height: 1.9rem;
+    padding: .18rem .34rem;
+    border-radius: .35rem;
+    color: var(--pd-green);
+    text-align: start;
+    font-size: .81rem;
+    font-weight: 660;
+    font-variant-numeric: tabular-nums;
+}
+.pd-ratings-breakdown button span:last-child { text-align: end; }
+.pd-ratings-breakdown button:is(:hover, [aria-pressed="true"]) { background: var(--pd-soft); }
+.pd-rating-bar { height: .65rem; overflow: hidden; border-radius: .25rem; background: var(--pd-media); box-shadow: inset 0 0 0 1px var(--pd-line); }
+.pd-rating-bar > span { display: block; height: 100%; border-radius: inherit; background: #d58800; }
+.pd-review-invitation { display: grid; gap: .43rem; padding-top: .87rem; margin-top: .84rem; border-top: 1px solid var(--pd-line); }
+.pd-review-invitation .pd-button { width: 100%; min-height: 2.25rem; margin-top: .15rem; }
+.pd-review-results { min-width: 0; }
+.pd-review-results > [hidden] { display: none; }
+.pd-review-section-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .42rem .7rem; margin-bottom: .6rem; }
+.pd-review-section-heading h3 { font-size: 1.03rem; }
+.pd-review-filters, .pd-review-photo-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.pd-review-filters select, .pd-review-filters button, .pd-review-photo-controls button {
+    min-height: 1.96rem;
+    padding: .28rem .53rem;
+    border: 1px solid var(--pd-line);
+    border-radius: .38rem;
+    background: var(--pd-panel);
+    color: var(--pd-ink);
+    font-size: .77rem;
+    font-weight: 630;
+}
+.pd-review-filters button[aria-pressed="true"], .pd-review-actions button[aria-pressed="true"] { border-color: var(--pd-green); background: var(--pd-tint); color: var(--pd-green); }
+.pd-review-photo-controls button { display: grid; width: 2rem; place-items: center; padding: 0; }
+.pd-review-photo-controls button:first-child svg { rotate: 180deg; }
+.pd-review-photo-controls button:disabled { opacity: .4; cursor: default; }
+.pd-customer-photos { margin-bottom: 1.2rem; padding-bottom: .9rem; border-bottom: 1px solid var(--pd-line); }
+.pd-review-thumbnails { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pd-review-thumbnails > * { position: relative; width: 4.2rem; height: 4.2rem; }
+.pd-review-thumbnails > div > button { position: absolute; inset: .05rem .05rem auto auto; width: 1.45rem; height: 1.45rem; }
+.pd-review-thumbnails.pd-review-photo-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x proximity; padding: .15rem .15rem .4rem; }
+.pd-review-photo-strip > * { flex: 0 0 clamp(4.45rem, 9vw, 7rem); height: auto; aspect-ratio: 1; scroll-snap-align: start; }
+.pd-review-list { border-top: 1px solid var(--pd-line); }
+.pd-review-entry { display: grid; gap: .38rem; padding: .93rem 0; border-bottom: 1px solid var(--pd-line); overflow-wrap: anywhere; }
+.pd-review-author, .pd-review-headline, .pd-review-actions, .pd-review-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }
+.pd-review-author { font-size: .86rem; }
+.pd-review-avatar { display: grid; place-items: center; width: 1.95rem; height: 1.95rem; border-radius: 50%; background: var(--pd-tint); color: var(--pd-green); font-size: .74rem; font-weight: 770; }
+.pd-review-headline h4 { font-size: .93rem; }
+.pd-review-entry time { color: var(--pd-muted); font-size: .75rem; }
+.pd-review-entry p { max-width: 80ch; white-space: pre-line; }
+.pd-review-attachments { margin-block: .18rem; }
+.pd-review-actions { margin-top: .18rem; }
+.pd-review-actions button { min-height: 1.82rem; padding: .23rem .72rem; border: 1px solid var(--pd-line); border-radius: 2rem; font-size: .77rem; font-weight: 690; }
+.pd-review-actions button:hover, .pd-review-actions a:hover { color: var(--pd-green); }
+.pd-review-actions a { padding-inline: .52rem; border-inline-start: 1px solid var(--pd-line); color: var(--pd-muted); font-size: .76rem; }
+.pd-review-pagination { justify-content: space-between; margin-top: .7rem; font-size: .85rem; }
+.pd-review-empty { display: grid; gap: .35rem; justify-items: start; padding: clamp(.9rem, 3vw, 1.7rem); border: 1px solid var(--pd-line); border-radius: .55rem; background: var(--pd-soft); }
+.pd-review-empty > svg { color: var(--pd-green); }
+.pd-review-error { display: flex; align-items: center; gap: .5rem; margin-bottom: .7rem; }
+.pd-review-form { display: grid; max-width: 36rem; gap: .45rem; margin-bottom: .9rem; padding: .82rem; border: 1px solid var(--pd-line); border-radius: .55rem; background: var(--pd-soft); }
+.pd-review-form:not(:has(form)) button { justify-self: start; }
+.pd-review-form form, .pd-review-form label { display: grid; align-items: start; gap: .4rem; }
+.pd-review-form form { gap: .6rem; }
+.pd-review-form label { font-size: .8rem; font-weight: 680; }
+.pd-review-form :is(input, textarea, select) { width: 100%; min-width: 0; padding: .38rem .48rem; border: 1px solid var(--pd-line); border-radius: .36rem; background: var(--pd-panel); color: var(--pd-ink); font-size: .86rem; font-weight: 450; }
+.pd-review-form textarea { resize: vertical; }
+.pd-photo-input::file-selector-button { margin-inline-end: .5rem; padding: .3rem .45rem; border: 0; border-radius: .26rem; background: var(--pd-tint); color: var(--pd-green); font: inherit; cursor: pointer; }
+.pd-review-form form > button { justify-self: start; }
+.pd-review-form .pd-form-error { color: var(--theme-error, #a12936); }
+
+@media (max-width: 48rem) {
+    .pd-reviews { grid-template-columns: minmax(0, 1fr); }
+    .pd-ratings-breakdown { max-width: 26rem; }
+    .pd-review-invitation .pd-button { width: fit-content; }
+}

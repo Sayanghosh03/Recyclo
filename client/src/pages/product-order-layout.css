@@ -54,7 +54,7 @@
 .pd-recommendations { display: grid; gap: clamp(.9rem, 2vw, 1.55rem); margin-top: clamp(1rem, 2.5vw, 1.9rem); }
 .pd-related { padding: clamp(.8rem, 1.5vw, 1.2rem); border: 1px solid var(--pd-line); border-radius: .75rem; background: var(--pd-panel); }
 .pd-related-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .38rem .75rem; margin-bottom: .7rem; }
-.pd-related-heading h2, .pd-copper-story h2 { font-weight: 790; letter-spacing: -.027em; }
+.pd-related-heading h2 { font-weight: 790; letter-spacing: -.027em; }
 .pd-related-heading h2 { font-size: clamp(1.14rem, 1.65vw, 1.4rem); }
 .pd-related-heading a { font-size: .81rem; }
 .pd-related ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .63rem; margin: 0; padding: 0; list-style: none; }
@@ -64,16 +64,6 @@
 .pd-related-card h3 { margin: 0 0 .22rem; font-size: .85rem; font-weight: 720; line-height: 1.23; }
 .pd-related-card span { color: var(--pd-green); font-size: .82rem; font-weight: 730; }
 .pd-related-card small { color: var(--pd-muted); font-size: .73rem; font-weight: 550; }
-
-.pd-copper-story { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); overflow: hidden; border: 1px solid var(--pd-line); border-radius: .77rem; background: #faf3eb; }
-[data-theme="dark"] .pd-copper-story { background: #302820; }
-.pd-copper-story-copy { align-self: center; padding: clamp(1rem, 3.25vw, 3rem); }
-.pd-copper-story h2 { margin: 0 0 .47rem; font-size: clamp(1.36rem, 2.55vw, 2.1rem); line-height: 1.13; }
-.pd-copper-story p, .pd-copper-story dd { max-width: 58ch; margin: 0; color: var(--pd-muted); font-size: .88rem; line-height: 1.5; }
-.pd-copper-story dl { display: grid; gap: .6rem; margin: .8rem 0; }
-.pd-copper-story dt { font-size: .87rem; font-weight: 730; }
-.pd-copper-story a { font-size: .86rem; }
-.pd-copper-story img { width: 100%; max-height: 25rem; height: 100%; object-fit: cover; }
 
 @media (max-width: 70rem) {
     .pd-grid {
@@ -96,6 +86,4 @@
     .pd-buy-price { display: none; }
     .pd-related-card { grid-template-columns: minmax(0, 1fr); }
     .pd-related-card img { aspect-ratio: 1.45; }
-    .pd-copper-story { grid-template-columns: minmax(0, 1fr); }
-    .pd-copper-story img { max-height: 15rem; }
 }

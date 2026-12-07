@@ -9,6 +9,8 @@ const productReview = new mongoose.Schema({
     body: { type: String, required: true, minlength: 10, maxlength: 1500 },
     photos: { type: [Buffer], select: false, default: [] },
     photoCount: { type: Number, default: 0 },
+    helpfulBy: { type: [mongoose.Schema.Types.ObjectId], default: [], select: false },
+    helpfulCount: { type: Number, default: 0 },
 }, { timestamps: true });
 
 productReview.index({ productKey: 1, account: 1 }, { unique: true });

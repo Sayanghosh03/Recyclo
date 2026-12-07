@@ -21,6 +21,15 @@ export function detailGallery(item) {
     ].filter(Boolean))];
 }
 
+export function detailEditorialPhotos(item) {
+    const key = detailKey(item);
+    return [
+        extraViews.has(key) && `${productPhotoPath}detail-angles/${key}.webp`,
+        item.image && productPhoto(item, 'listing'),
+        item.image && productPhoto(item),
+    ].filter(Boolean);
+}
+
 export function productReviewKey(item) {
     const seedNames = { 'copper.webp': 'Recovered Copper', 'plastic.webp': 'Recycled Plastic (Pellets)',
         'aluminium.webp': 'Recovered Aluminium', 'electronics.webp': 'Electronic Components' };
@@ -37,7 +46,6 @@ const material = {
         ['Can I confirm the grade before ordering?', 'Yes. Include your required composition, finish or processing limits in the quote request so the team can confirm what is available.'],
         ['What are the delivery options?', 'Enter your delivery PIN code and contact Recyclo to confirm shipping, packing and transit time for the quantity you need.'],
     ],
-    angles: ['Checking a production lot', 'Planning a repeat order'],
 };
 
 export const detailDepartments = {
@@ -52,7 +60,6 @@ export const detailDepartments = {
             ['What is included with the device?', 'Confirm the listed unit, power adapter, cables and other accessories with Recyclo before your order is confirmed.'],
             ['How do I check the warranty?', 'Open the Warranty tab or use the product support link to ask about the coverage and service options available for this device.'],
         ],
-        angles: ['Choosing for an everyday setup', 'Checking compatibility before ordering'],
     },
     'recycled-products': {
         badge: 'Made with recovered materials', icon: 'leaf',
@@ -64,7 +71,6 @@ export const detailDepartments = {
             ['How should I look after this product?', 'Refer to Materials & care or ask our team for care instructions for its material and finish.'],
             ['Can I order several units together?', 'Use the quantity selector for available stock. For a larger order or matching pieces, contact Recyclo with the required quantity.'],
         ],
-        angles: ['Choosing for everyday use', 'Buying multiple pieces'],
     },
 };
 

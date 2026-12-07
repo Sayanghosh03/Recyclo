@@ -4,6 +4,7 @@ import Icon from '../components/common/Icon';
 import ProductGallery from '../components/marketplace/ProductGallery';
 import { ProductDelivery, ProductOffers, ProductOrderServices, useDeliveryPin } from '../components/marketplace/ProductOrderDetails';
 import ProductRecommendations from '../components/marketplace/ProductRecommendations';
+import ProductStory from '../components/marketplace/ProductStory';
 import ProductReviews, { ReviewStars, useProductReviews } from '../components/marketplace/ProductReviews';
 import { bulkPriceFor, bulkPrices, formatBulkPrice, isBulkPriced } from '../features/products/bulkPricing';
 import { products as catalogue } from '../features/products/catalogue';
@@ -196,8 +197,7 @@ function ProductInformation({ item, content, department, feed }) {
             <h2 id="pd-details-title">Product details</h2>
             <details className="pd-detail-item" open>
                 <summary>About this product <Icon name="down" size={18} /></summary>
-                <div className="pd-detail-copy"><p>{content.overview}</p>{content.use && <p>{content.use}</p>}
-                    <h3>Before you order</h3><p>{content.theme.guide}</p></div>
+                <div className="pd-detail-copy"><p>{content.overview || content.theme.guide}</p></div>
             </details>
             <details className="pd-detail-item" id="pd-all-specifications">
                 <summary>All specifications <Icon name="down" size={18} /></summary>
@@ -215,7 +215,7 @@ function ProductInformation({ item, content, department, feed }) {
             </details>
         </section>
         <section className="pd-info-card" id="pd-reviews" aria-labelledby="pd-reviews-title" tabIndex={-1}>
-            <ProductReviews item={item} department={department} content={content} feed={feed} />
+            <ProductReviews item={item} feed={feed} />
         </section>
         <section className="pd-info-card" id="pd-questions" aria-label="Product questions and answers" tabIndex={-1}>
             <Questions item={item} questions={content.questions} />
@@ -314,6 +314,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
                 </aside>
             </div>
             <ProductRecommendations item={item} products={products} />
+            <ProductStory item={item} content={content} department={department} onSpecifications={() => openSection('pd-all-specifications')} />
             <ProductInformation item={item} department={department} content={content} feed={feed} />
         </div>
     </article>;

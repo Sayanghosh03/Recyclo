@@ -1,10 +1,34 @@
 import mongoose from 'mongoose';
+import jwt from 'jsonwebtoken';
+import { jwtSecret } from '../config/env.js';
 import ProductReview from '../models/ProductReview.js';
 import User from '../models/User.js';
 
 const productKeyPattern = /^[a-z0-9][a-z0-9-]{0,95}$/;
 const photoPattern = /^data:image\/webp;base64,([A-Za-z0-9+/]+={0,2})$/;
 const perPage = 8;
+const reviewSorts = {
+    latest: { updatedAt: -1, _id: -1 },
+    highest: { stars: -1, updatedAt: -1, _id: -1 },
+    lowest: { stars: 1, updatedAt: -1, _id: -1 },
+    helpful: { helpfulCount: -1, updatedAt: -1, _id: -1 },
+};
+
+function photoUrls(productKey, { _id, photoCount = 0, updatedAt }) {
+    return Array.from({ length: photoCount }, (_, index) =>
+        `/api/products/${productKey}/reviews/${_id}/photos/${index}?v=${new Date(updatedAt).getTime()}`);
+}
+
+function reviewViewer(req) {
+    const match = /^Bearer (.+)$/.exec(req.headers.authorization || '');
+    if (!match) return null;
+    try {
+        const { id } = jwt.verify(match[1], jwtSecret);
+        return mongoose.isValidObjectId(id) ? id : null;
+    } catch {
+        return null;
+    }
+}
 
 function decodePhoto(value) {
     if (typeof value !== 'string' || value.length > 176000) return null;
@@ -22,27 +46,67 @@ export async function listProductReviews(req, res, next) {
     const { productKey } = req.params;
     const page = Number(req.query.page ?? 1);
     const stars = Number(req.query.stars ?? 0);
+    const sort = req.query.sort ?? 'latest';
+    const photos = req.query.photos ?? '0';
     if (!productKeyPattern.test(productKey) || !Number.isSafeInteger(page) || page < 1 || page > 1000 ||
-        !Number.isInteger(stars) || stars < 0 || stars > 5) {
+        !Number.isInteger(stars) || stars < 0 || stars > 5 || !Object.hasOwn(reviewSorts, sort) ||
+        !['0', '1'].includes(photos)) {
         return res.status(400).json({ message: 'Invalid review filter.' });
     }
 
     try {
-        const filter = stars ? { productKey, stars } : { productKey };
-        const [entries, bins] = await Promise.all([
-            ProductReview.find(filter).sort({ updatedAt: -1, _id: -1 }).skip((page - 1) * perPage).limit(perPage).lean(),
-            ProductReview.aggregate([{ $match: { productKey } }, { $group: { _id: '$stars', count: { $sum: 1 } } }]),
+        const photoFilter = { productKey, photoCount: { $gt: 0 } };
+        const filter = { ...(photos === '1' ? photoFilter : { productKey }), ...(stars && { stars }) };
+        const [entries, bins, galleryEntries] = await Promise.all([
+            ProductReview.find(filter).sort(reviewSorts[sort]).skip((page - 1) * perPage).limit(perPage).lean(),
+            ProductReview.aggregate([{ $match: { productKey } }, { $group: {
+                _id: '$stars', count: { $sum: 1 }, withPhotos: { $sum: { $cond: [{ $gt: ['$photoCount', 0] }, 1, 0] } },
+            } }]),
+            ProductReview.find(photoFilter).sort(reviewSorts.latest).limit(10).select('photoCount updatedAt').lean(),
         ]);
         const distribution = [0, 0, 0, 0, 0];
         for (const { _id, count } of bins) distribution[_id - 1] = count;
         const count = distribution.reduce((sum, value) => sum + value, 0);
         const rating = count ? distribution.reduce((sum, value, index) => sum + value * (index + 1), 0) / count : 0;
-        const reviews = entries.map(({ _id, displayName, stars, title, body, photoCount, updatedAt }) => ({
-            id: _id, displayName, stars, title, body, updatedAt,
-            photos: Array.from({ length: photoCount }, (_, index) =>
-                `/api/products/${productKey}/reviews/${_id}/photos/${index}?v=${new Date(updatedAt).getTime()}`),
-        }));
-        res.json({ reviews, count, rating, distribution, page, pages: Math.max(1, Math.ceil((stars ? distribution[stars - 1] : count) / perPage)) });
+        const photoReviewCount = bins.reduce((sum, bin) => sum + bin.withPhotos, 0);
+        const matchingCount = bins.filter(bin => !stars || bin._id === stars)
+            .reduce((sum, bin) => sum + (photos === '1' ? bin.withPhotos : bin.count), 0);
+        const viewer = reviewViewer(req);
+        const voted = new Set(viewer && entries.length ? (await ProductReview.find({
+            _id: { $in: entries.map(entry => entry._id) }, helpfulBy: viewer,
+        }).select('_id').lean()).map(entry => String(entry._id)) : []);
+        const reviews = entries.map(entry => {
+            const { _id, displayName, stars, title, body, helpfulCount = 0, createdAt, updatedAt } = entry;
+            return { id: _id, displayName, stars, title, body, createdAt, updatedAt,
+                helpfulCount, helpful: voted.has(String(_id)), photos: photoUrls(productKey, entry) };
+        });
+        res.vary('Authorization').json({ reviews, count, rating, distribution, photoReviewCount,
+            gallery: galleryEntries.flatMap(entry => photoUrls(productKey, entry)), page,
+            pages: Math.max(1, Math.ceil(matchingCount / perPage)) });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function setReviewHelpful(req, res, next) {
+    const { productKey, reviewId } = req.params;
+    const { helpful } = req.body ?? {};
+    if (!productKeyPattern.test(productKey) || !mongoose.isValidObjectId(reviewId) ||
+        !mongoose.isValidObjectId(req.user?.id) || typeof helpful !== 'boolean') {
+        return res.status(400).json({ message: 'Invalid helpful vote.' });
+    }
+    try {
+        const match = { productKey, _id: reviewId };
+        const viewer = new mongoose.Types.ObjectId(req.user.id);
+        const members = { $ifNull: ['$helpfulBy', []] };
+        const update = [
+            { $set: { helpfulBy: helpful ? { $setUnion: [members, [viewer]] } : { $setDifference: [members, [viewer]] } } },
+            { $set: { helpfulCount: { $size: '$helpfulBy' } } },
+        ];
+        const review = await ProductReview.findOneAndUpdate(match, update,
+            { updatePipeline: true, returnDocument: 'after', timestamps: false }).select('helpfulCount').lean();
+        if (!review) return res.status(404).json({ message: 'That review could not be found.' });
+        res.json({ helpful, helpfulCount: review.helpfulCount });
     } catch (error) {
         next(error);
     }
