@@ -5,7 +5,7 @@ import ProductGallery from '../components/marketplace/ProductGallery';
 import { ProductDelivery, ProductOffers, ProductOrderServices, useDeliveryPin } from '../components/marketplace/ProductOrderDetails';
 import ProductRecommendations from '../components/marketplace/ProductRecommendations';
 import ProductStory from '../components/marketplace/ProductStory';
-import ProductReviews, { useProductReviews } from '../components/marketplace/ProductReviews';
+import ProductReviews, { ReviewStars, useProductReviews } from '../components/marketplace/ProductReviews';
 import { bulkPriceFor, bulkPrices, formatBulkPrice, isBulkPriced } from '../features/products/bulkPricing';
 import { detailContent, productReviewKey } from '../features/products/productDetailContent';
 import { departments, productDiscount, shopDepartment, shopUrl } from '../features/products/shopCatalogue';
@@ -245,7 +245,8 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPrevi
     const selectedWeight = Number(quantity);
     const quoteQuantity = byWeight && (selectedWeight >= 500 || selectedWeight > stock) ? selectedWeight : undefined;
     const bulk = byWeight && selectedWeight > 0 ? bulkPriceFor(item, selectedWeight) : null;
-    const sale = bulk?.savings > 0 ? { price: bulk.unitPrice, previous: item.price, savings: Number(bulk.savings.toFixed(1)) }
+    const hasBulkSavings = bulk?.savings > 0;
+    const sale = hasBulkSavings ? { price: bulk.unitPrice, previous: item.price, savings: Number(bulk.savings.toFixed(1)) }
         : { price: item.price, previous: item.previousPrice, savings: discount };
     const money = byWeight ? formatBulkPrice : formatPrice;
     const rating = feed.result?.rating ?? 0;
@@ -269,18 +270,23 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPrevi
                 <section className="pd-overview" ref={overviewRef} tabIndex={0} aria-labelledby="pd-product-name">
                     <header><h1 id="pd-product-name">{item.name}</h1>
                         <button className="pd-rating-link" type="button" onClick={() => openSection('pd-reviews')}
-                            aria-label={reviewCount ? `${rating.toFixed(1)} out of 5 from ${formatQuantity(reviewCount)} ${feed.preview ? 'illustrative ratings' : 'customer ratings'}` : 'Read customer reviews'}>
-                            {reviewCount ? <><span className="pd-rating-star" aria-hidden="true">★</span><strong>{rating.toFixed(1)}</strong>
-                                <span>({formatQuantity(reviewCount)})</span>{feed.preview && <small className="pd-rating-disclosure">Illustrative</small>}</>
+                            aria-label={reviewCount ? `${rating.toFixed(1)} out of 5 from ${formatQuantity(reviewCount)} ${reviewCount === 1 ? 'rating' : 'ratings'}` : 'Read customer reviews'}>
+                            {reviewCount ? <><strong>{rating.toFixed(1)}</strong><ReviewStars value={rating} />
+                                <Icon name="down" size={13} /><span className="pd-rating-count">({formatQuantity(reviewCount)})</span></>
                                 : <span>Read or write a review</span>}
                         </button>
-                        {item.sku && <p className="pd-muted">SKU {item.sku}</p>}
+                        {(item.badge || item.sku) && <div className="pd-product-meta">
+                            {item.badge && <span className="pd-product-badge">{item.badge}</span>}
+                            {item.sku && <span>SKU {item.sku}</span>}
+                        </div>}
                     </header>
                     <div className="pd-price-block">
+                        {discount > 0 && !hasBulkSavings && <span className="pd-deal-badge">Limited time deal</span>}
                         <div className="pd-price">
-                            {sale.savings > 0 && <><span className="pd-price-saving"><span aria-hidden="true">↓</span>{sale.savings}% off</span><del>{money(sale.previous)}</del></>}
+                            {sale.savings > 0 && <span className="pd-price-saving">−{sale.savings}%</span>}
                             <strong>{money(sale.price)}{unit !== 'each' && <small> / {unit}</small>}</strong>
                         </div>
+                        {sale.savings > 0 && <p className="pd-reference-price">{hasBulkSavings ? 'Standard price' : 'M.R.P.'} <del>{money(sale.previous)}</del></p>}
                         <p className="pd-stock" data-available={inStock}><strong>Availability:</strong> <span>{stockLabel}</span></p>
                         <p className="pd-bulk-contact">For bulk orders or B2B inquiries, <Link {...bulkContact}>contact us</Link>.</p>
                     </div>

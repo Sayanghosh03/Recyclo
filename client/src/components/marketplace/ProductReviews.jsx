@@ -269,7 +269,7 @@ export default function ProductReviews({ item, feed }) {
 
     return <div className="pd-reviews">
         <aside className="pd-review-sidebar" aria-label="Rating summary">
-            <h2 id="pd-reviews-title">{preview ? 'Illustrative reviews' : 'Customer reviews'}</h2>
+            <h2 id="pd-reviews-title">Customer reviews</h2>
             {count > 0 ? <>
                 <div className="pd-average"><ReviewStars value={result.rating} /><strong>{result.rating.toFixed(1)} out of 5</strong></div>
                 <p>{count.toLocaleString('en-IN')} {count === 1 ? 'review' : 'reviews'}</p>
@@ -287,7 +287,6 @@ export default function ProductReviews({ item, feed }) {
                 </div>
             </> : <p>{loading ? 'Loading reviews…' : !error ? 'No ratings yet' : 'Ratings unavailable'}</p>}
             <div className="pd-review-invitation">
-                {preview && <p>Illustrative ratings, comments, and product photos for the project presentation.</p>}
                 {forcePreview ? <Link className="pd-text-button" to={`/products/${encodeURIComponent(item.id)}#pd-reviews`}>
                     View product <Icon name="arrow" size={15} />
                 </Link> : <>

@@ -80,6 +80,13 @@
 .pd-review-form form > button { justify-self: start; }
 .pd-review-form .pd-form-error { color: var(--theme-error, #a12936); }
 
+@media (width > 48rem) and (min-height: 30rem) {
+    .pd-review-sidebar {
+        position: sticky;
+        inset-block-start: calc(var(--site-nav-height) + .75rem);
+    }
+}
+
 @media (max-width: 48rem) {
     .pd-reviews { grid-template-columns: minmax(0, 1fr); }
     .pd-ratings-breakdown { max-width: 26rem; }

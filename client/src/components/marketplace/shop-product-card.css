@@ -126,15 +126,6 @@
     font-size: .75rem;
 }
 
-.shop-card-rating .shop-rating-disclosure {
-    margin-inline-start: .15rem;
-    padding: .18rem .28rem;
-    border-radius: .24rem;
-    background: var(--theme-tint);
-    color: var(--accent);
-    font-size: .64rem;
-}
-
 .shop-product .product-bottom {
     gap: .25rem .55rem;
     margin-top: 0;

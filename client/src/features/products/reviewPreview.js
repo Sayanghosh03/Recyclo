@@ -5,7 +5,7 @@ import { productPhoto, shopDepartment } from './shopCatalogue';
 const counts = [7, 18, 36, 82, 145, 238, 482, 716];
 const authors = ['Aditi R.', 'Neel P.', 'Meera S.', 'Kunal V.', 'Riya M.', 'Arjun D.', 'Isha K.', 'Dev A.'];
 const newPhotos = new Set(['copper', 'laptop', 'planter']);
-const inUsePhotos = new Set(['copper', 'notebooks', 'glass-jars', 'metal-bicycle', 'fabric-basket']);
+const inUsePhotos = new Set(['copper', 'laptop', 'planter', 'notebooks', 'glass-jars', 'metal-bicycle', 'fabric-basket']);
 const featuredCounts = { notebooks: 328, 'glass-jars': 214, 'metal-bicycle': 89, 'fabric-basket': 176 };
 const profiles = [
     [.01, .01, .04, .14],
@@ -45,8 +45,8 @@ export function previewRatingSummary(item) {
 
 export function displayRating(item) {
     return item.reviewCount > 0
-        ? { rating: item.rating, count: item.reviewCount, illustrative: false }
-        : { ...previewRatingSummary(item), illustrative: true };
+        ? { rating: item.rating, count: item.reviewCount }
+        : previewRatingSummary(item);
 }
 
 export function previewReviewFeed(item, query) {

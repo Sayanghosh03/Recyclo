@@ -40,9 +40,8 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
             <h3><Link to={productPath}>{item.name}</Link></h3>
             {(wishlistView || !merchandising) && <p>{item.description}</p>}
             <Link className="shop-card-rating" to={productPath + '#pd-reviews'}
-                aria-label={`${summary.rating.toFixed(1)} out of 5, ${summary.count} ${summary.illustrative ? 'illustrative ratings' : 'customer reviews'}`}>
+                aria-label={`${summary.rating.toFixed(1)} out of 5, ${summary.count} ${summary.count === 1 ? 'rating' : 'ratings'}`}>
                 <span aria-hidden="true">★</span> <b>{summary.rating.toFixed(1)}</b> <small>({formatAmount(summary.count)})</small>
-                {summary.illustrative && <small className="shop-rating-disclosure">Illustrative</small>}
             </Link>
             <div className="product-bottom">
                 <div className={merchandising ? 'shop-card-price' : undefined}>
