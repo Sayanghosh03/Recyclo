@@ -166,7 +166,7 @@
 }
 
 .shop-card-stock {
-    color: var(--muted);
+    color: var(--theme-error);
     font-size: .76rem;
     font-weight: 600;
 }

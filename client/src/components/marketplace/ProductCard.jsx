@@ -52,7 +52,7 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
                 {(!merchandising || wishlistView) && <button type="button" disabled={!inStock} onClick={() => onAdd(item)}>
                     {inStock && <Icon name="cart" size={17} />} {inStock ? 'Add to Cart' : 'Out of stock'}
                 </button>}
-                {merchandising && !inStock && <span className="shop-card-stock">Out of stock</span>}
+                {merchandising && !wishlistView && !inStock && <span className="shop-card-stock">Out of stock</span>}
             </div>
         </div>
     </article>;

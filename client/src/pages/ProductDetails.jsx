@@ -5,7 +5,7 @@ import ProductGallery from '../components/marketplace/ProductGallery';
 import { ProductDelivery, ProductOffers, ProductOrderServices, useDeliveryPin } from '../components/marketplace/ProductOrderDetails';
 import ProductRecommendations from '../components/marketplace/ProductRecommendations';
 import ProductStory from '../components/marketplace/ProductStory';
-import ProductReviews, { ReviewStars, useProductReviews } from '../components/marketplace/ProductReviews';
+import ProductReviews, { useProductReviews } from '../components/marketplace/ProductReviews';
 import { bulkPriceFor, bulkPrices, formatBulkPrice, isBulkPriced } from '../features/products/bulkPricing';
 import { detailContent, productReviewKey } from '../features/products/productDetailContent';
 import { departments, productDiscount, shopDepartment, shopUrl } from '../features/products/shopCatalogue';
@@ -269,24 +269,26 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPrevi
                 </div>
                 <section className="pd-overview" ref={overviewRef} tabIndex={0} aria-labelledby="pd-product-name">
                     <header><h1 id="pd-product-name">{item.name}</h1>
-                        <button className="pd-rating-link" type="button" onClick={() => openSection('pd-reviews')}
-                            aria-label={reviewCount ? `${rating.toFixed(1)} out of 5 from ${formatQuantity(reviewCount)} ${reviewCount === 1 ? 'rating' : 'ratings'}` : 'Read customer reviews'}>
-                            {reviewCount ? <><strong>{rating.toFixed(1)}</strong><ReviewStars value={rating} />
-                                <Icon name="down" size={13} /><span className="pd-rating-count">({formatQuantity(reviewCount)})</span></>
-                                : <span>Read or write a review</span>}
-                        </button>
-                        {(item.badge || item.sku) && <div className="pd-product-meta">
+                        <div className="pd-product-meta">
+                            <button className="pd-rating-link" type="button" onClick={() => openSection('pd-reviews')}
+                                aria-label={reviewCount ? `${rating.toFixed(1)} out of 5 from ${formatQuantity(reviewCount)} ${reviewCount === 1 ? 'rating' : 'ratings'}` : 'Read customer reviews'}>
+                                {reviewCount ? <><strong>{rating.toFixed(1)}</strong><span className="pd-rating-star" aria-hidden="true">★</span>
+                                    <span className="pd-rating-count">{formatQuantity(reviewCount)}</span></>
+                                    : <span>Read or write a review</span>}
+                            </button>
                             {item.badge && <span className="pd-product-badge">{item.badge}</span>}
                             {item.sku && <span>SKU {item.sku}</span>}
-                        </div>}
+                        </div>
                     </header>
                     <div className="pd-price-block">
-                        {discount > 0 && !hasBulkSavings && <span className="pd-deal-badge">Limited time deal</span>}
+                        {sale.savings > 0 && <div className="pd-price-promotion">
+                            {!hasBulkSavings && <span className="pd-deal-badge">Limited time deal</span>}
+                            <span className="pd-price-saving">−{sale.savings}%</span>
+                        </div>}
                         <div className="pd-price">
-                            {sale.savings > 0 && <span className="pd-price-saving">−{sale.savings}%</span>}
+                            {sale.savings > 0 && <span className="pd-reference-price">{hasBulkSavings ? 'Standard price' : 'M.R.P.'} <del>{money(sale.previous)}</del></span>}
                             <strong>{money(sale.price)}{unit !== 'each' && <small> / {unit}</small>}</strong>
                         </div>
-                        {sale.savings > 0 && <p className="pd-reference-price">{hasBulkSavings ? 'Standard price' : 'M.R.P.'} <del>{money(sale.previous)}</del></p>}
                         <p className="pd-stock" data-available={inStock}><strong>Availability:</strong> <span>{stockLabel}</span></p>
                         <p className="pd-bulk-contact">For bulk orders or B2B inquiries, <Link {...bulkContact}>contact us</Link>.</p>
                     </div>
