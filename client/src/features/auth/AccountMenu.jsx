@@ -6,6 +6,8 @@ export default function AccountMenu({ user, onSignOut }) {
     const [open, setOpen] = useState(false);
     const container = useRef(null);
     const trigger = useRef(null);
+    const firstName = user.name?.trim().split(/\s+/)[0];
+    const greeting = firstName ? `Hello, ${firstName}` : 'Hello';
 
     useEffect(() => {
         if (!open) return;
@@ -26,10 +28,10 @@ export default function AccountMenu({ user, onSignOut }) {
                 trigger.current?.focus();
             }
         }}>
-        <button className="site-account-trigger" type="button" ref={trigger} title={user.name} aria-label={user.name + ' account menu'}
+        <button className="site-account-trigger" type="button" ref={trigger} title={greeting} aria-label={`${greeting}. Account menu`}
             aria-expanded={open} aria-controls="site-account-options" onClick={() => setOpen(value => !value)}>
             <span className="site-account-avatar"><Icon name="user" size={19} /></span>
-            <span className="site-account-name">{user.name}</span>
+            <span className="site-account-name">{greeting}</span>
             <Icon name="down" size={16} />
         </button>
         <div className="site-account-options" id="site-account-options" hidden={!open}>

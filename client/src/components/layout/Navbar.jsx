@@ -5,17 +5,6 @@ import Logo from './Logo';
 import Icon from '../common/Icon';
 import SearchBar from '../marketplace/SearchBar';
 
-const searchCategories = [
-    ['Raw Materials', 'raw-materials'],
-    ['Metals', 'Metals'],
-    ['Copper', 'Copper'],
-    ['Aluminium', 'Aluminium'],
-    ['Plastics', 'Plastic'],
-    ['Electronic Components', 'E-Waste'],
-    ['Refurbished', 'refurbished'],
-    ['Recycled Products', 'recycled-products'],
-];
-
 function ThemeToggle({ dark, onToggle }) {
     const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
 
@@ -28,15 +17,7 @@ function ThemeToggle({ dark, onToggle }) {
 
 export default function Navbar({ onSearch, user, checkingSession, onLogin, onSignOut, cartCount }) {
     const { key, pathname, search } = useLocation();
-    const categories = user?.accountType === 'business'
-        ? searchCategories.filter(([, value]) => value !== 'refurbished' && value !== 'recycled-products')
-        : searchCategories;
-    const filters = new URLSearchParams(pathname === '/' || pathname.startsWith('/shop') ? search : '');
-    const department = pathname.split('/')[2];
-    if (!categories.some(([, value]) => value === filters.get('category')) &&
-        categories.some(([, value]) => value === department)) {
-        filters.set('category', department);
-    }
+    const query = pathname === '/' || pathname.startsWith('/shop') ? new URLSearchParams(search).get('q') : '';
     const [menuOpen, setMenuOpen] = useState(false);
     const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
     const toggleRef = useRef(null);
@@ -78,8 +59,8 @@ export default function Navbar({ onSearch, user, checkingSession, onLogin, onSig
             </div>
             <div className="site-header-inner shell">
                 <Logo />
-                <SearchBar key={pathname + search} filters={filters} categories={categories}
-                    onSearch={(query, category) => { closeMenu(); onSearch(query, category); }} />
+                <SearchBar key={pathname + search} query={query ?? ''}
+                    onSearch={value => { closeMenu(); onSearch(value); }} />
                 <div className="site-shortcuts">
                     {checkingSession ? (
                         <span className="site-shortcut" role="status"><Icon name="user" size={19} /><span className="sr-only">Checking account…</span></span>

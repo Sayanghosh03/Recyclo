@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import AuthDialog from '../../features/auth/AuthDialog';
-import { departments, shopUrl } from '../../features/products/shopCatalogue';
+import { shopUrl } from '../../features/products/shopCatalogue';
 import useScrollDepth from '../../hooks/useScrollDepth';
 import Footer from './Footer';
 import Navbar from './Navbar';
@@ -25,12 +25,9 @@ export default function MainLayout({ children, cartCount }) {
         if (pathname !== '/' && !window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
     }, [pathname]);
 
-    function search(query, category) {
-        const department = departments.find(group => group.slug === category);
-        const filters = new URLSearchParams();
-        if (query.trim()) filters.set('q', query.trim());
-        if (category && !department) filters.set('category', category);
-        navigate(`${shopUrl(department?.slug)}${filters.size ? '?' + filters : ''}`);
+    function search(query) {
+        const value = query.trim();
+        navigate(`${shopUrl()}${value ? '?' + new URLSearchParams({ q: value }) : ''}`);
     }
 
     function dismissLogin() {
