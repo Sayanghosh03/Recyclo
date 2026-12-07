@@ -59,7 +59,7 @@ export default function AppRoutes() {
         },
     };
 
-    return <MainLayout cartCount={cartCount}>
+    return <MainLayout cartCount={cartCount} cartEntries={cartEntries} onChangeQuantity={changeQuantity}>
         <Routes>
             <Route path="/" element={<Home products={products.filter(canBuy)} accountType={accountType} {...catalogueActions} />} />
             <Route path="/shop" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />

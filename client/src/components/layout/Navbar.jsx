@@ -15,7 +15,7 @@ function ThemeToggle({ dark, onToggle }) {
     </button>;
 }
 
-export default function Navbar({ onSearch, user, checkingSession, onLogin, onSignOut, cartCount }) {
+export default function Navbar({ onSearch, user, checkingSession, onLogin, onSignOut, cartCount, onCartOpen, cartOpen }) {
     const { key, pathname, search } = useLocation();
     const query = pathname === '/' || pathname.startsWith('/shop') ? new URLSearchParams(search).get('q') : '';
     const [menuOpen, setMenuOpen] = useState(false);
@@ -75,13 +75,15 @@ export default function Navbar({ onSearch, user, checkingSession, onLogin, onSig
                     <Link className="site-shortcut" to="/wishlist" aria-label="Wishlist" title="Wishlist" onClick={closeMenu}>
                         <Icon name="heart" size={20} />
                     </Link>
-                    <Link className="site-shortcut" to="/cart" aria-label={cartCount ? `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : 'Cart'} onClick={closeMenu}>
+                    <button className="site-shortcut" type="button" aria-haspopup="dialog" aria-controls="cart-drawer"
+                        aria-expanded={cartOpen} aria-label={cartCount ? `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : 'Cart'}
+                        onClick={() => { closeMenu(); onCartOpen(); }}>
                         <span className="site-cart-symbol">
                             <Icon name="cart" size={20} />
                             {cartCount > 0 && <span className="site-cart-count" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>}
                         </span>
                         <span className="site-shortcut-label">Cart</span>
-                    </Link>
+                    </button>
                 </div>
             </div>
         </header>

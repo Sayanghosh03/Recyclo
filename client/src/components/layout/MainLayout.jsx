@@ -1,19 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import AuthDialog from '../../features/auth/AuthDialog';
+import CartDrawer from './CartDrawer';
 import { shopUrl } from '../../features/products/shopCatalogue';
 import useScrollDepth from '../../hooks/useScrollDepth';
 import Footer from './Footer';
 import Navbar from './Navbar';
 
-export default function MainLayout({ children, cartCount }) {
+export default function MainLayout({ children, cartCount, cartEntries, onChangeQuantity }) {
     const { pathname, search: queryString, hash, key, state } = useLocation();
     const navigate = useNavigate();
     const { user, checking, signIn, signOut } = useAuth();
     const [loginOpen, setLoginOpen] = useState(false);
+    const [cartOpen, setCartOpen] = useState(false);
     const isHome = pathname === '/';
     const contentRef = useScrollDepth();
+    const closeCart = useCallback(() => setCartOpen(false), []);
 
     useEffect(() => {
         setLoginOpen(false);
@@ -46,9 +49,10 @@ export default function MainLayout({ children, cartCount }) {
     return <div className={isHome ? 'home-theme' : undefined}>
         <a className="skip" href="#main">Skip to content</a>
         <Navbar onSearch={search} user={user} checkingSession={checking} onLogin={() => setLoginOpen(true)}
-            onSignOut={signOut} cartCount={cartCount} />
+            onSignOut={signOut} cartCount={cartCount} cartOpen={cartOpen} onCartOpen={() => setCartOpen(true)} />
         <main id="main" className={isHome ? undefined : 'page-main'} ref={contentRef}>{children}</main>
         <Footer />
+        <CartDrawer open={cartOpen} entries={cartEntries} onChangeQuantity={onChangeQuantity} onClose={closeCart} />
         {!user && !checking && (loginOpen || state?.authMode) && (
             <AuthDialog initialMode={state?.authMode === 'register' ? 'register' : 'login'}
                 onDismiss={dismissLogin} onSignIn={completeLogin} />
