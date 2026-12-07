@@ -20,7 +20,7 @@ export function productReviewKey(item) {
 }
 
 const material = {
-    badge: 'Recovered material', icon: 'layers',
+    icon: 'layers',
     guide: 'For a production order, include your material grade, accepted variation, required quantity and delivery location. This helps Recyclo confirm the appropriate lot, packing and price.',
     qualityTitle: 'Recycling standards',
     quality: 'Material handling and acceptance depend on the grade and the intended application. Ask for the product’s available lot information and specify any standards your process requires before ordering.',
@@ -34,7 +34,7 @@ const material = {
 export const detailDepartments = {
     'raw-materials': material,
     refurbished: {
-        badge: 'Refurbished', icon: 'shieldCheck',
+        icon: 'shieldCheck',
         guide: 'Confirm the configuration, included accessories and cosmetic condition if you need to match an existing setup. Recyclo can also confirm coverage and service terms for the device offered.',
         qualityTitle: 'Quality check',
         quality: 'Before ordering, ask Recyclo about the unit’s cosmetic condition and functional checks. For battery-powered devices, check battery health and charging accessories. For mains-powered equipment, check inputs, outputs and power accessories.',
@@ -45,7 +45,7 @@ export const detailDepartments = {
         ],
     },
     'recycled-products': {
-        badge: 'Made with recovered materials', icon: 'leaf',
+        icon: 'leaf',
         guide: 'Recovered materials can vary in grain, colour and surface finish. Check the dimensions and care guidance before ordering, especially if you need several pieces to fit or match.',
         qualityTitle: 'Materials & care',
         quality: 'Choose care methods suitable for the material and finish. Ask for the dimensions, intended use and cleaning instructions if you need to use this product in a setting with specific care requirements.',

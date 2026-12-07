@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import AuthDialog from '../../features/auth/AuthDialog';
@@ -8,24 +8,22 @@ import useScrollDepth from '../../hooks/useScrollDepth';
 import Footer from './Footer';
 import Navbar from './Navbar';
 
-export default function MainLayout({ children, cartCount, cartEntries, onChangeQuantity }) {
+export default function MainLayout({ children, cartCount, cartEntries, cartStatus, cartOpen, onChangeQuantity,
+    onCartToggle, onCartClose }) {
     const { pathname, search: queryString, hash, key, state } = useLocation();
     const navigate = useNavigate();
     const { user, checking, signIn, signOut } = useAuth();
     const [loginOpen, setLoginOpen] = useState(false);
-    const [cartOpen, setCartOpen] = useState(false);
     const headerRef = useRef(null);
     const cartTriggerRef = useRef(null);
     const isHome = pathname === '/';
     const contentRef = useScrollDepth();
-    const closeCart = useCallback(() => setCartOpen(false), []);
 
     useEffect(() => {
         setLoginOpen(false);
-        closeCart();
         if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
         else if (isHome) window.scrollTo({ top: 0, behavior: 'instant' });
-    }, [closeCart, hash, isHome, key]);
+    }, [hash, isHome, key]);
 
     useEffect(() => {
         if (pathname !== '/' && !window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' });
@@ -53,10 +51,10 @@ export default function MainLayout({ children, cartCount, cartEntries, onChangeQ
         <a className="skip" href="#main">Skip to content</a>
         <Navbar headerRef={headerRef} cartTriggerRef={cartTriggerRef} onSearch={search}
             user={user} checkingSession={checking} onLogin={() => setLoginOpen(true)} onSignOut={signOut}
-            cartCount={cartCount} cartOpen={cartOpen} onCartToggle={() => setCartOpen(open => !open)} />
+            cartCount={cartCount} cartOpen={cartOpen} onCartToggle={onCartToggle} />
         <main id="main" className={isHome ? undefined : 'page-main'} ref={contentRef}>{children}</main>
         <Footer />
-        <CartDrawer open={cartOpen} entries={cartEntries} onChangeQuantity={onChangeQuantity} onClose={closeCart}
+        <CartDrawer open={cartOpen} entries={cartEntries} status={cartStatus} onChangeQuantity={onChangeQuantity} onClose={onCartClose}
             headerRef={headerRef} triggerRef={cartTriggerRef} />
         {!user && !checking && (loginOpen || state?.authMode) && (
             <AuthDialog initialMode={state?.authMode === 'register' ? 'register' : 'login'}

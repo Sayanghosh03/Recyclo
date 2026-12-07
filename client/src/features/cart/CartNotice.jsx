@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import './cart-notice.css';
 
 const formatQuantity = new Intl.NumberFormat('en-IN').format;
 
-export default function CartNotice({ item, quantity, onDismiss }) {
+export default function CartNotice({ item, quantity, onDismiss, onViewCart }) {
     const [hovered, setHovered] = useState(false);
     const [focused, setFocused] = useState(false);
     const unit = item.unit ?? 'kg';
@@ -25,10 +24,10 @@ export default function CartNotice({ item, quantity, onDismiss }) {
             <strong>Added to cart</strong>
             <p>{item.name} · {amount}</p>
         </div>
-        <Link className="cart-notice-link" to="/cart" onClick={onDismiss}>
+        <button className="cart-notice-link" type="button" aria-haspopup="dialog" aria-controls="cart-drawer" onClick={onViewCart}>
             <Icon name="cart" size={16} />
             <span>View cart</span>
-        </Link>
+        </button>
         <button className="cart-notice-dismiss" type="button" aria-label="Dismiss cart notification" onClick={onDismiss}>
             <Icon name="close" size={17} />
         </button>

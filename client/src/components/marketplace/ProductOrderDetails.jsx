@@ -9,16 +9,18 @@ const pinKey = 'recyclo-delivery-pin';
 
 export function ProductOffers({ item, byWeight, discount, formatPrice, quote, onBulkPricing }) {
     const volumeRate = byWeight && item.bulkTiers?.length ? bulkPrices(item).at(-1) : null;
-    const offer = volumeRate ? `From ${formatBulkPrice(volumeRate.unitPrice)} / kg` : discount > 0 ? `Buy at ${formatPrice(item.price)}` : 'Request volume pricing';
+    const title = volumeRate ? 'Bulk pricing' : discount > 0 ? 'Product offer' : 'Volume pricing';
+    const offer = volumeRate ? `From ${formatBulkPrice(volumeRate.unitPrice)} / kg` : discount > 0 ? `Buy at ${formatPrice(item.price)}` : 'Request a quote for larger orders';
 
     return <section className="pd-offers" aria-label="Product offers and payment options">
         <details className="pd-deal">
             <summary>
-                <span className="pd-deal-mark"><Icon name="bolt" size={16} />{volumeRate ? 'Bulk offer' : 'Offer'}</span>
-                <strong>{offer}</strong><Icon name="down" size={17} />
+                <span className="pd-deal-icon"><Icon name={volumeRate ? 'boxes' : 'bolt'} size={19} /></span>
+                <span className="pd-deal-summary"><strong>{title}</strong><span>{offer}</span></span>
+                <span className="pd-deal-toggle" aria-hidden="true" />
             </summary>
             <div className="pd-deal-content">
-                {volumeRate ? <><p>{volumeRate.savings > 0 ? `Save up to ${volumeRate.savings.toFixed(1)}% on orders of 5,000 kg or more.` : 'Compare rates across order quantities.'}</p>
+                {volumeRate ? <><p>{volumeRate.savings > 0 ? `Save up to ${volumeRate.savings.toFixed(1)}% on orders of ${volumeRate.minimum.toLocaleString('en-IN')} kg or more.` : 'Compare rates across order quantities.'}</p>
                     <button className="pd-text-button" type="button" onClick={onBulkPricing}>View bulk prices <Icon name="arrow" size={15} /></button>
                 </> : discount > 0 ? <p>Save {formatPrice(item.previousPrice - item.price)} at the current product price.</p>
                     : <><p>Ask about pricing for larger orders of {item.name}.</p>

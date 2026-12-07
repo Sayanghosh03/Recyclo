@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../components/common/Icon';
 import ProductGallery from '../components/marketplace/ProductGallery';
 import { ProductDelivery, ProductOffers, ProductOrderServices, useDeliveryPin } from '../components/marketplace/ProductOrderDetails';
@@ -119,7 +119,6 @@ function BulkPricing({ item, quantity }) {
 }
 
 function PurchaseControls({ item, inStock, byWeight, quantity, setQuantity, onAdd }) {
-    const navigate = useNavigate();
     const max = Number.isFinite(item.stock) ? Math.floor(item.stock) : Number.MAX_SAFE_INTEGER;
     const amount = Number(quantity);
     const valid = Number.isSafeInteger(amount) && amount >= 1;
@@ -131,8 +130,7 @@ function PurchaseControls({ item, inStock, byWeight, quantity, setQuantity, onAd
 
     function order(immediate) {
         if (!buyable) return;
-        onAdd(item, amount, { notify: !immediate });
-        if (immediate) navigate('/cart');
+        onAdd(item, amount, { openCart: immediate });
     }
 
     return <div className="pd-purchase">
@@ -265,7 +263,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPrevi
             <ProductBreadcrumb name={item.name} department={group} category={category} />
             <div className="pd-grid">
                 <div className="pd-media">
-                    <ProductGallery item={item} theme={content.theme} favorite={favorite} onFavorite={() => onFavorite(productId)} />
+                    <ProductGallery item={item} favorite={favorite} onFavorite={() => onFavorite(productId)} />
                 </div>
                 <section className="pd-overview" ref={overviewRef} tabIndex={0} aria-labelledby="pd-product-name">
                     <header><h1 id="pd-product-name">{item.name}</h1>
@@ -283,11 +281,12 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPrevi
                     <div className="pd-price-block">
                         <div className="pd-price">
                             <strong>{money(sale.price)}{unit !== 'each' && <small> / {unit}</small>}</strong>
-                            {sale.savings > 0 && <span className="pd-price-comparison">
-                                <span className="pd-reference-price">{hasBulkSavings ? 'Standard price' : 'M.R.P.'} <del>{money(sale.previous)}</del></span>
-                                <span className="pd-price-saving"><span aria-hidden="true">↓</span>{sale.savings}% off</span>
-                            </span>}
+                            {sale.savings > 0 && <span className="pd-reference-price">{hasBulkSavings ? 'Standard price' : 'M.R.P.'} <del>{money(sale.previous)}</del></span>}
                         </div>
+                        {sale.savings > 0 && <p className="pd-price-saving">
+                            <strong>{sale.savings}% off</strong>
+                            <span>You save {money(sale.previous - sale.price)}{unit !== 'each' && ` / ${unit}`}</span>
+                        </p>}
                         <p className="pd-stock" data-available={inStock}><strong>Availability:</strong> <span>{stockLabel}</span></p>
                         <p className="pd-bulk-contact">For bulk orders or B2B inquiries, <Link {...bulkContact}>contact us</Link>.</p>
                     </div>

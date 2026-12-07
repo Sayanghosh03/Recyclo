@@ -4,7 +4,7 @@ import { priceCart } from '../../features/cart/cartPricing';
 import Icon from '../common/Icon';
 import './cart-drawer.css';
 
-export default function CartDrawer({ open, entries, onChangeQuantity, onClose, headerRef, triggerRef }) {
+export default function CartDrawer({ open, entries, status, onChangeQuantity, onClose, headerRef, triggerRef }) {
     const overlayRef = useRef(null);
     const panelRef = useRef(null);
     const closeButtonRef = useRef(null);
@@ -15,6 +15,7 @@ export default function CartDrawer({ open, entries, onChangeQuantity, onClose, h
         const header = headerRef.current;
         const overlay = overlayRef.current;
         const panel = panelRef.current;
+        const trigger = triggerRef.current;
         const opener = document.activeElement;
         const previousOverflow = document.body.style.overflow;
         const previousPadding = document.body.style.paddingInlineEnd;
@@ -30,7 +31,7 @@ export default function CartDrawer({ open, entries, onChangeQuantity, onClose, h
         }
 
         function closeFromOutside(event) {
-            if (!panel.contains(event.target) && !triggerRef.current.contains(event.target)) onClose();
+            if (!panel.contains(event.target) && !trigger.contains(event.target)) onClose();
         }
 
         function handleKeyDown(event) {
@@ -66,7 +67,8 @@ export default function CartDrawer({ open, entries, onChangeQuantity, onClose, h
             document.removeEventListener('keydown', handleKeyDown);
             document.body.style.overflow = previousOverflow;
             document.body.style.paddingInlineEnd = previousPadding;
-            opener?.focus({ preventScroll: true });
+            const returnFocus = opener?.isConnected && opener !== document.body ? opener : trigger;
+            returnFocus.focus({ preventScroll: true });
         };
     }, [open, onClose, headerRef, triggerRef]);
 
@@ -74,15 +76,18 @@ export default function CartDrawer({ open, entries, onChangeQuantity, onClose, h
         <section className="cart-drawer cart-surface" id="cart-drawer" ref={panelRef} role="dialog" aria-modal="true"
             aria-labelledby="cart-drawer-title">
             <header className="cart-drawer-header">
-                <h2 id="cart-drawer-title">Your cart</h2>
-                <span>{entries.length} {entries.length === 1 ? 'product' : 'products'}</span>
+                <span className="cart-drawer-mark"><Icon name="cart" size={21} /></span>
+                <div className="cart-drawer-heading">
+                    <h2 id="cart-drawer-title">Your cart</h2>
+                    {entries.length > 0 && <span>{entries.length} {entries.length === 1 ? 'product' : 'products'}</span>}
+                </div>
                 <button ref={closeButtonRef} className="cart-drawer-close" type="button" aria-label="Close cart" onClick={onClose}>
                     <Icon name="close" size={21} />
                 </button>
             </header>
             <div className="cart-drawer-body">
                 {entries.length ? <CartItems lines={pricing.lines} onChangeQuantity={onChangeQuantity} onNavigate={onClose} />
-                    : <CartEmpty onBrowse={onClose} />}
+                    : status ? <p className="cart-drawer-status" role="status">{status}</p> : <CartEmpty onBrowse={onClose} />}
             </div>
             {entries.length > 0 && <footer className="cart-drawer-footer"><CartSummary pricing={pricing} onProceed={onClose} /></footer>}
         </section>

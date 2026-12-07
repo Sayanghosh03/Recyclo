@@ -13,7 +13,7 @@ import TrustedBrands from '../components/home/TrustedBrands';
 import { filterCatalogue } from '../features/products/catalogue';
 import useSectionReveal from '../hooks/useSectionReveal';
 
-export default function Home({ products, accountType = 'individual', ...actions }) {
+export default function Home({ products, accountType = 'individual', onOpenCart, ...actions }) {
     const [params] = useSearchParams();
     const navigate = useNavigate();
     const query = params.get('q') || '';
@@ -36,7 +36,7 @@ export default function Home({ products, accountType = 'individual', ...actions 
             <RecoveryActions />
             <HomeFaq />
         </div>
-        <HomeNewsletter />
+        <HomeNewsletter onOpenCart={onOpenCart} />
         <HomeFooterIllustration />
     </div>;
 }

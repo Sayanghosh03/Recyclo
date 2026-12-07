@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import { formatBulkPrice } from '../products/bulkPricing';
 import { detailGallery } from '../products/productDetailContent';
+import './cart-content.css';
 
 const formatQuantity = new Intl.NumberFormat('en-IN').format;
 
@@ -28,7 +29,11 @@ export function CartItems({ lines, onChangeQuantity, onNavigate }) {
                     <CartProductImage item={item} />
                 </Link>
                 <div className="cart-item-details">
-                    <Link className="cart-item-name" to={productPath} onClick={onNavigate}>{item.name}</Link>
+                    <div className="cart-item-heading">
+                        <Link className="cart-item-name" to={productPath} onClick={onNavigate}>{item.name}</Link>
+                        <button className="cart-remove" type="button" aria-label={`Remove ${item.name} from cart`} title="Remove item"
+                            onClick={() => onChangeQuantity(item, -quantity)}><Icon name="close" size={15} /></button>
+                    </div>
                     <p className="cart-unit-price">{formatBulkPrice(unitPrice)} / {unit === 'each' ? 'unit' : unit}
                         {bulkRate && <span>Bulk rate</span>}
                     </p>
@@ -42,11 +47,9 @@ export function CartItems({ lines, onChangeQuantity, onNavigate }) {
                             <output>{quantityLabel(quantity, unit)}</output>
                             <button type="button" aria-label={`Increase ${item.name}`} onClick={() => onChangeQuantity(item, 1)}>+</button>
                         </div>
-                        <button className="cart-remove" type="button" aria-label={`Remove ${item.name} from cart`}
-                            onClick={() => onChangeQuantity(item, -quantity)}>Remove</button>
+                        <span className="cart-line-total"><span className="sr-only">Item total </span>{formatBulkPrice(total)}</span>
                     </div>
                 </div>
-                <p className="cart-line-total" aria-label={`Item total ${formatBulkPrice(total)}`}>{formatBulkPrice(total)}</p>
             </li>;
         })}
     </ul>;
@@ -68,7 +71,7 @@ export function CartSummary({ pricing, onProceed }) {
         <Link className="cart-proceed" to="/contact?topic=Customer+order" state={{ orderSummary }} onClick={onProceed}>
             Proceed to buy <Icon name="arrow" size={18} />
         </Link>
-        <p className="cart-summary-note">Availability and delivery are confirmed after you send your order request.</p>
+        <p className="cart-summary-note">Delivery and availability are confirmed after you send your order request.</p>
     </div>;
 }
 

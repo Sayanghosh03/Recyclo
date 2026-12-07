@@ -28,7 +28,7 @@ export function ProductPhotoDialog({ dialogRef, photos, index, onChange, label }
     </dialog>;
 }
 
-export default function ProductGallery({ item, theme, favorite, onFavorite }) {
+export default function ProductGallery({ item, favorite, onFavorite }) {
     const [selected, setSelected] = useState(0);
     const [shareStatus, setShareStatus] = useState('');
     const [unavailable, setUnavailable] = useState([]);
@@ -62,7 +62,6 @@ export default function ProductGallery({ item, theme, favorite, onFavorite }) {
                     onError={() => setUnavailable(paths => [...paths, photos[index]])} />
                 <span className="pd-round pd-photo-zoom"><Icon name="search" size={17} /></span>
             </button> : <div className="pd-gallery-empty"><Icon name="boxes" size={32} /><p>Photos are currently unavailable</p></div>}
-            <span className="pd-gallery-label"><Icon name={theme.icon} size={17} />{theme.badge}</span>
             <div className="pd-photo-actions">
                 <button className="pd-round" type="button" aria-pressed={favorite} aria-label={favorite ? 'Remove from wishlist' : 'Save to wishlist'}
                     onClick={onFavorite}><Icon name="heart" size={18} /></button>

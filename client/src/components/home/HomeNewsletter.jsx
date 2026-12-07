@@ -4,12 +4,12 @@ import NewsletterForm from '../common/NewsletterForm';
 
 const highlights = [
     ['truck', 'Reliable Pickup', 'Choose a preferred collection date.', '/pickup'],
-    ['shield', 'Clear Order Requests', 'Review your items before sending.', '/cart'],
+    ['shield', 'Clear Order Requests', 'Review your items before sending.'],
     ['sprout', 'Responsible Processing', 'See how Recyclo handles materials.', '/process'],
     ['headset', 'Dedicated Support', 'Get help with orders and pickups.', '/help'],
 ];
 
-export default function HomeNewsletter() {
+export default function HomeNewsletter({ onOpenCart }) {
     return <div className="shell home-newsletter">
         <section className="newsletter-banner" aria-labelledby="newsletter-heading">
             <span className="newsletter-illustration" aria-hidden="true">
@@ -24,10 +24,12 @@ export default function HomeNewsletter() {
             <NewsletterForm />
         </section>
         <div className="newsletter-highlights">
-            {highlights.map(([icon, title, description, to]) => <Link to={to} key={title}>
-                <Icon name={icon} size={29} />
-                <span><strong>{title}</strong><small>{description}</small></span>
-            </Link>)}
+            {highlights.map(([icon, title, description, to]) => {
+                const label = <><Icon name={icon} size={29} />
+                    <span><strong>{title}</strong><small>{description}</small></span></>;
+                return to ? <Link to={to} key={title}>{label}</Link>
+                    : <button type="button" key={title} aria-haspopup="dialog" aria-controls="cart-drawer" onClick={onOpenCart}>{label}</button>;
+            })}
         </div>
     </div>;
 }

@@ -61,20 +61,21 @@
     margin-top: clamp(1.2rem, 3vw, 2rem);
 }
 
-.newsletter-highlights a {
+.newsletter-highlights > :is(a, button) {
     display: flex;
     align-items: center;
     gap: .8rem;
     padding: .45rem clamp(.5rem, 1.7vw, 1.45rem);
     color: var(--ink);
     line-height: 1.35;
+    text-align: start;
 }
 
-.newsletter-highlights a + a {
+.newsletter-highlights > :is(a, button) + :is(a, button) {
     border-inline-start: 1px solid var(--line);
 }
 
-.newsletter-highlights a:hover strong {
+.newsletter-highlights > :is(a, button):hover strong {
     text-decoration: underline;
     text-underline-offset: .22em;
 }
@@ -107,13 +108,13 @@
         row-gap: .75rem;
     }
 
-    .newsletter-highlights a:nth-child(odd) {
+    .newsletter-highlights > :is(a, button):nth-child(odd) {
         border-inline-start: 0;
     }
 }
 
 @media (max-width: 28rem) {
-    .newsletter-highlights a {
+    .newsletter-highlights > :is(a, button) {
         align-items: flex-start;
         gap: .45rem;
         font-size: .88rem;
