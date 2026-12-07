@@ -1,0 +1,2225 @@
+[
+  {
+    "slug": "1",
+    "reviewKey": "material-copper",
+    "position": 0,
+    "name": "Recovered Copper",
+    "category": "Copper",
+    "type": "Copper",
+    "department": "raw-materials",
+    "description": "Sorted, clean and ready for use",
+    "longDescription": "The segregated copper feedstock is intended for material recovery and remelting. Confirm your acceptable form, purity and limits on attachments when sourcing a repeat lot.",
+    "price": 820,
+    "previousPrice": 1025,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "copper.webp",
+    "listingImage": "/images/shop/products/copper-listing.webp",
+    "featureImage": "/images/shop/products/copper-feature.webp",
+    "gallery": [
+      "/images/shop/products/copper-listing.webp",
+      "/images/shop/products/detail-angles/copper.webp",
+      "/images/shop/products/copper-feature.webp",
+      "/images/shop/products/copper-detail.webp"
+    ],
+    "storyImage": "/images/shop/stories/copper.webp",
+    "brand": "Recyclo",
+    "material": "Copper",
+    "badge": "Bestseller",
+    "specifications": [
+      {
+        "label": "Form",
+        "value": "Wire and offcuts"
+      },
+      {
+        "label": "Preparation",
+        "value": "Sorted and cleaned"
+      }
+    ],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "2",
+    "reviewKey": "material-plastic",
+    "position": 1,
+    "name": "Recycled Plastic (Pellets)",
+    "category": "Plastic",
+    "type": "Plastic",
+    "department": "raw-materials",
+    "description": "Processed plastic for manufacturing",
+    "longDescription": "The pellet form makes the material straightforward to weigh and meter into compatible processing equipment. Confirm the polymer type, lot consistency and suitability for your manufacturing process before planning a run.",
+    "price": 62,
+    "previousPrice": 73,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "plastic.webp",
+    "listingImage": "/images/shop/products/plastic-listing.webp",
+    "featureImage": "/images/shop/products/plastic-feature.webp",
+    "gallery": [
+      "/images/shop/products/plastic-studio.webp",
+      "/images/shop/products/plastic-listing.webp",
+      "/images/shop/products/detail-angles/plastic.webp",
+      "/images/shop/products/plastic-feature.webp",
+      "/images/shop/products/plastic-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/plastic.webp",
+    "brand": "Unbranded",
+    "material": "Plastic",
+    "badge": "New",
+    "specifications": [
+      {
+        "label": "Form",
+        "value": "Pellets"
+      },
+      {
+        "label": "Use",
+        "value": "Manufacturing feedstock"
+      }
+    ],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "3",
+    "reviewKey": "material-aluminium",
+    "position": 2,
+    "name": "Recovered Aluminium",
+    "category": "Aluminium",
+    "type": "Aluminium",
+    "department": "raw-materials",
+    "description": "Aluminium scrap, sorted by grade",
+    "longDescription": "This grade-sorted aluminium is intended for recovery or remelting. Specify your accepted alloys and the largest piece size your equipment can handle when you ask for a quote.",
+    "price": 210,
+    "previousPrice": 280,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "aluminium.webp",
+    "listingImage": "/images/shop/products/aluminium-listing.webp",
+    "featureImage": "/images/shop/products/aluminium-feature.webp",
+    "gallery": [
+      "/images/shop/products/aluminium-listing.webp",
+      "/images/shop/products/detail-angles/aluminium.webp",
+      "/images/shop/products/aluminium-feature.webp",
+      "/images/shop/products/aluminium-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/aluminium.webp",
+    "brand": "Recyclo",
+    "material": "Aluminium",
+    "badge": "",
+    "specifications": [
+      {
+        "label": "Form",
+        "value": "Recovered aluminium scrap"
+      },
+      {
+        "label": "Preparation",
+        "value": "Sorted by grade"
+      }
+    ],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "4",
+    "reviewKey": "material-boards",
+    "position": 3,
+    "name": "Electronic Components",
+    "category": "E-Waste",
+    "type": "E-Waste",
+    "department": "raw-materials",
+    "description": "Selected boards and reusable parts",
+    "longDescription": "Selected boards and components can support dismantling, specialist e-waste recovery or parts intake. Describe the board family you need and check the condition and electrical compatibility of any component before reuse.",
+    "price": 78,
+    "previousPrice": 87,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "electronics.webp",
+    "listingImage": "/images/shop/products/boards-listing.webp",
+    "featureImage": "/images/shop/products/boards-feature.webp",
+    "gallery": [
+      "/images/shop/products/boards-listing.webp",
+      "/images/shop/products/detail-angles/boards.webp",
+      "/images/shop/products/boards-feature.webp",
+      "/images/shop/products/boards-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/boards.webp",
+    "brand": "Recyclo",
+    "material": "Mixed Metals",
+    "badge": "Bestseller",
+    "specifications": [
+      {
+        "label": "Contents",
+        "value": "Circuit boards and reusable components"
+      }
+    ],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-copper-tube",
+    "reviewKey": "raw-materials-copper-tube",
+    "position": 4,
+    "name": "Copper Tube Offcuts",
+    "category": "Copper",
+    "type": "Copper",
+    "department": "raw-materials",
+    "description": "Bare copper pipe offcuts for remelting.",
+    "longDescription": "The tubular form is straightforward to identify when segregating a remelt charge. Ask about accepted dimensions, oxidation and traces of solder when sourcing against a specific intake requirement.",
+    "price": 645,
+    "previousPrice": 787,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/copper-tube.webp",
+    "listingImage": "/images/shop/products/copper-tube.webp",
+    "featureImage": "/images/shop/products/copper-tube.webp",
+    "gallery": [
+      "/images/shop/products/copper-tube.webp",
+      "/images/shop/products/detail-angles/copper-tube.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/copper-tube.webp",
+    "brand": "Unbranded",
+    "material": "Copper",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-brass-scrap",
+    "reviewKey": "raw-materials-brass-scrap",
+    "position": 5,
+    "name": "Sorted Yellow Brass Scrap",
+    "category": "Other Metals",
+    "type": "Other Metals",
+    "department": "raw-materials",
+    "description": "Separated brass plumbing fittings for alloy recovery.",
+    "longDescription": "These yellow brass fittings are offered for alloy recovery. Check which fittings are included and whether seals, inserts or other attachments need to be removed for your process.",
+    "price": 445,
+    "unit": "kg",
+    "stock": 0,
+    "active": true,
+    "image": "shop/products/brass-scrap.webp",
+    "listingImage": "/images/shop/products/brass-scrap.webp",
+    "featureImage": "/images/shop/products/brass-scrap.webp",
+    "gallery": [
+      "/images/shop/products/brass-scrap.webp",
+      "/images/shop/products/detail-angles/brass-scrap.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/brass-scrap.webp",
+    "brand": "Recyclo",
+    "material": "Brass",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-steel-offcuts",
+    "reviewKey": "raw-materials-steel-offcuts",
+    "position": 6,
+    "name": "Mild Steel Offcuts",
+    "category": "Other Metals",
+    "type": "Other Metals",
+    "department": "raw-materials",
+    "description": "Clean fabrication offcuts for ferrous scrap processing.",
+    "longDescription": "Flat mild steel offcuts are suited to ferrous scrap processing. Confirm dimensions and limits on coatings or mixed metals before arranging delivery to your facility.",
+    "price": 34,
+    "previousPrice": 43,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/steel-offcuts.webp",
+    "listingImage": "/images/shop/products/steel-offcuts.webp",
+    "featureImage": "/images/shop/products/steel-offcuts.webp",
+    "gallery": [
+      "/images/shop/products/steel-offcuts.webp",
+      "/images/shop/products/detail-angles/steel-offcuts.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/steel-offcuts.webp",
+    "brand": "Recyclo",
+    "material": "Steel",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-stainless-scrap",
+    "reviewKey": "raw-materials-stainless-scrap",
+    "position": 7,
+    "name": "Stainless Steel Sheet Scrap",
+    "category": "Other Metals",
+    "type": "Other Metals",
+    "department": "raw-materials",
+    "description": "Segregated stainless steel sheet cuttings for remelting.",
+    "longDescription": "The sheet-cutting form suits buyers preparing a stainless remelt charge. Ask about thickness and alloy grade if your process separates stainless by composition.",
+    "price": 118,
+    "previousPrice": 139,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/stainless-scrap.webp",
+    "listingImage": "/images/shop/products/stainless-scrap.webp",
+    "featureImage": "/images/shop/products/stainless-scrap.webp",
+    "gallery": [
+      "/images/shop/products/stainless-scrap.webp",
+      "/images/shop/products/detail-angles/stainless-scrap.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/stainless-scrap.webp",
+    "brand": "Unbranded",
+    "material": "Steel",
+    "badge": "New",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-cast-aluminium",
+    "reviewKey": "raw-materials-cast-aluminium",
+    "position": 8,
+    "name": "Cast Aluminium Scrap",
+    "category": "Aluminium",
+    "type": "Aluminium",
+    "department": "raw-materials",
+    "description": "Sorted casting fragments with steel inserts removed.",
+    "longDescription": "This listing is for casting fragments with steel inserts removed. Confirm fragment dimensions and the alloy mix if you keep cast feedstock separate from extrusion or wrought material.",
+    "price": 158,
+    "previousPrice": 211,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/cast-aluminium.webp",
+    "listingImage": "/images/shop/products/cast-aluminium.webp",
+    "featureImage": "/images/shop/products/cast-aluminium.webp",
+    "gallery": [
+      "/images/shop/products/cast-aluminium.webp",
+      "/images/shop/products/detail-angles/cast-aluminium.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/cast-aluminium.webp",
+    "brand": "Recyclo",
+    "material": "Aluminium",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-zinc-castings",
+    "reviewKey": "raw-materials-zinc-castings",
+    "position": 9,
+    "name": "Zinc Die-Cast Scrap",
+    "category": "Other Metals",
+    "type": "Other Metals",
+    "department": "raw-materials",
+    "description": "Sorted zinc sprues and casting offcuts for alloy recovery.",
+    "longDescription": "Sorted zinc sprues and offcuts provide a recognisable input for alloy recovery. Share your permitted constituents and piece-size limits when requesting a supply lot.",
+    "price": 105,
+    "previousPrice": 117,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/zinc-castings.webp",
+    "listingImage": "/images/shop/products/zinc-castings.webp",
+    "featureImage": "/images/shop/products/zinc-castings.webp",
+    "gallery": [
+      "/images/shop/products/zinc-castings.webp",
+      "/images/shop/products/detail-angles/zinc-castings.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/zinc-castings.webp",
+    "brand": "Recyclo",
+    "material": "Zinc",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-cable-scrap",
+    "reviewKey": "raw-materials-cable-scrap",
+    "position": 10,
+    "name": "Insulated Copper Cable Scrap",
+    "category": "E-Waste",
+    "type": "E-Waste",
+    "department": "raw-materials",
+    "description": "Cable offcuts for mechanical copper separation.",
+    "longDescription": "The insulation and cable sizes affect separation settings and material yield. Check the lot’s cable mix against what your wire recovery equipment accepts.",
+    "price": 245,
+    "previousPrice": 299,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/cable-scrap.webp",
+    "listingImage": "/images/shop/products/cable-scrap.webp",
+    "featureImage": "/images/shop/products/cable-scrap.webp",
+    "gallery": [
+      "/images/shop/products/cable-scrap.webp",
+      "/images/shop/products/detail-angles/cable-scrap.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/cable-scrap.webp",
+    "brand": "Unbranded",
+    "material": "Copper",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-motor-scrap",
+    "reviewKey": "raw-materials-motor-scrap",
+    "position": 11,
+    "name": "Electric Motor Stator Scrap",
+    "category": "E-Waste",
+    "type": "E-Waste",
+    "department": "raw-materials",
+    "description": "Separated stators for industrial copper and steel recovery.",
+    "longDescription": "Separated motor stators contain recoverable steel and copper windings. Ask for typical diameters and weights to plan unloading, sorting and dismantling.",
+    "price": 82,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/motor-scrap.webp",
+    "listingImage": "/images/shop/products/motor-scrap.webp",
+    "featureImage": "/images/shop/products/motor-scrap.webp",
+    "gallery": [
+      "/images/shop/products/motor-scrap.webp",
+      "/images/shop/products/detail-angles/motor-scrap.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/motor-scrap.webp",
+    "brand": "Recyclo",
+    "material": "Mixed Metals",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-pet-flakes",
+    "reviewKey": "raw-materials-pet-flakes",
+    "position": 12,
+    "name": "Washed Clear PET Flakes",
+    "category": "Plastic",
+    "type": "Plastic",
+    "department": "raw-materials",
+    "description": "Shredded clear bottle flakes for non-food-grade reprocessing.",
+    "longDescription": "Clear washed PET flakes are offered for non-food processing. Confirm flake size, moisture tolerance and contamination limits if these affect your production settings.",
+    "price": 74,
+    "previousPrice": 93,
+    "unit": "kg",
+    "stock": 0,
+    "active": true,
+    "image": "shop/products/pet-flakes.webp",
+    "listingImage": "/images/shop/products/pet-flakes.webp",
+    "featureImage": "/images/shop/products/pet-flakes.webp",
+    "gallery": [
+      "/images/shop/products/pet-flakes.webp",
+      "/images/shop/products/detail-angles/pet-flakes.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/pet-flakes.webp",
+    "brand": "Recyclo",
+    "material": "PET",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-hdpe-flakes",
+    "reviewKey": "raw-materials-hdpe-flakes",
+    "position": 13,
+    "name": "Mixed Colour HDPE Flakes",
+    "category": "Plastic",
+    "type": "Plastic",
+    "department": "raw-materials",
+    "description": "Washed rigid container flakes for compounding.",
+    "longDescription": "The mixed colours suit applications where the incoming feedstock can vary in tone. Confirm the particle size and desired compound appearance before committing to a batch.",
+    "price": 58,
+    "previousPrice": 69,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/hdpe-flakes.webp",
+    "listingImage": "/images/shop/products/hdpe-flakes.webp",
+    "featureImage": "/images/shop/products/hdpe-flakes.webp",
+    "gallery": [
+      "/images/shop/products/hdpe-flakes.webp",
+      "/images/shop/products/detail-angles/hdpe-flakes.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/hdpe-flakes.webp",
+    "brand": "Unbranded",
+    "material": "HDPE",
+    "badge": "New",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-pp-pellets",
+    "reviewKey": "raw-materials-pp-pellets",
+    "position": 14,
+    "name": "Reprocessed PP Pellets",
+    "category": "Plastic",
+    "type": "Plastic",
+    "department": "raw-materials",
+    "description": "Grey polypropylene granules for moulded goods.",
+    "longDescription": "Grey polypropylene pellets provide a granular input for compatible moulding processes. Request lot-specific processing information if your product requires controlled colour, strength or flow.",
+    "price": 86,
+    "previousPrice": 115,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/pp-pellets.webp",
+    "listingImage": "/images/shop/products/pp-pellets.webp",
+    "featureImage": "/images/shop/products/pp-pellets.webp",
+    "gallery": [
+      "/images/shop/products/pp-pellets.webp",
+      "/images/shop/products/detail-angles/pp-pellets.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/pp-pellets.webp",
+    "brand": "Recyclo",
+    "material": "Polypropylene",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-abs-regrind",
+    "reviewKey": "raw-materials-abs-regrind",
+    "position": 15,
+    "name": "Recovered ABS Regrind",
+    "category": "Plastic",
+    "type": "Plastic",
+    "department": "raw-materials",
+    "description": "Sorted black ABS from rigid non-electronic plastic housings.",
+    "longDescription": "The irregular regrind comes from sorted rigid, non-electronic housings. Check particle size and processing data if the material will be blended with a particular ABS formulation.",
+    "price": 79,
+    "previousPrice": 88,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/abs-regrind.webp",
+    "listingImage": "/images/shop/products/abs-regrind.webp",
+    "featureImage": "/images/shop/products/abs-regrind.webp",
+    "gallery": [
+      "/images/shop/products/abs-regrind.webp",
+      "/images/shop/products/detail-angles/abs-regrind.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/abs-regrind.webp",
+    "brand": "Recyclo",
+    "material": "ABS",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-clear-glass-cullet",
+    "reviewKey": "raw-materials-clear-glass-cullet",
+    "position": 16,
+    "name": "Clear Glass Cullet",
+    "category": "Glass",
+    "type": "Glass",
+    "department": "raw-materials",
+    "description": "Clean clear container-glass fragments for remelting.",
+    "longDescription": "Clear container-glass cullet is offered for remelting. Tell Recyclo what glass composition, particle size and limits on non-glass material your furnace intake requires.",
+    "price": 21,
+    "previousPrice": 26,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/clear-glass-cullet.webp",
+    "listingImage": "/images/shop/products/clear-glass-cullet.webp",
+    "featureImage": "/images/shop/products/clear-glass-cullet.webp",
+    "gallery": [
+      "/images/shop/products/clear-glass-cullet.webp",
+      "/images/shop/products/detail-angles/clear-glass-cullet.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/clear-glass-cullet.webp",
+    "brand": "Unbranded",
+    "material": "Glass",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-amber-glass-cullet",
+    "reviewKey": "raw-materials-amber-glass-cullet",
+    "position": 17,
+    "name": "Amber Glass Cullet",
+    "category": "Glass",
+    "type": "Glass",
+    "department": "raw-materials",
+    "description": "Colour-sorted brown bottle glass for furnace feedstock.",
+    "longDescription": "Colour-sorted amber cullet can be considered when planning an amber glass charge. Confirm the colour tolerance and maximum fragment size for your handling equipment.",
+    "price": 18,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/amber-glass-cullet.webp",
+    "listingImage": "/images/shop/products/amber-glass-cullet.webp",
+    "featureImage": "/images/shop/products/amber-glass-cullet.webp",
+    "gallery": [
+      "/images/shop/products/amber-glass-cullet.webp",
+      "/images/shop/products/detail-angles/amber-glass-cullet.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/amber-glass-cullet.webp",
+    "brand": "Recyclo",
+    "material": "Glass",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-kraft-bale",
+    "reviewKey": "raw-materials-kraft-bale",
+    "position": 18,
+    "name": "Baled Corrugated Cardboard",
+    "category": "Paper",
+    "type": "Paper",
+    "department": "raw-materials",
+    "description": "Dry, sorted kraft cardboard for pulp recovery.",
+    "longDescription": "Dry baled corrugated cardboard is intended for pulp recovery. Verify bale dimensions, weight and your mill’s tolerance for tape or other packaging residues before arranging a larger order.",
+    "price": 16,
+    "previousPrice": 20,
+    "unit": "kg",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/kraft-bale.webp",
+    "listingImage": "/images/shop/products/kraft-bale.webp",
+    "featureImage": "/images/shop/products/kraft-bale.webp",
+    "gallery": [
+      "/images/shop/products/kraft-bale.webp",
+      "/images/shop/products/detail-angles/kraft-bale.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/kraft-bale.webp",
+    "brand": "Recyclo",
+    "material": "Paper",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "raw-materials-wood-offcuts",
+    "reviewKey": "raw-materials-wood-offcuts",
+    "position": 19,
+    "name": "Clean Pallet Wood Offcuts",
+    "category": "Wood",
+    "type": "Wood",
+    "department": "raw-materials",
+    "description": "Untreated wood pieces for reclaimed wood projects.",
+    "longDescription": "Untreated pallet wood is useful when a reclaimed project can accommodate varied lengths and grain. Specify minimum usable dimensions and inspect pieces for old fixings before cutting or finishing.",
+    "price": 24,
+    "previousPrice": 29,
+    "unit": "kg",
+    "stock": 0,
+    "active": true,
+    "image": "shop/products/wood-offcuts.webp",
+    "listingImage": "/images/shop/products/wood-offcuts.webp",
+    "featureImage": "/images/shop/products/wood-offcuts.webp",
+    "gallery": [
+      "/images/shop/products/wood-offcuts.webp",
+      "/images/shop/products/detail-angles/wood-offcuts.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/wood-offcuts.webp",
+    "brand": "Unbranded",
+    "material": "Wood",
+    "badge": "New",
+    "specifications": [],
+    "bulkTiers": [
+      {
+        "minimum": 500,
+        "discountPercent": 3.8461538461538463
+      },
+      {
+        "minimum": 2000,
+        "discountPercent": 7.6923076923076925
+      },
+      {
+        "minimum": 5000,
+        "discountPercent": 12.820512820512821
+      }
+    ]
+  },
+  {
+    "slug": "refurbished-laptop",
+    "reviewKey": "refurbished-laptop",
+    "position": 20,
+    "name": "Refurbished Laptop",
+    "category": "Refurbished",
+    "type": "Laptops",
+    "department": "refurbished",
+    "description": "14-inch laptop for study and everyday work",
+    "longDescription": "The 14-inch format gives you a built-in screen and keyboard in a compact footprint for coursework, documents and browser-based work.",
+    "price": 14990,
+    "previousPrice": 18738,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "refurbished/laptop.webp",
+    "listingImage": "/images/shop/products/laptop-listing.webp",
+    "featureImage": "/images/shop/products/laptop-feature.webp",
+    "gallery": [
+      "/images/shop/products/laptop-studio.webp",
+      "/images/shop/products/laptop-listing.webp",
+      "/images/shop/products/detail-angles/laptop.webp",
+      "/images/shop/products/laptop-feature.webp",
+      "/images/shop/products/laptop-detail.webp"
+    ],
+    "storyImage": "/images/shop/stories/laptop.webp",
+    "brand": "Recyclo",
+    "material": "Computers",
+    "badge": "Bestseller",
+    "specifications": [
+      {
+        "label": "Display",
+        "value": "14-inch"
+      },
+      {
+        "label": "Condition",
+        "value": "Refurbished"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-smartphone",
+    "reviewKey": "refurbished-smartphone",
+    "position": 21,
+    "name": "Refurbished Smartphone",
+    "category": "Refurbished",
+    "type": "Phones",
+    "department": "refurbished",
+    "description": "Unlocked mobile phone with 128 GB storage",
+    "longDescription": "The unlocked handset provides 128 GB of local storage for photos and apps. Confirm your mobile network bands, supported software version and charging accessories before purchase.",
+    "price": 7490,
+    "previousPrice": 8812,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "refurbished/smartphone.webp",
+    "listingImage": "/images/shop/products/smartphone-listing.webp",
+    "featureImage": "/images/shop/products/smartphone-feature.webp",
+    "gallery": [
+      "/images/shop/products/smartphone-listing.webp",
+      "/images/shop/products/detail-angles/smartphone.webp",
+      "/images/shop/products/smartphone-feature.webp",
+      "/images/shop/products/smartphone-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/smartphone.webp",
+    "brand": "Unbranded",
+    "material": "Mobile Devices",
+    "badge": "New",
+    "specifications": [
+      {
+        "label": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "label": "Storage",
+        "value": "128 GB"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-usb-c-charger",
+    "reviewKey": "refurbished-usb-c-charger",
+    "position": 22,
+    "name": "Refurbished USB-C Charger",
+    "category": "Refurbished",
+    "type": "Accessories",
+    "department": "refurbished",
+    "description": "Compact 20 W USB-C wall charger",
+    "longDescription": "The compact 20 W USB-C wall adapter suits a desk or travel bag. Check your device’s power requirements and whether a compatible cable is included.",
+    "price": 590,
+    "previousPrice": 787,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "refurbished/usb-c-charger.webp",
+    "listingImage": "/images/shop/products/charger-listing.webp",
+    "featureImage": "/images/shop/products/charger-feature.webp",
+    "gallery": [
+      "/images/shop/products/charger-listing.webp",
+      "/images/shop/products/detail-angles/charger.webp",
+      "/images/shop/products/charger-feature.webp",
+      "/images/shop/products/charger-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/charger.webp",
+    "brand": "Recyclo",
+    "material": "Peripherals",
+    "badge": "",
+    "specifications": [
+      {
+        "label": "Connector",
+        "value": "USB-C"
+      },
+      {
+        "label": "Output",
+        "value": "20 W"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-monitor",
+    "reviewKey": "refurbished-monitor",
+    "position": 23,
+    "name": "Refurbished Monitor",
+    "category": "Refurbished",
+    "type": "Monitors",
+    "department": "refurbished",
+    "description": "22-inch full HD desktop display",
+    "longDescription": "The 22-inch Full HD display works as a main screen or as a second screen alongside a laptop. Confirm the supplied stand, video inputs and cable against your workspace.",
+    "price": 4490,
+    "previousPrice": 4989,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "refurbished/monitor.webp",
+    "listingImage": "/images/shop/products/monitor-listing.webp",
+    "featureImage": "/images/shop/products/monitor-feature.webp",
+    "gallery": [
+      "/images/shop/products/monitor-listing.webp",
+      "/images/shop/products/detail-angles/monitor.webp",
+      "/images/shop/products/monitor-feature.webp",
+      "/images/shop/products/monitor-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/monitor.webp",
+    "brand": "Recyclo",
+    "material": "Displays",
+    "badge": "Bestseller",
+    "specifications": [
+      {
+        "label": "Display",
+        "value": "22-inch Full HD"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-tablet",
+    "reviewKey": "refurbished-tablet",
+    "position": 24,
+    "name": "Refurbished Wi-Fi Tablet",
+    "category": "Refurbished",
+    "type": "Tablets",
+    "department": "refurbished",
+    "description": "10-inch tablet with Wi-Fi and 64 GB storage.",
+    "longDescription": "The 10-inch touchscreen is suited to reading, video and browsing over Wi-Fi, with 64 GB for apps and local files. Check the operating system and battery condition for your intended use.",
+    "price": 6990,
+    "previousPrice": 8525,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/tablet-listing.webp",
+    "listingImage": "/images/shop/products/tablet-listing.webp",
+    "featureImage": "/images/shop/products/tablet-feature.webp",
+    "gallery": [
+      "/images/shop/products/tablet-listing.webp",
+      "/images/shop/products/detail-angles/tablet.webp",
+      "/images/shop/products/tablet-feature.webp",
+      "/images/shop/products/tablet-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/tablet.webp",
+    "brand": "Unbranded",
+    "material": "Mobile Devices",
+    "badge": "",
+    "specifications": [
+      {
+        "label": "Display",
+        "value": "10-inch"
+      },
+      {
+        "label": "Connectivity",
+        "value": "Wi-Fi"
+      },
+      {
+        "label": "Storage",
+        "value": "64 GB"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-desktop",
+    "reviewKey": "refurbished-desktop",
+    "position": 25,
+    "name": "Refurbished Mini Desktop",
+    "category": "Refurbished",
+    "type": "Desktops",
+    "department": "refurbished",
+    "description": "Compact office PC with 8 GB RAM and a 256 GB SSD.",
+    "longDescription": "The compact chassis fits a smaller workstation and combines 8 GB of memory with a 256 GB SSD. Check the display connectors and included power accessories before setup.",
+    "price": 10990,
+    "unit": "each",
+    "stock": 0,
+    "active": true,
+    "image": "shop/products/desktop-listing.webp",
+    "listingImage": "/images/shop/products/desktop-listing.webp",
+    "featureImage": "/images/shop/products/desktop-feature.webp",
+    "gallery": [
+      "/images/shop/products/desktop-listing.webp",
+      "/images/shop/products/detail-angles/desktop.webp",
+      "/images/shop/products/desktop-feature.webp",
+      "/images/shop/products/desktop-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/desktop.webp",
+    "brand": "Recyclo",
+    "material": "Computers",
+    "badge": "",
+    "specifications": [
+      {
+        "label": "Memory",
+        "value": "8 GB"
+      },
+      {
+        "label": "Storage",
+        "value": "256 GB SSD"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-business-laptop",
+    "reviewKey": "refurbished-business-laptop",
+    "position": 26,
+    "name": "Refurbished 13-inch Business Laptop",
+    "category": "Refurbished",
+    "type": "Laptops",
+    "department": "refurbished",
+    "description": "13-inch laptop with 8 GB memory and a 256 GB SSD.",
+    "longDescription": "The compact 13-inch chassis fits smaller desks and is easy to carry. Its 8 GB memory and 256 GB SSD suit everyday document and browser workflows.",
+    "price": 18990,
+    "previousPrice": 23738,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/business-laptop.webp",
+    "listingImage": "/images/shop/products/business-laptop.webp",
+    "featureImage": "/images/shop/products/business-laptop.webp",
+    "gallery": [
+      "/images/shop/products/business-laptop.webp",
+      "/images/shop/products/detail-angles/business-laptop.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/business-laptop.webp",
+    "brand": "Recyclo",
+    "material": "Computers",
+    "badge": "Bestseller",
+    "specifications": [
+      {
+        "label": "Display",
+        "value": "13-inch"
+      },
+      {
+        "label": "Memory",
+        "value": "8 GB"
+      },
+      {
+        "label": "Storage",
+        "value": "256 GB SSD"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-workstation",
+    "reviewKey": "refurbished-workstation",
+    "position": 27,
+    "name": "Refurbished Desktop Tower",
+    "category": "Refurbished",
+    "type": "Desktops",
+    "department": "refurbished",
+    "description": "Office desktop with 16 GB memory and SSD storage.",
+    "longDescription": "The tower’s 16 GB memory and SSD are suited to a permanent desk setup. Confirm the processor, storage capacity and connectors you need before matching it with peripherals.",
+    "price": 16490,
+    "previousPrice": 19400,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/workstation.webp",
+    "listingImage": "/images/shop/products/workstation.webp",
+    "featureImage": "/images/shop/products/workstation.webp",
+    "gallery": [
+      "/images/shop/products/workstation.webp",
+      "/images/shop/products/detail-angles/workstation.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/workstation.webp",
+    "brand": "Unbranded",
+    "material": "Computers",
+    "badge": "New",
+    "specifications": [
+      {
+        "label": "Memory",
+        "value": "16 GB"
+      },
+      {
+        "label": "Storage type",
+        "value": "SSD"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-android-phone",
+    "reviewKey": "refurbished-android-phone",
+    "position": 28,
+    "name": "Refurbished Android Phone",
+    "category": "Refurbished",
+    "type": "Phones",
+    "department": "refurbished",
+    "description": "6.4-inch unlocked Android phone with 128 GB storage.",
+    "longDescription": "The 6.4-inch screen provides room for maps, reading and video, and 128 GB stores apps and files. Check network, software and battery details for the handset offered.",
+    "price": 9290,
+    "previousPrice": 12387,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/android-phone.webp",
+    "listingImage": "/images/shop/products/android-phone.webp",
+    "featureImage": "/images/shop/products/android-phone.webp",
+    "gallery": [
+      "/images/shop/products/android-phone.webp",
+      "/images/shop/products/detail-angles/android-phone.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/android-phone.webp",
+    "brand": "Recyclo",
+    "material": "Mobile Devices",
+    "badge": "",
+    "specifications": [
+      {
+        "label": "Display",
+        "value": "6.4-inch"
+      },
+      {
+        "label": "Network",
+        "value": "Unlocked"
+      },
+      {
+        "label": "Storage",
+        "value": "128 GB"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-e-reader",
+    "reviewKey": "refurbished-e-reader",
+    "position": 29,
+    "name": "Refurbished 6-inch E-reader",
+    "category": "Refurbished",
+    "type": "Tablets",
+    "department": "refurbished",
+    "description": "Wi-Fi e-reader with an e-ink display and 8 GB storage.",
+    "longDescription": "A compact 6-inch e-ink screen suits reading on a commute or in limited space. Confirm supported book formats and whether it works with your existing reading service.",
+    "price": 3990,
+    "previousPrice": 4434,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/e-reader.webp",
+    "listingImage": "/images/shop/products/e-reader.webp",
+    "featureImage": "/images/shop/products/e-reader.webp",
+    "gallery": [
+      "/images/shop/products/e-reader.webp",
+      "/images/shop/products/detail-angles/e-reader.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/e-reader.webp",
+    "brand": "Recyclo",
+    "material": "Mobile Devices",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-office-printer",
+    "reviewKey": "refurbished-office-printer",
+    "position": 30,
+    "name": "Refurbished Laser Printer",
+    "category": "Refurbished",
+    "type": "Office Equipment",
+    "department": "refurbished",
+    "description": "Monochrome laser printer for A4 documents.",
+    "longDescription": "This monochrome laser printer is intended for everyday A4 forms and documents. Confirm the toner type, supported connection and consumables included with the unit.",
+    "price": 6990,
+    "previousPrice": 8525,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/office-printer.webp",
+    "listingImage": "/images/shop/products/office-printer.webp",
+    "featureImage": "/images/shop/products/office-printer.webp",
+    "gallery": [
+      "/images/shop/products/office-printer.webp",
+      "/images/shop/products/detail-angles/office-printer.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/office-printer.webp",
+    "brand": "Unbranded",
+    "material": "Peripherals",
+    "badge": "",
+    "specifications": [
+      {
+        "label": "Print format",
+        "value": "A4 monochrome"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-document-scanner",
+    "reviewKey": "refurbished-document-scanner",
+    "position": 31,
+    "name": "Refurbished Document Scanner",
+    "category": "Refurbished",
+    "type": "Office Equipment",
+    "department": "refurbished",
+    "description": "USB sheet-feed scanner for multipage A4 documents.",
+    "longDescription": "The USB sheet-feed layout is useful for multi-page paperwork. Check supported page sizes, operating systems and scanning software if it will join a particular office workflow.",
+    "price": 8190,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/document-scanner.webp",
+    "listingImage": "/images/shop/products/document-scanner.webp",
+    "featureImage": "/images/shop/products/document-scanner.webp",
+    "gallery": [
+      "/images/shop/products/document-scanner.webp",
+      "/images/shop/products/detail-angles/document-scanner.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/document-scanner.webp",
+    "brand": "Recyclo",
+    "material": "Peripherals",
+    "badge": "",
+    "specifications": [
+      {
+        "label": "Feed",
+        "value": "Sheet-fed"
+      },
+      {
+        "label": "Connectivity",
+        "value": "USB"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-wifi-router",
+    "reviewKey": "refurbished-wifi-router",
+    "position": 32,
+    "name": "Refurbished Dual-Band Router",
+    "category": "Refurbished",
+    "type": "Networking",
+    "department": "refurbished",
+    "description": "Dual-band Wi-Fi router with Ethernet ports.",
+    "longDescription": "Dual-band Wi-Fi and Ethernet ports make this a candidate for a small wired and wireless setup. Confirm compatibility with your internet connection and any provider setup requirements.",
+    "price": 1590,
+    "previousPrice": 1988,
+    "unit": "each",
+    "stock": 0,
+    "active": true,
+    "image": "shop/products/wifi-router.webp",
+    "listingImage": "/images/shop/products/wifi-router.webp",
+    "featureImage": "/images/shop/products/wifi-router.webp",
+    "gallery": [
+      "/images/shop/products/wifi-router.webp",
+      "/images/shop/products/detail-angles/wifi-router.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/wifi-router.webp",
+    "brand": "Recyclo",
+    "material": "Networking",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-gigabit-switch",
+    "reviewKey": "refurbished-gigabit-switch",
+    "position": 33,
+    "name": "Refurbished 8-Port Network Switch",
+    "category": "Refurbished",
+    "type": "Networking",
+    "department": "refurbished",
+    "description": "Unmanaged gigabit Ethernet switch with eight ports.",
+    "longDescription": "Eight Gigabit Ethernet ports can extend a compatible wired network for printers, computers and other devices. Check power requirements and whether your setup requires management features or PoE.",
+    "price": 1290,
+    "previousPrice": 1518,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/gigabit-switch.webp",
+    "listingImage": "/images/shop/products/gigabit-switch.webp",
+    "featureImage": "/images/shop/products/gigabit-switch.webp",
+    "gallery": [
+      "/images/shop/products/gigabit-switch.webp",
+      "/images/shop/products/detail-angles/gigabit-switch.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/gigabit-switch.webp",
+    "brand": "Unbranded",
+    "material": "Networking",
+    "badge": "New",
+    "specifications": [
+      {
+        "label": "Ports",
+        "value": "8"
+      },
+      {
+        "label": "Connection",
+        "value": "Gigabit Ethernet"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-mechanical-keyboard",
+    "reviewKey": "refurbished-mechanical-keyboard",
+    "position": 34,
+    "name": "Refurbished Mechanical Keyboard",
+    "category": "Refurbished",
+    "type": "Accessories",
+    "department": "refurbished",
+    "description": "Wired mechanical keyboard with replaceable keycaps.",
+    "longDescription": "The replaceable keycaps can be useful for a shared desk or an existing custom set. Confirm layout, switch type and cable connection to suit your preferences.",
+    "price": 1790,
+    "previousPrice": 2387,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/mechanical-keyboard.webp",
+    "listingImage": "/images/shop/products/mechanical-keyboard.webp",
+    "featureImage": "/images/shop/products/mechanical-keyboard.webp",
+    "gallery": [
+      "/images/shop/products/mechanical-keyboard.webp",
+      "/images/shop/products/detail-angles/mechanical-keyboard.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/mechanical-keyboard.webp",
+    "brand": "Recyclo",
+    "material": "Peripherals",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-wired-mouse",
+    "reviewKey": "refurbished-wired-mouse",
+    "position": 35,
+    "name": "Refurbished USB Optical Mouse",
+    "category": "Refurbished",
+    "type": "Accessories",
+    "department": "refurbished",
+    "description": "Wired optical mouse with two buttons and a scroll wheel.",
+    "longDescription": "This wired optical mouse is designed for a fixed desk or spare workstation. Confirm the connector and cable reach when connecting through a hub or docking station.",
+    "price": 390,
+    "previousPrice": 434,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/wired-mouse.webp",
+    "listingImage": "/images/shop/products/wired-mouse.webp",
+    "featureImage": "/images/shop/products/wired-mouse.webp",
+    "gallery": [
+      "/images/shop/products/wired-mouse.webp",
+      "/images/shop/products/detail-angles/wired-mouse.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/wired-mouse.webp",
+    "brand": "Recyclo",
+    "material": "Peripherals",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-usb-webcam",
+    "reviewKey": "refurbished-usb-webcam",
+    "position": 36,
+    "name": "Refurbished 1080p Webcam",
+    "category": "Refurbished",
+    "type": "Accessories",
+    "department": "refurbished",
+    "description": "USB webcam with an adjustable monitor mount.",
+    "longDescription": "The 1080p camera and monitor mount suit video calls and classroom sessions. Check software compatibility, the fit of the clip and microphone support for your setup.",
+    "price": 990,
+    "previousPrice": 1208,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/usb-webcam.webp",
+    "listingImage": "/images/shop/products/usb-webcam.webp",
+    "featureImage": "/images/shop/products/usb-webcam.webp",
+    "gallery": [
+      "/images/shop/products/usb-webcam.webp",
+      "/images/shop/products/detail-angles/usb-webcam.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/usb-webcam.webp",
+    "brand": "Unbranded",
+    "material": "Peripherals",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-wired-headset",
+    "reviewKey": "refurbished-wired-headset",
+    "position": 37,
+    "name": "Refurbished Office Headset",
+    "category": "Refurbished",
+    "type": "Accessories",
+    "department": "refurbished",
+    "description": "Wired headset with replaceable cushions and boom mic.",
+    "longDescription": "A boom microphone and replaceable cushions make this wired headset suited to calls or shared workspaces. Verify the plug type and compatible replacement cushions.",
+    "price": 890,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/wired-headset.webp",
+    "listingImage": "/images/shop/products/wired-headset.webp",
+    "featureImage": "/images/shop/products/wired-headset.webp",
+    "gallery": [
+      "/images/shop/products/wired-headset.webp",
+      "/images/shop/products/detail-angles/wired-headset.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/wired-headset.webp",
+    "brand": "Recyclo",
+    "material": "Peripherals",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-wide-monitor",
+    "reviewKey": "refurbished-wide-monitor",
+    "position": 38,
+    "name": "Refurbished 24-inch IPS Monitor",
+    "category": "Refurbished",
+    "type": "Monitors",
+    "department": "refurbished",
+    "description": "24-inch Full HD IPS display with an adjustable stand.",
+    "longDescription": "The 24-inch Full HD IPS screen leaves room for viewing two documents side by side. Check the adjustable stand’s range, the display connectors and the cable included.",
+    "price": 5890,
+    "previousPrice": 7363,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/wide-monitor.webp",
+    "listingImage": "/images/shop/products/wide-monitor.webp",
+    "featureImage": "/images/shop/products/wide-monitor.webp",
+    "gallery": [
+      "/images/shop/products/wide-monitor.webp",
+      "/images/shop/products/detail-angles/wide-monitor.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/wide-monitor.webp",
+    "brand": "Recyclo",
+    "material": "Displays",
+    "badge": "Bestseller",
+    "specifications": [
+      {
+        "label": "Display",
+        "value": "24-inch Full HD IPS"
+      },
+      {
+        "label": "Stand",
+        "value": "Adjustable"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "refurbished-mini-projector",
+    "reviewKey": "refurbished-mini-projector",
+    "position": 39,
+    "name": "Refurbished Classroom Projector",
+    "category": "Refurbished",
+    "type": "Monitors",
+    "department": "refurbished",
+    "description": "Compact HDMI projector for classrooms and meetings.",
+    "longDescription": "The compact HDMI projector can be considered for a classroom or meeting space with a projection surface. Confirm brightness, throw distance and power accessories for your room.",
+    "price": 9490,
+    "previousPrice": 11165,
+    "unit": "each",
+    "stock": 0,
+    "active": true,
+    "image": "shop/products/mini-projector.webp",
+    "listingImage": "/images/shop/products/mini-projector.webp",
+    "featureImage": "/images/shop/products/mini-projector.webp",
+    "gallery": [
+      "/images/shop/products/mini-projector.webp",
+      "/images/shop/products/detail-angles/mini-projector.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/mini-projector.webp",
+    "brand": "Unbranded",
+    "material": "Displays",
+    "badge": "New",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-notebooks",
+    "reviewKey": "recycled-products-notebooks",
+    "position": 40,
+    "name": "Recycled Paper Notebook Set",
+    "category": "Recycled Paper",
+    "type": "Recycled Paper",
+    "department": "recycled-products",
+    "description": "Three A5 spiral notebooks with recycled kraft covers.",
+    "longDescription": "Three compact A5 spiral notebooks work well for lists, project notes or classroom use. The kraft covers and spiral binding create a simple format that is easy to carry and open on a small desk.",
+    "price": 299,
+    "previousPrice": 374,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/notebooks-listing.webp",
+    "listingImage": "/images/shop/products/notebooks-listing.webp",
+    "featureImage": "/images/shop/products/notebooks-feature.webp",
+    "gallery": [
+      "/images/shop/products/notebooks-listing.webp",
+      "/images/shop/products/detail-angles/notebooks.webp",
+      "/images/shop/products/notebooks-feature.webp",
+      "/images/shop/products/notebooks-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/notebooks.webp",
+    "brand": "Recyclo",
+    "material": "Paper",
+    "badge": "Bestseller",
+    "specifications": [
+      {
+        "label": "Pack",
+        "value": "3 notebooks"
+      },
+      {
+        "label": "Size",
+        "value": "A5"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-glass-jars",
+    "reviewKey": "recycled-products-glass-jars",
+    "position": 41,
+    "name": "Recycled Glass Storage Jars",
+    "category": "Recycled Glass",
+    "type": "Recycled Glass",
+    "department": "recycled-products",
+    "description": "Set of three jars with bamboo lids for dry storage.",
+    "longDescription": "Three capacities make it easier to group dry goods while keeping the contents visible. Check each jar’s dimensions for your shelf and follow the care guidance for the bamboo lids.",
+    "price": 749,
+    "previousPrice": 882,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/glass-jars-listing.webp",
+    "listingImage": "/images/shop/products/glass-jars-listing.webp",
+    "featureImage": "/images/shop/products/glass-jars-feature.webp",
+    "gallery": [
+      "/images/shop/products/glass-jars-listing.webp",
+      "/images/shop/products/detail-angles/glass-jars.webp",
+      "/images/shop/products/glass-jars-feature.webp",
+      "/images/shop/products/glass-jars-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/glass-jars.webp",
+    "brand": "Unbranded",
+    "material": "Glass",
+    "badge": "New",
+    "specifications": [
+      {
+        "label": "Pack",
+        "value": "3 jars"
+      },
+      {
+        "label": "Lids",
+        "value": "Bamboo"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-planter",
+    "reviewKey": "recycled-products-planter",
+    "position": 42,
+    "name": "Recycled Plastic Planter",
+    "category": "Recycled Plastic",
+    "type": "Recycled Plastic",
+    "department": "recycled-products",
+    "description": "A speckled planter molded from recovered plastic.",
+    "longDescription": "The speckled recycled plastic gives the pot an individual finish. Check the base size and drainage for the plant and surface where it will sit.",
+    "price": 399,
+    "previousPrice": 532,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/planter-listing.webp",
+    "listingImage": "/images/shop/products/planter-listing.webp",
+    "featureImage": "/images/shop/products/planter-feature.webp",
+    "gallery": [
+      "/images/shop/products/planter-listing.webp",
+      "/images/shop/products/detail-angles/planter.webp",
+      "/images/shop/products/planter-feature.webp",
+      "/images/shop/products/planter-detail.webp"
+    ],
+    "storyImage": "/images/shop/stories/planter.webp",
+    "brand": "Recyclo",
+    "material": "Plastic",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-desk-organizer",
+    "reviewKey": "recycled-products-desk-organizer",
+    "position": 43,
+    "name": "Recycled Paper Desk Organizer",
+    "category": "Recycled Paper",
+    "type": "Recycled Paper",
+    "department": "recycled-products",
+    "description": "Three paperboard compartments for pens and supplies.",
+    "longDescription": "Three paperboard compartments let you group pens, notes and light stationery within reach. Check the overall dimensions before putting it under a monitor stand or inside a drawer.",
+    "price": 349,
+    "previousPrice": 388,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/desk-organizer-listing.webp",
+    "listingImage": "/images/shop/products/desk-organizer-listing.webp",
+    "featureImage": "/images/shop/products/desk-organizer-feature.webp",
+    "gallery": [
+      "/images/shop/products/desk-organizer-listing.webp",
+      "/images/shop/products/detail-angles/desk-organizer.webp",
+      "/images/shop/products/desk-organizer-feature.webp",
+      "/images/shop/products/desk-organizer-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/desk-organizer.webp",
+    "brand": "Recyclo",
+    "material": "Paper",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-storage-bin",
+    "reviewKey": "recycled-products-storage-bin",
+    "position": 44,
+    "name": "Recycled Plastic Storage Crate",
+    "category": "Recycled Plastic",
+    "type": "Recycled Plastic",
+    "department": "recycled-products",
+    "description": "Stackable polypropylene crate with a fitted lid.",
+    "longDescription": "The fitted lid and stackable polypropylene form suit organising supplies on a shelf. Check the crate’s external dimensions, internal capacity and load guidance before stacking or carrying it.",
+    "price": 649,
+    "previousPrice": 792,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/storage-bin-listing.webp",
+    "listingImage": "/images/shop/products/storage-bin-listing.webp",
+    "featureImage": "/images/shop/products/storage-bin-feature.webp",
+    "gallery": [
+      "/images/shop/products/storage-bin-listing.webp",
+      "/images/shop/products/detail-angles/storage-bin.webp",
+      "/images/shop/products/storage-bin-feature.webp",
+      "/images/shop/products/storage-bin-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/storage-bin.webp",
+    "brand": "Unbranded",
+    "material": "Plastic",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-wood-shelf",
+    "reviewKey": "recycled-products-wood-shelf",
+    "position": 45,
+    "name": "Reclaimed Wood Wall Shelf",
+    "category": "Reclaimed Wood",
+    "type": "Reclaimed Wood",
+    "department": "recycled-products",
+    "description": "A hexagonal shelf made from reclaimed timber.",
+    "longDescription": "The hexagonal shelf frames a small wall display and shows variation in the reclaimed timber grain. Check its weight limit and the mounting hardware required for your wall.",
+    "price": 1199,
+    "unit": "each",
+    "stock": 0,
+    "active": true,
+    "image": "shop/products/wood-shelf-listing.webp",
+    "listingImage": "/images/shop/products/wood-shelf-listing.webp",
+    "featureImage": "/images/shop/products/wood-shelf-feature.webp",
+    "gallery": [
+      "/images/shop/products/wood-shelf-listing.webp",
+      "/images/shop/products/detail-angles/wood-shelf.webp",
+      "/images/shop/products/wood-shelf-feature.webp",
+      "/images/shop/products/wood-shelf-detail.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/wood-shelf.webp",
+    "brand": "Recyclo",
+    "material": "Wood",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-kraft-bags",
+    "reviewKey": "recycled-products-kraft-bags",
+    "position": 46,
+    "name": "Recycled Kraft Gift Bags",
+    "category": "Recycled Paper",
+    "type": "Recycled Paper",
+    "department": "recycled-products",
+    "description": "Pack of six kraft paper bags with twisted paper handles.",
+    "longDescription": "The six kraft bags are a coordinated option for small gifts or event packs. Measure the item to allow room for the base, handles and any wrapping before choosing a bag size.",
+    "price": 229,
+    "previousPrice": 287,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/kraft-bags.webp",
+    "listingImage": "/images/shop/products/kraft-bags.webp",
+    "featureImage": "/images/shop/products/kraft-bags.webp",
+    "gallery": [
+      "/images/shop/products/kraft-bags.webp",
+      "/images/shop/products/detail-angles/kraft-bags.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/kraft-bags.webp",
+    "brand": "Recyclo",
+    "material": "Paper",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-mailing-boxes",
+    "reviewKey": "recycled-products-mailing-boxes",
+    "position": 47,
+    "name": "Recycled Corrugated Mailers",
+    "category": "Recycled Paper",
+    "type": "Recycled Paper",
+    "department": "recycled-products",
+    "description": "Five fold-flat corrugated boxes for small parcels.",
+    "longDescription": "The five flat-packed mailers save shelf space until you fold them into use. Check the internal measurements, inserts and carrier requirements for the items you plan to send.",
+    "price": 379,
+    "previousPrice": 446,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/mailing-boxes.webp",
+    "listingImage": "/images/shop/products/mailing-boxes.webp",
+    "featureImage": "/images/shop/products/mailing-boxes.webp",
+    "gallery": [
+      "/images/shop/products/mailing-boxes.webp",
+      "/images/shop/products/detail-angles/mailing-boxes.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/mailing-boxes.webp",
+    "brand": "Unbranded",
+    "material": "Paper",
+    "badge": "New",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-paper-pencils",
+    "reviewKey": "recycled-products-paper-pencils",
+    "position": 48,
+    "name": "Recycled Newspaper Pencils",
+    "category": "Recycled Paper",
+    "type": "Recycled Paper",
+    "department": "recycled-products",
+    "description": "A set of ten pencils with tightly rolled paper casings.",
+    "longDescription": "The newspaper casings give individual pencils their own pattern. These can be used for everyday writing or shared stationery supplies. Confirm lead grade if you need a particular drawing finish.",
+    "price": 149,
+    "previousPrice": 199,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/paper-pencils.webp",
+    "listingImage": "/images/shop/products/paper-pencils.webp",
+    "featureImage": "/images/shop/products/paper-pencils.webp",
+    "gallery": [
+      "/images/shop/products/paper-pencils.webp",
+      "/images/shop/products/detail-angles/paper-pencils.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/paper-pencils.webp",
+    "brand": "Recyclo",
+    "material": "Paper",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-glass-vase",
+    "reviewKey": "recycled-products-glass-vase",
+    "position": 49,
+    "name": "Recycled Glass Bud Vase",
+    "category": "Recycled Glass",
+    "type": "Recycled Glass",
+    "department": "recycled-products",
+    "description": "A ribbed green-glass vase for dried stems and flowers.",
+    "longDescription": "The ribbed green-glass vase is suited to a few stems on a shelf or small table. Check the opening and height for your arrangement and follow the glass care guidance.",
+    "price": 449,
+    "previousPrice": 499,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/glass-vase.webp",
+    "listingImage": "/images/shop/products/glass-vase.webp",
+    "featureImage": "/images/shop/products/glass-vase.webp",
+    "gallery": [
+      "/images/shop/products/glass-vase.webp",
+      "/images/shop/products/detail-angles/glass-vase.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/glass-vase.webp",
+    "brand": "Recyclo",
+    "material": "Glass",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-glass-bottle",
+    "reviewKey": "recycled-products-glass-bottle",
+    "position": 50,
+    "name": "Recycled Glass Water Bottle",
+    "category": "Recycled Glass",
+    "type": "Recycled Glass",
+    "department": "recycled-products",
+    "description": "A 500 ml recycled-glass bottle with a screw cap.",
+    "longDescription": "The 500 ml screw-cap bottle is easy to identify at a glance through its blue glass. Check guidance for temperatures, suitable drinks and cleaning before use.",
+    "price": 499,
+    "previousPrice": 609,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/glass-bottle.webp",
+    "listingImage": "/images/shop/products/glass-bottle.webp",
+    "featureImage": "/images/shop/products/glass-bottle.webp",
+    "gallery": [
+      "/images/shop/products/glass-bottle.webp",
+      "/images/shop/products/detail-angles/glass-bottle.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/glass-bottle.webp",
+    "brand": "Unbranded",
+    "material": "Glass",
+    "badge": "",
+    "specifications": [
+      {
+        "label": "Capacity",
+        "value": "500 ml"
+      },
+      {
+        "label": "Closure",
+        "value": "Screw cap"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-glass-tumblers",
+    "reviewKey": "recycled-products-glass-tumblers",
+    "position": 51,
+    "name": "Recycled Glass Tumbler Pair",
+    "category": "Recycled Glass",
+    "type": "Recycled Glass",
+    "department": "recycled-products",
+    "description": "Two thick-walled drinking glasses with a light green tint.",
+    "longDescription": "Two light-green tumblers make a matching pair for everyday drinks. Confirm capacity and care requirements if they will go in a dishwasher or be used with hot liquids.",
+    "price": 549,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/glass-tumblers.webp",
+    "listingImage": "/images/shop/products/glass-tumblers.webp",
+    "featureImage": "/images/shop/products/glass-tumblers.webp",
+    "gallery": [
+      "/images/shop/products/glass-tumblers.webp",
+      "/images/shop/products/detail-angles/glass-tumblers.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/glass-tumblers.webp",
+    "brand": "Recyclo",
+    "material": "Glass",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-bench",
+    "reviewKey": "recycled-products-bench",
+    "position": 52,
+    "name": "Recycled Plastic Garden Bench",
+    "category": "Recycled Plastic",
+    "type": "Recycled Plastic",
+    "department": "recycled-products",
+    "description": "Outdoor bench built with speckled recycled plastic slats.",
+    "longDescription": "The speckled slats give the outdoor bench a visibly recycled finish. Check the footprint, assembly details and load guidance for the space where it will be placed.",
+    "price": 6490,
+    "previousPrice": 8113,
+    "unit": "each",
+    "stock": 0,
+    "active": true,
+    "image": "shop/products/bench.webp",
+    "listingImage": "/images/shop/products/bench.webp",
+    "featureImage": "/images/shop/products/bench.webp",
+    "gallery": [
+      "/images/shop/products/bench.webp",
+      "/images/shop/products/detail-angles/bench.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/bench.webp",
+    "brand": "Recyclo",
+    "material": "Plastic",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-deck-tile",
+    "reviewKey": "recycled-products-deck-tile",
+    "position": 53,
+    "name": "Recycled Composite Deck Tiles",
+    "category": "Recycled Plastic",
+    "type": "Recycled Plastic",
+    "department": "recycled-products",
+    "description": "Four interlocking tiles made with recovered plastic.",
+    "longDescription": "The four interlocking tiles provide modular coverage for a compatible surface. Measure the installation area, consider edges and drainage, and check the coverage per tile before ordering.",
+    "price": 1190,
+    "previousPrice": 1400,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/deck-tile.webp",
+    "listingImage": "/images/shop/products/deck-tile.webp",
+    "featureImage": "/images/shop/products/deck-tile.webp",
+    "gallery": [
+      "/images/shop/products/deck-tile.webp",
+      "/images/shop/products/detail-angles/deck-tile.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/deck-tile.webp",
+    "brand": "Unbranded",
+    "material": "Plastic",
+    "badge": "New",
+    "specifications": [
+      {
+        "label": "Pack",
+        "value": "4 tiles"
+      },
+      {
+        "label": "Installation",
+        "value": "Interlocking"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-canvas-tote",
+    "reviewKey": "recycled-products-canvas-tote",
+    "position": 54,
+    "name": "Recycled Cotton Canvas Tote",
+    "category": "Recycled Textile",
+    "type": "Recycled Textile",
+    "department": "recycled-products",
+    "description": "A reusable canvas tote made with recovered cotton fibre.",
+    "longDescription": "The recovered cotton canvas tote offers a reusable bag for daily errands. Check the handle length, bag dimensions and washing guidance before choosing it for heavier items.",
+    "price": 339,
+    "previousPrice": 452,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/canvas-tote.webp",
+    "listingImage": "/images/shop/products/canvas-tote.webp",
+    "featureImage": "/images/shop/products/canvas-tote.webp",
+    "gallery": [
+      "/images/shop/products/canvas-tote.webp",
+      "/images/shop/products/detail-angles/canvas-tote.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/canvas-tote.webp",
+    "brand": "Recyclo",
+    "material": "Textile",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-fabric-basket",
+    "reviewKey": "recycled-products-fabric-basket",
+    "position": 55,
+    "name": "Upcycled Fabric Storage Basket",
+    "category": "Recycled Textile",
+    "type": "Recycled Textile",
+    "department": "recycled-products",
+    "description": "A braided basket made from reclaimed fabric strips.",
+    "longDescription": "Braided reclaimed fabric gives this storage basket its texture and varied colour. Check the dimensions against the shelf and use it for objects appropriate for a flexible container.",
+    "price": 599,
+    "previousPrice": 666,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/fabric-basket.webp",
+    "listingImage": "/images/shop/products/fabric-basket.webp",
+    "featureImage": "/images/shop/products/fabric-basket.webp",
+    "gallery": [
+      "/images/shop/products/fabric-basket.webp",
+      "/images/shop/products/detail-angles/fabric-basket.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/fabric-basket.webp",
+    "brand": "Recyclo",
+    "material": "Textile",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-wood-coasters",
+    "reviewKey": "recycled-products-wood-coasters",
+    "position": 56,
+    "name": "Reclaimed Wood Coaster Set",
+    "category": "Reclaimed Wood",
+    "type": "Reclaimed Wood",
+    "department": "recycled-products",
+    "description": "Four square coasters made from reclaimed timber.",
+    "longDescription": "Four square coasters show natural variation in the reclaimed timber grain. Check the finish’s care instructions and wipe spills before moisture sits on the wood.",
+    "price": 329,
+    "previousPrice": 402,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/wood-coasters.webp",
+    "listingImage": "/images/shop/products/wood-coasters.webp",
+    "featureImage": "/images/shop/products/wood-coasters.webp",
+    "gallery": [
+      "/images/shop/products/wood-coasters.webp",
+      "/images/shop/products/detail-angles/wood-coasters.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/wood-coasters.webp",
+    "brand": "Unbranded",
+    "material": "Wood",
+    "badge": "",
+    "specifications": [
+      {
+        "label": "Pack",
+        "value": "4 coasters"
+      },
+      {
+        "label": "Shape",
+        "value": "Square"
+      }
+    ],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-wood-tray",
+    "reviewKey": "recycled-products-wood-tray",
+    "position": 57,
+    "name": "Reclaimed Wood Serving Tray",
+    "category": "Reclaimed Wood",
+    "type": "Reclaimed Wood",
+    "department": "recycled-products",
+    "description": "A wood tray with two metal handles and a sealed finish.",
+    "longDescription": "The sealed reclaimed wood tray has two metal handles and can organise items or carry a serving arrangement. Confirm the dimensions for your table and follow the finish care instructions.",
+    "price": 899,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/wood-tray.webp",
+    "listingImage": "/images/shop/products/wood-tray.webp",
+    "featureImage": "/images/shop/products/wood-tray.webp",
+    "gallery": [
+      "/images/shop/products/wood-tray.webp",
+      "/images/shop/products/detail-angles/wood-tray.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/wood-tray.webp",
+    "brand": "Recyclo",
+    "material": "Wood",
+    "badge": "",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-metal-pen-cup",
+    "reviewKey": "recycled-products-metal-pen-cup",
+    "position": 58,
+    "name": "Recycled Steel Pen Cup",
+    "category": "Recycled Metal",
+    "type": "Recycled Metal",
+    "department": "recycled-products",
+    "description": "A steel mesh cup for stationery and small tools.",
+    "longDescription": "The steel mesh makes pencils and pens visible while keeping them upright. Check the base diameter and height if the cup needs to fit inside a specific shelf or desk space.",
+    "price": 279,
+    "previousPrice": 349,
+    "unit": "each",
+    "stock": 20,
+    "active": true,
+    "image": "shop/products/metal-pen-cup.webp",
+    "listingImage": "/images/shop/products/metal-pen-cup.webp",
+    "featureImage": "/images/shop/products/metal-pen-cup.webp",
+    "gallery": [
+      "/images/shop/products/metal-pen-cup.webp",
+      "/images/shop/products/detail-angles/metal-pen-cup.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/metal-pen-cup.webp",
+    "brand": "Recyclo",
+    "material": "Steel",
+    "badge": "Bestseller",
+    "specifications": [],
+    "bulkTiers": []
+  },
+  {
+    "slug": "recycled-products-metal-bicycle",
+    "reviewKey": "recycled-products-metal-bicycle",
+    "position": 59,
+    "name": "Upcycled Steel Bicycle Sculpture",
+    "category": "Recycled Metal",
+    "type": "Recycled Metal",
+    "department": "recycled-products",
+    "description": "A decorative bicycle assembled from reclaimed steel parts.",
+    "longDescription": "The reclaimed steel bicycle is intended as a decorative object. Its visible construction shows the materials that went into it. Check the overall dimensions for your display surface.",
+    "price": 1299,
+    "previousPrice": 1529,
+    "unit": "each",
+    "stock": 0,
+    "active": true,
+    "image": "shop/products/metal-bicycle.webp",
+    "listingImage": "/images/shop/products/metal-bicycle.webp",
+    "featureImage": "/images/shop/products/metal-bicycle.webp",
+    "gallery": [
+      "/images/shop/products/metal-bicycle.webp",
+      "/images/shop/products/detail-angles/metal-bicycle.webp"
+    ],
+    "storyImage": "/images/shop/products/detail-angles/metal-bicycle.webp",
+    "brand": "Unbranded",
+    "material": "Steel",
+    "badge": "New",
+    "specifications": [],
+    "bulkTiers": []
+  }
+]

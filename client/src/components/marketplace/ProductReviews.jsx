@@ -5,6 +5,7 @@ import AuthDialog from '../../features/auth/AuthDialog';
 import { apiRequest } from '../../services/api';
 import Icon from '../common/Icon';
 import { ProductPhotoDialog } from './ProductGallery';
+import { previewReviewFeed } from '../../features/products/reviewPreview';
 import './product-reviews.css';
 
 const dateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
@@ -15,7 +16,7 @@ export function ReviewStars({ value }) {
     </span>;
 }
 
-export function useProductReviews(productKey) {
+export function useProductReviews(productKey, item, forcePreview) {
     const { token } = useAuth();
     const [result, setResult] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -24,6 +25,7 @@ export function useProductReviews(productKey) {
     const endpoint = `/products/${encodeURIComponent(productKey)}/reviews`;
 
     useEffect(() => {
+        if (forcePreview) return;
         const controller = new AbortController();
         setLoading(true);
         setError('');
@@ -37,7 +39,7 @@ export function useProductReviews(productKey) {
             if (!controller.signal.aborted) setLoading(false);
         });
         return () => controller.abort();
-    }, [endpoint, query, token]);
+    }, [endpoint, query, token, forcePreview]);
 
     function updateVote(reviewId, vote) {
         setResult(current => current && {
@@ -46,7 +48,9 @@ export function useProductReviews(productKey) {
         });
     }
 
-    return { endpoint, result, loading, error, query, setQuery, updateVote };
+    const preview = forcePreview || (!error && result?.count === 0);
+    return { endpoint, result: preview ? previewReviewFeed(item, query) : result,
+        loading: !preview && loading, error: forcePreview ? '' : error, query, setQuery, updateVote, preview, forcePreview };
 }
 
 async function encodeReviewPhoto(file) {
@@ -146,7 +150,7 @@ function ReviewComposer({ endpoint, onSave }) {
     </div>;
 }
 
-function ReviewEntry({ review, item, showPhoto, onVote }) {
+function ReviewEntry({ review, item, showPhoto, onVote, preview }) {
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
     const date = review.createdAt || review.updatedAt;
@@ -176,13 +180,13 @@ function ReviewEntry({ review, item, showPhoto, onVote }) {
             {review.photos.map((src, index) => <button type="button" key={src} aria-label={'Open photo ' + (index + 1) + ' from ' + review.displayName}
                 onClick={() => showPhoto(src)}><img src={src} alt="" loading="lazy" decoding="async" /></button>)}
         </div>}
-        <div className="pd-review-actions">
+        {!preview && <div className="pd-review-actions">
             <button type="button" aria-pressed={Boolean(review.helpful)} disabled={pending} onClick={vote}>
                 {review.helpful ? 'Marked helpful' : 'Helpful'}{review.helpfulCount > 0 && ' (' + review.helpfulCount.toLocaleString('en-IN') + ')'}
             </button>
             <Link to="/contact#support-contact-form"
                 state={{ message: 'I would like to report review ' + review.id + ' for ' + item.name + '. Reason: ' }}>Report</Link>
-        </div>
+        </div>}
         {error && <p role="alert">{error}</p>}
     </article>;
 }
@@ -212,7 +216,7 @@ function ReviewPhotos({ photos, showPhoto }) {
 
     return <section className="pd-customer-photos" aria-labelledby="pd-photo-reviews-title">
         <div className="pd-review-section-heading">
-            <h3 id="pd-photo-reviews-title">Customer photos</h3>
+            <h3 id="pd-photo-reviews-title">Reviews with images</h3>
             {(!edges.start || !edges.end) && <div className="pd-review-photo-controls">
                 <button type="button" aria-label="Previous customer photos" disabled={edges.start} onClick={() => move(-1)}><Icon name="chevronRight" size={16} /></button>
                 <button type="button" aria-label="Next customer photos" disabled={edges.end} onClick={() => move(1)}><Icon name="chevronRight" size={16} /></button>
@@ -224,7 +228,7 @@ function ReviewPhotos({ photos, showPhoto }) {
 }
 
 export default function ProductReviews({ item, feed }) {
-    const { endpoint, result, loading, error, query, setQuery, updateVote } = feed;
+    const { endpoint, result, loading, error, query, setQuery, updateVote, preview, forcePreview } = feed;
     const { token, user, signIn } = useAuth();
     const [photoIndex, setPhotoIndex] = useState(0);
     const [composing, setComposing] = useState(false);
@@ -265,7 +269,7 @@ export default function ProductReviews({ item, feed }) {
 
     return <div className="pd-reviews">
         <aside className="pd-review-sidebar" aria-label="Rating summary">
-            <h2 id="pd-reviews-title">Customer reviews</h2>
+            <h2 id="pd-reviews-title">{preview ? 'Illustrative reviews' : 'Customer reviews'}</h2>
             {count > 0 ? <>
                 <div className="pd-average"><ReviewStars value={result.rating} /><strong>{result.rating.toFixed(1)} out of 5</strong></div>
                 <p>{count.toLocaleString('en-IN')} {count === 1 ? 'review' : 'reviews'}</p>
@@ -283,10 +287,14 @@ export default function ProductReviews({ item, feed }) {
                 </div>
             </> : <p>{loading ? 'Loading reviews…' : !error ? 'No ratings yet' : 'Ratings unavailable'}</p>}
             <div className="pd-review-invitation">
-                <h3>Review this product</h3>
-                <p>Share your experience with other customers.</p>
-                <button className="pd-button pd-outline" type="button" aria-expanded={composing} aria-controls="pd-review-composer"
-                    onClick={() => setComposing(value => !value)}>{composing ? 'Close review form' : 'Write a review'}</button>
+                {preview && <p>Illustrative ratings, comments, and product photos for the project presentation.</p>}
+                {forcePreview ? <Link className="pd-text-button" to={`/products/${encodeURIComponent(item.id)}#pd-reviews`}>
+                    View product <Icon name="arrow" size={15} />
+                </Link> : <>
+                    <h3>Review this product</h3>
+                    <button className="pd-button pd-outline" type="button" aria-expanded={composing} aria-controls="pd-review-composer"
+                        onClick={() => setComposing(value => !value)}>{composing ? 'Close review form' : 'Write a review'}</button>
+                </>}
             </div>
         </aside>
         <div className="pd-review-results" aria-busy={loading}>
@@ -298,7 +306,7 @@ export default function ProductReviews({ item, feed }) {
             {photoGallery.length > 0 && <ReviewPhotos photos={photoGallery} showPhoto={showPhoto} />}
             {count > 0 ? <>
                 <div className="pd-review-section-heading">
-                    <h3 ref={listHeadingRef} tabIndex={-1}>{query.stars ? query.stars + '-star reviews' : 'All reviews'}</h3>
+                    <h3 ref={listHeadingRef} tabIndex={-1}>{query.stars ? query.stars + '-star reviews' : 'Product reviews'}</h3>
                     <div className="pd-review-filters">
                         {query.stars > 0 && <button className="pd-text-button" type="button" onClick={() => filter({ stars: 0 })}>Clear rating</button>}
                         {result.photoReviewCount > 0 && <button type="button" aria-pressed={query.photos === 1}
@@ -310,7 +318,7 @@ export default function ProductReviews({ item, feed }) {
                     </div>
                 </div>
                 {entries.length ? <div className="pd-review-list">{entries.map(review =>
-                    <ReviewEntry key={review.id} review={review} item={item} showPhoto={showPhoto} onVote={vote} />)}
+                    <ReviewEntry key={review.id} review={review} item={item} showPhoto={showPhoto} onVote={vote} preview={preview} />)}
                 </div> : !loading && !error && <p className="pd-review-empty">No reviews match these filters.</p>}
             </> : !loading && !error && <div className="pd-review-empty">
                 <Icon name="file" size={26} /><h3>Be the first to review {item.name}</h3>

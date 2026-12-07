@@ -1,14 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import MainLayout from '../components/layout/MainLayout';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { getBulkMaterials, products as fallbackProducts } from '../features/products/catalogue';
-import { shopDepartment, shopProducts } from '../features/products/shopCatalogue';
+import CartNotice from '../features/cart/CartNotice';
+import { getBulkMaterials } from '../features/products/catalogue';
+import { shopDepartment } from '../features/products/shopCatalogue';
 import useWishlist from '../features/products/useWishlist';
 import { apiRequest } from '../services/api';
 import About from '../pages/About';
 import Account from '../pages/Account';
+import AdminCatalogue from '../pages/AdminCatalogue';
 import BulkOrder from '../pages/BulkOrder';
 import Business from '../pages/Business';
 import Cart from '../pages/Cart';
@@ -27,40 +29,60 @@ import Tracking from '../pages/Tracking';
 import Wishlist from '../pages/Wishlist';
 
 export default function AppRoutes() {
-    const { key } = useLocation();
+    const { key, pathname } = useLocation();
     const { user, checking, signOut, saveAddress } = useAuth();
     const accountType = user?.accountType || 'individual';
     const { cart, changeQuantity } = useCart();
     const { favorites, toggleFavorite } = useWishlist();
-    const [products, setProducts] = useState(fallbackProducts);
+    const [products, setProducts] = useState([]);
     const [loadingProducts, setLoadingProducts] = useState(true);
+    const [catalogueError, setCatalogueError] = useState('');
+    const [cartNotice, setCartNotice] = useState(null);
+    const cartNoticeId = useRef(0);
+    const dismissCartNotice = useCallback(() => setCartNotice(null), []);
 
     useEffect(() => {
         const controller = new AbortController();
         apiRequest('/products', { signal: controller.signal }).then(data => {
-            if (Array.isArray(data.products) && data.products.length) setProducts(data.products);
-        }).catch(() => { /* Keep the offline catalogue available. */ }).finally(() => {
+            if (controller.signal.aborted) return;
+            if (Array.isArray(data.products)) setProducts(data.products);
+            setCatalogueError('');
+        }).catch(() => {
+            if (!controller.signal.aborted) setCatalogueError('The catalogue is temporarily unavailable.');
+        }).finally(() => {
             if (!controller.signal.aborted) setLoadingProducts(false);
         });
         return () => controller.abort();
-    }, []);
+    }, [key]);
 
     const canBuy = item => accountType !== 'business' ||
         (shopDepartment(item) === 'raw-materials' && (item.unit ?? 'kg') === 'kg');
-    const availableProducts = shopProducts(products).filter(canBuy);
-    const cartEntries = cart.filter(({ item }) => canBuy(item));
+    const availableProducts = products.filter(canBuy);
+    const productAliases = new Map(availableProducts.flatMap(item => [[String(item.id), item], [String(item._id), item]]));
+    const currentCart = new Map();
+    for (const { item: saved, quantity } of cart) {
+        const item = productAliases.get(String(saved.id)) ?? productAliases.get(String(saved._id));
+        if (item) currentCart.set(item.id, { item, quantity: (currentCart.get(item.id)?.quantity ?? 0) + quantity });
+    }
+    const cartEntries = [...currentCart.values()];
     const cartCount = cartEntries.reduce((total, { quantity }) => total + quantity, 0);
     const bulkMaterials = getBulkMaterials(products);
     const catalogueActions = {
-        favorites,
-        onFavorite: toggleFavorite,
-        onAdd: (item, quantity = 1) => {
-            if (canBuy(item)) changeQuantity(item, quantity);
+        favorites: [...new Set(favorites.map(id => productAliases.get(String(id))?.id ?? id))],
+        onFavorite: id => toggleFavorite(id, productAliases.get(String(id))?._id),
+        onAdd: (item, quantity = 1, { notify = true } = {}) => {
+            if (!canBuy(item)) return;
+            changeQuantity(item, quantity);
+            if (notify) setCartNotice({ item, quantity, id: ++cartNoticeId.current });
+            else dismissCartNotice();
         },
     };
 
     return <MainLayout cartCount={cartCount} cartEntries={cartEntries} onChangeQuantity={changeQuantity}>
+        {catalogueError && (pathname === '/' || /^\/(shop|products|cart)(\/|$)/.test(pathname)) &&
+            <p className="shell" role="status">{catalogueError}</p>}
         <Routes>
+            <Route path="/admin" element={<AdminCatalogue />} />
             <Route path="/" element={<Home products={products.filter(canBuy)} accountType={accountType} {...catalogueActions} />} />
             <Route path="/shop" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />
             <Route path="/shop/:department" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />
@@ -85,5 +107,9 @@ export default function AppRoutes() {
             <Route path="/pickup-policy" element={<Policy kind="pickup" />} />
             <Route path="*" element={<NotFound />} />
         </Routes>
+        <span className="sr-only" role="status">
+            {cartNotice && <span key={cartNotice.id}>{cartNotice.item.name} added to cart.</span>}
+        </span>
+        {cartNotice && <CartNotice key={cartNotice.id} item={cartNotice.item} quantity={cartNotice.quantity} onDismiss={dismissCartNotice} />}
     </MainLayout>;
 }

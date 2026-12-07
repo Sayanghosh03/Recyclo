@@ -1,5 +1,4 @@
-import { matchesMaterialCategory, productImageUrl, products as rawSamples, refurbishedProducts } from './catalogue';
-import { extendedCatalogue, sampleListing } from './sampleCatalogue';
+import { matchesMaterialCategory, productImageUrl } from './catalogue';
 
 export const departments = [
     {
@@ -59,71 +58,8 @@ export const departments = [
     },
 ];
 
-function sampleItem(photo, name, category, description, price, department, type = category) {
-    return {
-        id: `${department}-${photo}`, name, category, description, price, department, type, photo,
-        unit: 'each', image: `shop/products/${photo}-listing.webp`,
-    };
-}
-
-const additionalDevices = [
-    sampleItem('tablet', 'Refurbished Wi-Fi Tablet', 'Refurbished', '10-inch tablet with Wi-Fi and 64 GB storage.', 6990, 'refurbished', 'Tablets'),
-    sampleItem('desktop', 'Refurbished Mini Desktop', 'Refurbished', 'Compact office PC with 8 GB RAM and a 256 GB SSD.', 10990, 'refurbished', 'Desktops'),
-];
-
-const recycledProducts = [
-    sampleItem('notebooks', 'Recycled Paper Notebook Set', 'Recycled Paper', 'Three A5 spiral notebooks with recycled kraft covers.', 299, 'recycled-products'),
-    sampleItem('glass-jars', 'Recycled Glass Storage Jars', 'Recycled Glass', 'Set of three jars with bamboo lids for dry storage.', 749, 'recycled-products'),
-    sampleItem('planter', 'Recycled Plastic Planter', 'Recycled Plastic', 'A speckled planter molded from recovered plastic.', 399, 'recycled-products'),
-    sampleItem('desk-organizer', 'Recycled Paper Desk Organizer', 'Recycled Paper', 'Three paperboard compartments for pens and supplies.', 349, 'recycled-products'),
-    sampleItem('storage-bin', 'Recycled Plastic Storage Crate', 'Recycled Plastic', 'Stackable polypropylene crate with a fitted lid.', 649, 'recycled-products'),
-    sampleItem('wood-shelf', 'Reclaimed Wood Wall Shelf', 'Reclaimed Wood', 'A hexagonal shelf made from reclaimed timber.', 1199, 'recycled-products'),
-];
-
-const rawPhotoKeys = new Map([
-    ['copper.webp', 'copper'],
-    ['plastic.webp', 'plastic'],
-    ['aluminium.webp', 'aluminium'],
-    ['electronics.webp', 'boards'],
-]);
-
-const deviceInfo = new Map([
-    ['refurbished/laptop.webp', ['laptop', 'Laptops']],
-    ['refurbished/smartphone.webp', ['smartphone', 'Phones']],
-    ['refurbished/usb-c-charger.webp', ['charger', 'Accessories']],
-    ['refurbished/monitor.webp', ['monitor', 'Monitors']],
-]);
-
-const baseMaterials = new Map([
-    ['Copper', 'Copper'], ['Plastic', 'Plastic'], ['Aluminium', 'Aluminium'], ['E-Waste', 'Mixed Metals'],
-    ['Laptops', 'Computers'], ['Phones', 'Mobile Devices'], ['Tablets', 'Mobile Devices'], ['Desktops', 'Computers'],
-    ['Monitors', 'Displays'], ['Accessories', 'Peripherals'], ['Recycled Paper', 'Paper'], ['Recycled Glass', 'Glass'],
-    ['Recycled Plastic', 'Plastic'], ['Reclaimed Wood', 'Wood'],
-]);
-
-function extendedItems(department) {
-    return extendedCatalogue[department].map(([photo, name, type, description, price, material]) => ({
-        id: `${department}-${photo}`, name, type, description, price, department, material,
-        category: department === 'refurbished' ? 'Refurbished' : type,
-        unit: department === 'raw-materials' ? 'kg' : 'each',
-        image: `shop/products/${photo}.webp`,
-    }));
-}
-
 export function shopDepartment(item) {
     return item.department || (item.category === 'Refurbished' ? 'refurbished' : 'raw-materials');
-}
-
-export function shopProducts(products) {
-    const missingRawSamples = rawSamples.filter(sample => !products.some(item => item.image === sample.image));
-    const raw = [...products, ...missingRawSamples, ...extendedItems('raw-materials')];
-    const devices = [...refurbishedProducts, ...additionalDevices, ...extendedItems('refurbished')];
-    const recycled = [...recycledProducts, ...extendedItems('recycled-products')];
-    return [raw, devices, recycled].flatMap(group => group.map((item, index) => {
-        if (group === raw && !item.department && !rawPhotoKeys.has(item.image)) return item;
-        const type = item.type || deviceInfo.get(item.image)?.[1] || item.category;
-        return sampleListing({ ...item, type, material: item.material || baseMaterials.get(type) }, index);
-    }));
 }
 
 export function availableToOrder(item) {
@@ -135,14 +71,14 @@ export function productDiscount(item) {
 }
 
 export function productPhoto(item, view) {
-    const key = item.photo || rawPhotoKeys.get(item.image) || deviceInfo.get(item.image)?.[0];
-    return view && key ? `/images/shop/products/${key}-${view}.webp` : productImageUrl(item.image);
+    const path = (view === 'feature' ? item.featureImage : item.listingImage) || item.listingImage || item.image;
+    return productImageUrl(path);
 }
 
 export function matchesShopCategory(item, category) {
     if (!category || category === shopDepartment(item)) return true;
     return matchesMaterialCategory(item.category, category) ||
-        (item.type || deviceInfo.get(item.image)?.[1]) === category;
+        item.type === category;
 }
 
 export function shopUrl(department = '', category = '') {

@@ -81,8 +81,6 @@
 .auth-account-choice:has(:checked) { border-color: #21844b; background: #e9f8ee; color: #075d29; }
 .auth-form { display: grid; gap: .72rem; min-width: 0; }
 .auth-profile-fields { display: grid; gap: inherit; }
-.auth-form [hidden] { display: none; }
-.auth-edit-details { justify-self: start; padding: .12rem 0; color: var(--auth-green); font-size: .8rem; font-weight: 750; }
 .auth-field { display: grid; gap: .33rem; min-width: 0; }
 .auth-field > span { display: flex; align-items: center; gap: .4rem; color: #152b21; font-size: .82rem; font-weight: 740; }
 .auth-field svg, .auth-account-choice svg { color: var(--auth-green); }

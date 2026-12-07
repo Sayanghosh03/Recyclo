@@ -1,13 +1,14 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../common/Icon';
+import { displayRating } from '../../features/products/reviewPreview';
 import { availableToOrder, matchesShopCategory, shopDepartment, shopUrl } from '../../features/products/shopCatalogue';
 import useSectionReveal from '../../hooks/useSectionReveal';
 import FilterSidebar from './FilterSidebar';
 import { MaterialGrid } from './MaterialGrid';
 
 const orders = {
-    popular: (first, second) => (second.reviewCount || 0) - (first.reviewCount || 0),
-    rating: (first, second) => (second.rating || 0) - (first.rating || 0),
+    popular: (first, second) => displayRating(second).count - displayRating(first).count,
+    rating: (first, second) => displayRating(second).rating - displayRating(first).rating,
     lowest: (first, second) => first.price - second.price,
     highest: (first, second) => second.price - first.price,
     name: (first, second) => first.name.localeCompare(second.name),
@@ -45,7 +46,7 @@ export default function ShopBrowse({ department, visibleDepartments, products, .
         item.price >= min && item.price <= max &&
         (!filters.materials.length || filters.materials.includes(item.material)) &&
         (!filters.brands.length || filters.brands.includes(item.brand)) &&
-        (!filters.rating || item.rating >= Number(filters.rating)) &&
+        (!filters.rating || displayRating(item).rating >= Number(filters.rating)) &&
         (!filters.availability.length || filters.availability.includes(availableToOrder(item) ? 'in-stock' : 'out-of-stock')));
     if (order !== 'featured') matched.sort(orders[order]);
     const pageCount = Math.max(1, Math.ceil(matched.length / perPage));

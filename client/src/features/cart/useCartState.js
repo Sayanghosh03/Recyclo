@@ -9,12 +9,12 @@ export default function useCartState() {
     const cartCount = cart.reduce((total, entry) => total + entry.quantity, 0);
 
     function changeQuantity(item, delta) {
-        const id = item.id ?? item._id;
+        const keys = [item.id, item._id].filter(value => value != null).map(String);
+        const matches = entry => [entry.item.id, entry.item._id].some(value => keys.includes(String(value)));
         setCart(previous => {
-            const existing = previous.find(entry => (entry.item.id ?? entry.item._id) === id);
-            if (!existing) return delta > 0 ? [...previous, { item, quantity: delta }] : previous;
-            return previous.map(entry => entry === existing ? { ...entry, quantity: entry.quantity + delta } : entry)
-                .filter(entry => entry.quantity > 0);
+            const quantity = previous.filter(matches).reduce((total, entry) => total + entry.quantity, delta);
+            const others = previous.filter(entry => !matches(entry));
+            return quantity > 0 ? [...others, { item, quantity }] : others;
         });
     }
 

@@ -35,6 +35,7 @@ export default function AccountMenu({ user, onSignOut }) {
             <Icon name="down" size={16} />
         </button>
         <div className="site-account-options" id="site-account-options" hidden={!open}>
+            {user.role === 'admin' && <Link to="/admin" onClick={() => setOpen(false)}><Icon name="boxes" size={21} /> Manage catalogue</Link>}
             <Link to="/tracking?type=order" onClick={() => setOpen(false)}><Icon name="truck" size={21} /> Orders</Link>
             <Link to="/account?view=address" onClick={() => setOpen(false)}><Icon name="pin" size={21} /> My Address</Link>
             <button type="button" onClick={onSignOut}><Icon name="logout" size={21} /> Logout</button>

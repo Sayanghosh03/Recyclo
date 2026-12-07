@@ -45,11 +45,8 @@
 .pd-buy-stock[data-available="true"] { color: var(--pd-green); }
 .pd-buy-seller { display: flex; align-items: center; gap: .48rem; color: var(--pd-muted); font-size: .77rem; }
 .pd-buy-seller strong { color: var(--pd-ink); font-weight: 670; }
-.pd-order-links { display: grid; gap: .43rem; padding-top: .6rem; border-top: 1px solid var(--pd-line); }
+.pd-order-links { display: grid; padding-top: .6rem; border-top: 1px solid var(--pd-line); }
 .pd-order-links .pd-button { min-height: 2.23rem; }
-.pd-buy-wishlist { border-color: var(--pd-line); background: var(--pd-panel); color: var(--pd-ink); }
-.pd-buy-wishlist:hover, .pd-buy-wishlist[aria-pressed="true"] { background: var(--pd-tint); color: var(--pd-green); }
-.pd-buy-wishlist[aria-pressed="true"] svg { fill: currentColor; }
 
 .pd-recommendations { display: grid; gap: clamp(.9rem, 2vw, 1.55rem); margin-top: clamp(1rem, 2.5vw, 1.9rem); }
 .pd-related { padding: clamp(.8rem, 1.5vw, 1.2rem); border: 1px solid var(--pd-line); border-radius: .75rem; background: var(--pd-panel); }

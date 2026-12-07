@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { availableToOrder, productDiscount, productPhoto, shopDepartment } from '../../features/products/shopCatalogue';
+import { displayRating } from '../../features/products/reviewPreview';
 import Icon from '../common/Icon';
 import './shop-product-card.css';
 
@@ -19,9 +20,7 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
     }[shopDepartment(item)];
     const badge = wishlistView ? wishlistBadge : merchandising && (item.badge || tag);
     const discount = merchandising ? productDiscount(item) : 0;
-    const rating = item.rating && <div className="shop-card-rating" role="img" aria-label={`${item.rating} out of 5, ${item.reviewCount} sample reviews`}>
-        <span aria-hidden="true">★</span> <b>{item.rating.toFixed(1)}</b> <small>({item.reviewCount} reviews)</small>
-    </div>;
+    const summary = displayRating(item);
     const photo = <img src={productPhoto(item, photoView)} alt=""
         loading={photoView === 'listing' && index < 4 ? 'eager' : 'lazy'} decoding="async" />;
 
@@ -39,8 +38,12 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
         </div>
         <div className="product-info">
             <h3><Link to={productPath}>{item.name}</Link></h3>
-            {wishlistView ? <><p>{item.description}</p>{rating}</>
-                : merchandising && item.rating ? rating : <p>{item.description}</p>}
+            {(wishlistView || !merchandising) && <p>{item.description}</p>}
+            <Link className="shop-card-rating" to={productPath + '#pd-reviews'}
+                aria-label={`${summary.rating.toFixed(1)} out of 5, ${summary.count} ${summary.illustrative ? 'illustrative ratings' : 'customer reviews'}`}>
+                <span aria-hidden="true">★</span> <b>{summary.rating.toFixed(1)}</b> <small>({formatAmount(summary.count)})</small>
+                {summary.illustrative && <small className="shop-rating-disclosure">Illustrative</small>}
+            </Link>
             <div className="product-bottom">
                 <div className={merchandising ? 'shop-card-price' : undefined}>
                     <strong>₹{formatAmount(item.price)}{(!merchandising || unit !== 'each') && <small>/{unit}</small>}</strong>

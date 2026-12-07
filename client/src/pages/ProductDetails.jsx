@@ -1,13 +1,12 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../components/common/Icon';
 import ProductGallery from '../components/marketplace/ProductGallery';
 import { ProductDelivery, ProductOffers, ProductOrderServices, useDeliveryPin } from '../components/marketplace/ProductOrderDetails';
 import ProductRecommendations from '../components/marketplace/ProductRecommendations';
 import ProductStory from '../components/marketplace/ProductStory';
-import ProductReviews, { ReviewStars, useProductReviews } from '../components/marketplace/ProductReviews';
+import ProductReviews, { useProductReviews } from '../components/marketplace/ProductReviews';
 import { bulkPriceFor, bulkPrices, formatBulkPrice, isBulkPriced } from '../features/products/bulkPricing';
-import { products as catalogue } from '../features/products/catalogue';
 import { detailContent, productReviewKey } from '../features/products/productDetailContent';
 import { departments, productDiscount, shopDepartment, shopUrl } from '../features/products/shopCatalogue';
 import NotFound from './NotFound';
@@ -94,7 +93,7 @@ function Specifications({ rows, compact = false }) {
     </dl>;
 }
 
-function BulkPricing({ price, quantity }) {
+function BulkPricing({ item, quantity }) {
     return <section id="pd-bulk-pricing" className="pd-bulk-pricing" aria-labelledby="pd-bulk-title" tabIndex={-1}>
         <h2 id="pd-bulk-title"><Icon name="boxes" size={17} /> Bulk Order – MOQ Discounts</h2>
         <table>
@@ -107,7 +106,7 @@ function BulkPricing({ price, quantity }) {
                 </tr>
             </thead>
             <tbody>
-                {bulkPrices(price).map(({ minimum, maximum, unitPrice, savings }) => <tr key={minimum}
+                {bulkPrices(item).map(({ minimum, maximum, unitPrice, savings }) => <tr key={minimum}
                     data-selected={quantity >= minimum && quantity <= maximum}>
                     <th scope="row">{formatQuantity(minimum)}{Number.isFinite(maximum) ? `–${formatQuantity(maximum)}` : '+'}</th>
                     <td><strong>{formatBulkPrice(unitPrice)}</strong></td>
@@ -121,7 +120,6 @@ function BulkPricing({ price, quantity }) {
 
 function PurchaseControls({ item, inStock, byWeight, quantity, setQuantity, onAdd }) {
     const navigate = useNavigate();
-    const [added, setAdded] = useState(0);
     const max = Number.isFinite(item.stock) ? Math.floor(item.stock) : Number.MAX_SAFE_INTEGER;
     const amount = Number(quantity);
     const valid = Number.isSafeInteger(amount) && amount >= 1;
@@ -129,13 +127,12 @@ function PurchaseControls({ item, inStock, byWeight, quantity, setQuantity, onAd
     const quantityLimit = byWeight ? 999_999_999_999_999 : max;
     const canChangeQuantity = inStock || byWeight;
     const unit = item.unit ?? 'kg';
-    const pricing = byWeight && valid ? bulkPriceFor(item.price, amount) : null;
+    const pricing = byWeight && valid ? bulkPriceFor(item, amount) : null;
 
     function order(immediate) {
         if (!buyable) return;
-        onAdd(item, amount);
+        onAdd(item, amount, { notify: !immediate });
         if (immediate) navigate('/cart');
-        else setAdded(added + amount);
     }
 
     return <div className="pd-purchase">
@@ -165,7 +162,6 @@ function PurchaseControls({ item, inStock, byWeight, quantity, setQuantity, onAd
                 <Icon name="bolt" size={19} /> Buy Now
             </button>
         </div>
-        <p className="pd-cart-status" role="status">{added > 0 && <>Added {formatQuantity(added)} {unit === 'each' ? (added === 1 ? 'item' : 'items') : unit} to cart. <Link to="/cart">View cart</Link></>}</p>
     </div>;
 }
 
@@ -223,7 +219,7 @@ function ProductInformation({ item, content, department, feed }) {
     </div>;
 }
 
-function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMaterials = [] }) {
+function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPreview, bulkMaterials = [] }) {
     const productId = item.id ?? item._id;
     const department = shopDepartment(item);
     const group = departments.find(entry => entry.slug === department);
@@ -236,16 +232,19 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
     const overviewRef = useProductOverviewScroll();
     const [savedPin, savePin] = useDeliveryPin();
     const content = detailContent(item, category?.[0]);
-    const feed = useProductReviews(reviewKey);
-    const actualBulkItem = bulkMaterials.find(product => (product.id ?? product._id) === productId);
+    const feed = useProductReviews(reviewKey, item, reviewPreview);
+    useEffect(() => {
+        if (window.location.hash === '#pd-reviews') document.getElementById('pd-reviews')?.scrollIntoView({ block: 'start' });
+    }, [reviewKey, reviewPreview]);
+    const actualBulkItem = bulkMaterials.find(product => product._id === item._id);
     const stock = item.stock;
     const inStock = !Number.isFinite(stock) || stock >= 1;
     const stockLabel = inStock ? (Number.isFinite(stock) ? 'In Stock' : 'Available to Order') : 'Out of Stock';
     const unit = item.unit ?? 'kg';
-    const discount = item.isSample ? 0 : productDiscount(item);
+    const discount = productDiscount(item);
     const selectedWeight = Number(quantity);
     const quoteQuantity = byWeight && (selectedWeight >= 500 || selectedWeight > stock) ? selectedWeight : undefined;
-    const bulk = byWeight && selectedWeight > 0 ? bulkPriceFor(item.price, selectedWeight) : null;
+    const bulk = byWeight && selectedWeight > 0 ? bulkPriceFor(item, selectedWeight) : null;
     const sale = bulk?.savings > 0 ? { price: bulk.unitPrice, previous: item.price, savings: Number(bulk.savings.toFixed(1)) }
         : { price: item.price, previous: item.previousPrice, savings: discount };
     const money = byWeight ? formatBulkPrice : formatPrice;
@@ -257,7 +256,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
     const bulkContact = { to: raw ? '/contact?topic=Material+supply#support-contact-form' : contactForm,
         state: { message: `I'd like a bulk quote for ${amount}${item.name}.` } };
     const quote = !quoteQuantity && actualBulkItem?._id
-        ? { to: `/businesses/bulk-order?material=${encodeURIComponent(productId)}` }
+        ? { to: `/businesses/bulk-order?material=${encodeURIComponent(actualBulkItem._id)}` }
         : bulkContact;
 
     return <article className="pd-page" data-department={department}>
@@ -270,10 +269,10 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
                 <section className="pd-overview" ref={overviewRef} tabIndex={0} aria-labelledby="pd-product-name">
                     <header><h1 id="pd-product-name">{item.name}</h1>
                         <button className="pd-rating-link" type="button" onClick={() => openSection('pd-reviews')}
-                            aria-label={reviewCount ? `Read customer reviews, ${rating.toFixed(1)} out of 5 from ${formatQuantity(reviewCount)} ${reviewCount === 1 ? 'review' : 'reviews'}` : 'Read customer reviews'}>
-                            {reviewCount ? <><strong>{rating.toFixed(1)} <span aria-label="out of 5 stars">★</span></strong>
-                                <span>{formatQuantity(reviewCount)} {reviewCount === 1 ? 'review' : 'reviews'}</span></>
-                                : <><ReviewStars value={0} /><span>Customer reviews</span></>}
+                            aria-label={reviewCount ? `${rating.toFixed(1)} out of 5 from ${formatQuantity(reviewCount)} ${feed.preview ? 'illustrative ratings' : 'customer ratings'}` : 'Read customer reviews'}>
+                            {reviewCount ? <><span className="pd-rating-star" aria-hidden="true">★</span><strong>{rating.toFixed(1)}</strong>
+                                <span>({formatQuantity(reviewCount)})</span>{feed.preview && <small className="pd-rating-disclosure">Illustrative</small>}</>
+                                : <span>Read or write a review</span>}
                         </button>
                         {item.sku && <p className="pd-muted">SKU {item.sku}</p>}
                     </header>
@@ -294,7 +293,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
                     </section>
                     <ProductOrderServices name={item.name} savedPin={savedPin} device={device}
                         onSupport={() => openSection(device ? 'pd-warranty' : 'pd-quality')} />
-                    {byWeight && <BulkPricing price={item.price} quantity={selectedWeight} />}
+                    {byWeight && <BulkPricing item={item} quantity={selectedWeight} />}
                 </section>
                 <aside className="pd-order" aria-label="Ordering and delivery">
                     <div className="pd-buy-box">
@@ -306,9 +305,6 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
                         <p className="pd-buy-seller"><span>Sold by</span><strong>Recyclo</strong></p>
                         <div className="pd-order-links">
                             <Link className="pd-button pd-outline pd-bulk-action" {...quote}><Icon name="file" size={19} /> Request bulk quote</Link>
-                            <button className="pd-button pd-buy-wishlist" type="button" aria-pressed={favorite} onClick={() => onFavorite(productId)}>
-                                <Icon name="heart" size={17} /> {favorite ? 'Saved to wishlist' : 'Save to wishlist'}
-                            </button>
                         </div>
                     </div>
                 </aside>
@@ -322,9 +318,10 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
 
 export default function ProductDetails({ products, loading, ...actions }) {
     const { id } = useParams();
-    const fallback = catalogue.find(product => String(product.id) === id);
-    const item = products.find(product => String(product.id ?? product._id) === id) ||
-        (fallback && products.find(product => product.image === fallback.image && product.name === fallback.name));
+    const [search] = useSearchParams();
+    const reviewPreview = search.get('reviewPreview') === '1';
+    const item = products.find(product => String(product.id) === id || product._id === id);
     if (!item) return loading ? <p className="shell page-section" role="status">Loading product…</p> : <NotFound />;
-    return <ProductPage key={productReviewKey(item)} item={item} products={products} {...actions} />;
+    return <ProductPage key={productReviewKey(item) + (reviewPreview ? '-preview' : '')}
+        item={item} products={products} reviewPreview={reviewPreview} {...actions} />;
 }

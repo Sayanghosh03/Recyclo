@@ -5,6 +5,11 @@
     padding-block: clamp(.75rem, 1.5vw, 1.5rem) clamp(1.75rem, 3vw, 3rem);
 }
 
+.shop-marketplace[data-introduction="false"] {
+    row-gap: clamp(.5rem, .8vw, .8rem);
+    padding-block-start: clamp(.3rem, .55vw, .55rem);
+}
+
 .shop-marketplace-hero,
 .shop-department-cover,
 .shop-bulk-callout {

@@ -69,8 +69,8 @@ function BulkOrderAside() {
 export default function BulkOrder({ materials, loading }) {
     const [params] = useSearchParams();
     const materialId = params.get('material');
-    const selectedMaterial = materials.find(item => String(item.id ?? item._id) === materialId);
-    const selectedId = selectedMaterial ? selectedMaterial.id ?? selectedMaterial._id : '';
+    const selectedMaterial = materials.find(item => item._id === materialId || String(item.id) === materialId);
+    const selectedId = selectedMaterial?._id ?? '';
 
     return <RequestPage key={materialId} eyebrow="Business supply" title="Request a bulk material quote"
         description="Tell us which recovered raw material you need and how much. Our team will confirm availability and pricing."
@@ -102,7 +102,7 @@ export default function BulkOrder({ materials, loading }) {
             <span className="bulk-field-control"><Icon name="layers" size={17} /><select key={selectedId} name="productId" defaultValue={selectedId} required>
                 <option value="" disabled>{loading ? 'Loading materials…' : 'Select a raw material'}</option>
                 {materials.map(item => {
-                    const id = item.id ?? item._id;
+                    const id = item._id;
                     return <option key={id} value={id}>{item.name}</option>;
                 })}
             </select></span>

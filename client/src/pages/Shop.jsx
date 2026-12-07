@@ -17,6 +17,7 @@ const services = [
     ['sprout', 'Eco-Friendly Impact', 'Reduce • Reuse • Recycle', '/process'],
 ];
 const featuredCount = 4;
+const showShopIntroduction = false;
 
 function ShopDepartment({ department, products, actions }) {
     const { slug, title, description, banner, tag } = department;
@@ -55,26 +56,28 @@ function ShopLanding({ products, visibleDepartments, ...actions }) {
     const [spotlight, ...moreDeals] = spotlightPicks.flatMap(pick =>
         spotlightPool.splice(Math.floor(pick * spotlightPool.length), 1));
 
-    return <div className="shell shop-marketplace" ref={shopRef}>
-        <section className="shop-marketplace-hero" aria-labelledby="shop-title">
-            <img src="/images/shop/marketplace-showroom.webp" alt="" fetchPriority="high" />
-            <div className="shop-hero-copy">
-                <h1 id="shop-title">A smarter marketplace for a <em>greener tomorrow.</em></h1>
-                <p>{visibleDepartments.length === 1
-                    ? 'Source recovered metals, recycled plastics, and other raw materials for your business.'
-                    : 'Shop recovered raw materials, refurbished electronics, and everyday goods made from recycled materials.'}</p>
-                <a className="shop-button shop-button-light" href="#shop-departments">Explore all categories <Icon name="down" size={17} /></a>
-            </div>
-        </section>
+    return <div className="shell shop-marketplace" ref={shopRef} data-introduction={showShopIntroduction}>
+        {showShopIntroduction ? <>
+            <section className="shop-marketplace-hero" aria-labelledby="shop-title">
+                <img src="/images/shop/marketplace-showroom.webp" alt="" fetchPriority="high" />
+                <div className="shop-hero-copy">
+                    <h1 id="shop-title">A smarter marketplace for a <em>greener tomorrow.</em></h1>
+                    <p>{visibleDepartments.length === 1
+                        ? 'Source recovered metals, recycled plastics, and other raw materials for your business.'
+                        : 'Shop recovered raw materials, refurbished electronics, and everyday goods made from recycled materials.'}</p>
+                    <a className="shop-button shop-button-light" href="#shop-departments">Explore all categories <Icon name="down" size={17} /></a>
+                </div>
+            </section>
 
-        <ul className="shop-services" aria-label="Marketplace services">
-            {services.map(([icon, name, description, to]) => <li key={name}>
-                <Link to={visibleDepartments.length === 1 && to === '/shop/recycled-products' ? '/shop/raw-materials' : to}>
-                    <Icon name={icon} size={28} />
-                    <span><strong>{name}</strong><small>{description}</small></span>
-                </Link>
-            </li>)}
-        </ul>
+            <ul className="shop-services" aria-label="Marketplace services">
+                {services.map(([icon, name, description, to]) => <li key={name}>
+                    <Link to={visibleDepartments.length === 1 && to === '/shop/recycled-products' ? '/shop/raw-materials' : to}>
+                        <Icon name={icon} size={28} />
+                        <span><strong>{name}</strong><small>{description}</small></span>
+                    </Link>
+                </li>)}
+            </ul>
+        </> : <h1 className="sr-only">Shop</h1>}
 
         <ShopOffers offers={offers} />
 

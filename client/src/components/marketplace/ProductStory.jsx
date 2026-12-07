@@ -4,9 +4,9 @@ import { detailEditorialPhotos, detailKey } from '../../features/products/produc
 import './product-story.css';
 
 const features = {
-    copper: ['Specify your next copper lot', 'copper.webp', 'Recovered copper wire and offcuts on a sorting workbench'],
-    laptop: ['A refurbished laptop for your everyday setup', 'laptop.webp', 'Refurbished laptop open on a daylit workspace'],
-    planter: ['A closer look at the recycled planter', 'planter.webp', 'Speckled recycled plastic planter on a stone ledge'],
+    copper: 'Specify your next copper lot',
+    laptop: 'A refurbished laptop for your everyday setup',
+    planter: 'A closer look at the recycled planter',
 };
 
 const guideLabels = {
@@ -17,8 +17,8 @@ const guideLabels = {
 
 export default function ProductStory({ item, content, department, onSpecifications }) {
     const [photoIndex, setPhotoIndex] = useState(0);
-    const [title = item.name, image, alt = item.name] = features[detailKey(item)] || [];
-    const photos = [...new Set([image && `/images/shop/stories/${image}`, ...detailEditorialPhotos(item)].filter(Boolean))];
+    const title = features[detailKey(item)] || item.name;
+    const photos = detailEditorialPhotos(item);
     const facts = content.rows.filter(([label, value]) => value && !['Category', 'Sold by'].includes(label)).slice(0, 3);
     const photo = photos[photoIndex];
 
@@ -33,7 +33,7 @@ export default function ProductStory({ item, content, department, onSpecificatio
                 </button>
             </div>
             {photo && <figure className="pd-story-photo">
-                <img src={photo} alt={photoIndex === 0 ? alt : item.name} loading="lazy" decoding="async"
+                <img src={photo} alt={item.name} loading="lazy" decoding="async"
                     onError={() => setPhotoIndex(index => index + 1)} />
             </figure>}
         </div>

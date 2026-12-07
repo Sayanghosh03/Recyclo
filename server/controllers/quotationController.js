@@ -31,6 +31,7 @@ export async function requestBulkQuote(req, res, next) {
         const material = await Product.findOne({
             _id: productId,
             active: true,
+            department: { $in: ['raw-materials', null] },
             category: { $in: rawMaterialCategories },
             unit: { $in: ['kg', null] },
         }).select('name').lean();

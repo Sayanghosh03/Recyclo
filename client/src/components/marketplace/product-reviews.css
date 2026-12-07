@@ -50,6 +50,8 @@
 .pd-review-thumbnails > div > button { position: absolute; inset: .05rem .05rem auto auto; width: 1.45rem; height: 1.45rem; }
 .pd-review-thumbnails.pd-review-photo-strip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; scroll-snap-type: x proximity; padding: .15rem .15rem .4rem; }
 .pd-review-photo-strip > * { flex: 0 0 clamp(4.45rem, 9vw, 7rem); height: auto; aspect-ratio: 1; scroll-snap-align: start; }
+.pd-review-thumbnails img[src*="previewCrop="] { transform: scale(1.45); transform-origin: 32% 60%; }
+.pd-review-thumbnails img[src$="previewCrop=4"] { transform: scale(1.68); transform-origin: 72% 35%; }
 .pd-review-list { border-top: 1px solid var(--pd-line); }
 .pd-review-entry { display: grid; gap: .38rem; padding: .93rem 0; border-bottom: 1px solid var(--pd-line); overflow-wrap: anywhere; }
 .pd-review-author, .pd-review-headline, .pd-review-actions, .pd-review-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; }

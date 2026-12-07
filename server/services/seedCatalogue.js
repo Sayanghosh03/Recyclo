@@ -1,12 +1,23 @@
 import Product from '../models/Product.js';
+import catalogue from '../data/catalogue.json' with { type: 'json' };
 
 export default async function seedCatalogue() {
-    if (await Product.countDocuments()) return;
+    await Product.init();
 
-    await Product.insertMany([
-        { name: 'Recovered Copper', category: 'Copper', description: 'Sorted, clean and ready for use', price: 820, unit: 'kg', image: 'copper.webp', stock: 100 },
-        { name: 'Recycled Plastic (Pellets)', category: 'Plastic', description: 'Processed plastic for manufacturing', price: 62, unit: 'kg', image: 'plastic.webp', stock: 500 },
-        { name: 'Recovered Aluminium', category: 'Aluminium', description: 'Aluminium scrap, sorted by grade', price: 210, unit: 'kg', image: 'aluminium.webp', stock: 250 },
-        { name: 'Electronic Components', category: 'E-Waste', description: 'Selected boards and reusable parts', price: 78, unit: 'kg', image: 'electronics.webp', stock: 80 },
-    ]);
+    for (const item of catalogue.filter(item => item.reviewKey.startsWith('material-'))) {
+        if (await Product.exists({ slug: item.slug })) continue;
+        const legacy = await Product.findOne({ image: item.image, name: item.name, slug: { $exists: false } }).lean();
+        if (!legacy) continue;
+        const metadata = Object.fromEntries(Object.entries(item).filter(([key]) => legacy[key] === undefined));
+        await Product.collection.updateOne({ _id: legacy._id, slug: { $exists: false } }, { $set: metadata });
+    }
+
+    const now = new Date();
+    await Product.bulkWrite(catalogue.map(item => ({
+        updateOne: {
+            filter: { slug: item.slug },
+            update: { $setOnInsert: { ...item, createdAt: now, updatedAt: now } },
+            upsert: true,
+        },
+    })), { timestamps: false });
 }

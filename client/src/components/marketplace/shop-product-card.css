@@ -108,6 +108,7 @@
 .shop-card-rating {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
     gap: .25rem;
     margin-block: auto .25rem;
     padding-top: .45rem;
@@ -123,6 +124,15 @@
 .shop-card-rating small {
     color: var(--muted);
     font-size: .75rem;
+}
+
+.shop-card-rating .shop-rating-disclosure {
+    margin-inline-start: .15rem;
+    padding: .18rem .28rem;
+    border-radius: .24rem;
+    background: var(--theme-tint);
+    color: var(--accent);
+    font-size: .64rem;
 }
 
 .shop-product .product-bottom {

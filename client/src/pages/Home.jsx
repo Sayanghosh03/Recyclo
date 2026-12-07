@@ -24,7 +24,7 @@ export default function Home({ products, accountType = 'individual', ...actions 
     return <div className="home-page" ref={homeRef}>
         <div className="shell">
             <Hero />
-            <OffersCarousel />
+            <OffersCarousel products={products} />
             <FeaturedProducts {...results} {...actions} category={category} query={query}
                 featured onClear={() => navigate('/#materials')} />
             <BusinessBanner />

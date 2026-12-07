@@ -32,7 +32,13 @@ To check the backend on its own, run `npm run dev:server` and open `http://local
 
 Email and mobile-number sign-in with a password use MongoDB. To enable Google sign-in, add the public Firebase web app settings from `.env.example` to the root `.env`, set the matching `FIREBASE_PROJECT_ID` in `server/.env`, and enable Google and the site's allowed domains in Firebase Authentication. Account profiles are stored in MongoDB.
 
-The Express server automatically seeds the four demo products when the product collection is empty.
+The Express server imports the catalogue into MongoDB on startup. Existing products retain their prices, stock, publication status and identifiers. To run the import manually, use `npm run catalogue:import --workspace server`.
+
+## Catalogue administration
+
+Register the Recyclo account that will manage the shop. From a trusted terminal with the server environment configured, run `npm run admin:grant --workspace server -- admin@example.com` with that account's email. Sign in and open `/admin` to manage products, pricing, stock, bulk rates, descriptions, specifications and photos. Use the publication checkbox to show or hide a product.
+
+The admin editor links to a labelled review preview for each published product. You can also open any product URL with `?reviewPreview=1`. Actual customer feedback and review photos use MongoDB.
 
 ## Commands
 
@@ -66,9 +72,9 @@ React Router provides the website pages and a catch-all 404 route. The marketpla
 
 The homepage uses scroll-driven photo layers and section reveals. The motion follows the visitor’s reduced-motion preference.
 
-## Demo behavior
+## Store data
 
-Catalogue data is loaded from MongoDB with the local static catalogue as a fallback. Valuation, pickup and contact requests are saved in MongoDB and can be tracked by reference. Accounts use bcrypt password hashing and JWT sessions. Cart, wishlist and checkout remain local unless a database-backed checkout is added.
+MongoDB supplies catalogue data, product photo uploads and customer reviews. Valuation, pickup and contact requests are saved in MongoDB and can be tracked by reference. Accounts use bcrypt password hashing and JWT sessions. Cart and wishlist are saved in the browser, and cart prices are read from the current catalogue.
 
 Newsletter signups are stored in MongoDB. Sending campaigns requires an email delivery service.
 

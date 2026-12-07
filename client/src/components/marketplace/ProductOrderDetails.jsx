@@ -8,7 +8,7 @@ const paymentForm = '/contact?topic=Payments#support-contact-form';
 const pinKey = 'recyclo-delivery-pin';
 
 export function ProductOffers({ item, byWeight, discount, formatPrice, quote, onBulkPricing }) {
-    const volumeRate = byWeight ? bulkPrices(item.price).at(-1) : null;
+    const volumeRate = byWeight && item.bulkTiers?.length ? bulkPrices(item).at(-1) : null;
     const offer = volumeRate ? `From ${formatBulkPrice(volumeRate.unitPrice)} / kg` : discount > 0 ? `Buy at ${formatPrice(item.price)}` : 'Request volume pricing';
 
     return <section className="pd-offers" aria-label="Product offers and payment options">

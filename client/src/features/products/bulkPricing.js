@@ -1,13 +1,5 @@
 import { shopDepartment } from './shopCatalogue';
 
-const referenceUnitPrice = 78;
-const bulkTiers = [
-    { minimum: 1, referencePrice: referenceUnitPrice },
-    { minimum: 500, referencePrice: 75 },
-    { minimum: 2000, referencePrice: 72 },
-    { minimum: 5000, referencePrice: 68 },
-];
-
 const currency = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
 
 export function isBulkPriced(item) {
@@ -18,11 +10,12 @@ export function formatBulkPrice(price) {
     return currency.format(price);
 }
 
-export function bulkPrices(basePrice) {
-    const basePaise = Math.round(basePrice * 100);
-    return bulkTiers.map(({ minimum, referencePrice }, index) => {
-        const next = bulkTiers[index + 1];
-        const unitPaise = Math.round(basePaise * referencePrice / referenceUnitPrice);
+export function bulkPrices(item) {
+    const basePaise = Math.round(item.price * 100);
+    const tiers = [{ minimum: 1, discountPercent: 0 }, ...(item.bulkTiers || [])];
+    return tiers.map(({ minimum, discountPercent }, index) => {
+        const next = tiers[index + 1];
+        const unitPaise = Math.round(basePaise * (1 - discountPercent / 100));
         return {
             minimum,
             maximum: next ? next.minimum - 1 : Infinity,
@@ -33,7 +26,7 @@ export function bulkPrices(basePrice) {
     });
 }
 
-export function bulkPriceFor(basePrice, quantity) {
-    const tier = bulkPrices(basePrice).find(({ maximum }) => quantity <= maximum);
+export function bulkPriceFor(item, quantity) {
+    const tier = bulkPrices(item).find(({ maximum }) => quantity <= maximum);
     return { ...tier, total: tier.unitPaise * quantity / 100 };
 }

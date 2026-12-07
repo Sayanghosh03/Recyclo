@@ -7,8 +7,8 @@ import OfferBankLogos from './OfferBankLogos';
 import './shop-offers.css';
 
 const formatAmount = new Intl.NumberFormat('en-IN').format;
-const rotationDelay = 2300;
-const slideDuration = 420;
+const rotationDelay = 1700;
+const slideDuration = 320;
 
 function OfferPrice({ item }) {
     const unit = item.unit || 'kg';
@@ -51,9 +51,8 @@ export default function ShopOffers({ offers }) {
     if (!count) return null;
     const slides = [offers.at(-1), ...offers, offers[0]];
 
-    return <section className="shop-offers" id="shop-offers" aria-labelledby="shop-offers-title"
+    return <section className="shop-offers" id="shop-offers" aria-label="Shop offers"
         aria-roledescription="carousel" {...sectionProps}>
-        <h2 id="shop-offers-title">Shop offers</h2>
         <div className="offers-track shop-offers-track" id="shop-offer-slide" {...trackProps}>
             <div className="offer-rail" {...railProps}>
                 {slides.map(({ department, item }, index) => (
