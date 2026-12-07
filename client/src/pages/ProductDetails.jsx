@@ -281,13 +281,12 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPrevi
                         </div>
                     </header>
                     <div className="pd-price-block">
-                        {sale.savings > 0 && <div className="pd-price-promotion">
-                            {!hasBulkSavings && <span className="pd-deal-badge">Limited time deal</span>}
-                            <span className="pd-price-saving">−{sale.savings}%</span>
-                        </div>}
                         <div className="pd-price">
-                            {sale.savings > 0 && <span className="pd-reference-price">{hasBulkSavings ? 'Standard price' : 'M.R.P.'} <del>{money(sale.previous)}</del></span>}
                             <strong>{money(sale.price)}{unit !== 'each' && <small> / {unit}</small>}</strong>
+                            {sale.savings > 0 && <span className="pd-price-comparison">
+                                <span className="pd-reference-price">{hasBulkSavings ? 'Standard price' : 'M.R.P.'} <del>{money(sale.previous)}</del></span>
+                                <span className="pd-price-saving"><span aria-hidden="true">↓</span>{sale.savings}% off</span>
+                            </span>}
                         </div>
                         <p className="pd-stock" data-available={inStock}><strong>Availability:</strong> <span>{stockLabel}</span></p>
                         <p className="pd-bulk-contact">For bulk orders or B2B inquiries, <Link {...bulkContact}>contact us</Link>.</p>

@@ -198,9 +198,7 @@ button.pd-round:hover { background: #e8f4e6; }
 .pd-rating-link:hover { background: var(--pd-tint); }
 .pd-stars { position: relative; display: inline-block; flex-shrink: 0; color: #929b96; font-size: 1.1rem; letter-spacing: .06em; line-height: 1; }
 .pd-stars > span + span { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: #d58800; }
-.pd-price-promotion { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .62rem; margin-bottom: .34rem; }
-.pd-deal-badge { display: inline-block; padding: .28rem .55rem; border-radius: .3rem; background: #c50032; color: #fff; font-size: .82rem; font-weight: 750; }
-.pd-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .13rem .56rem; }
+.pd-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .28rem .88rem; }
 .pd-price > strong {
     font-family: Inter, system-ui, sans-serif;
     font-size: clamp(2.05rem, 3.3vw, 2.8rem);
@@ -209,10 +207,21 @@ button.pd-round:hover { background: #e8f4e6; }
     line-height: 1.12;
     letter-spacing: -.033em;
 }
-.pd-price small { font-size: .5em; font-weight: 600; letter-spacing: 0; }
-.pd-price-saving { color: var(--pd-sale-red); font-size: 1rem; font-weight: 680; line-height: 1.15; }
-.pd-reference-price { display: inline-flex; align-items: baseline; gap: .29rem; color: var(--pd-muted); font-size: .77rem; white-space: nowrap; }
-.pd-reference-price del { font-size: clamp(1.16rem, 2.2vw, 1.62rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.pd-price small { color: var(--pd-muted); font-size: .46em; font-weight: 600; letter-spacing: 0; }
+.pd-price-comparison { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .55rem; }
+.pd-reference-price { display: inline-flex; align-items: baseline; gap: .3rem; color: var(--pd-muted); font-size: .78rem; white-space: nowrap; }
+.pd-reference-price del { font-size: 1.03rem; font-weight: 500; font-variant-numeric: tabular-nums; text-decoration-thickness: 1px; }
+.pd-price-saving {
+    display: inline-flex;
+    align-items: center;
+    gap: .24rem;
+    color: var(--pd-sale-red);
+    font-size: 1rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    white-space: nowrap;
+}
 .pd-stock { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .39rem; color: var(--pd-muted); font-size: .88rem; font-weight: 690; }
 .pd-stock strong { color: var(--pd-ink); font-weight: 730; }
 .pd-stock[data-available="true"] span { color: var(--pd-green); }

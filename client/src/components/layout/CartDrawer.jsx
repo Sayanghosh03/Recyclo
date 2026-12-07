@@ -1,154 +1,90 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useLayoutEffect, useRef } from 'react';
+import { CartEmpty, CartItems, CartSummary } from '../../features/cart/CartContent';
+import { priceCart } from '../../features/cart/cartPricing';
 import Icon from '../common/Icon';
-import { productImageUrl } from '../../features/products/catalogue';
-import { bulkPriceFor, isBulkPriced } from '../../features/products/bulkPricing';
 import './cart-drawer.css';
 
-const formatAmount = new Intl.NumberFormat('en-IN');
-
-function priceEntry({ item, quantity }) {
-    const bulkPrice = isBulkPriced(item) ? bulkPriceFor(item.price, quantity) : null;
-    const total = bulkPrice?.total ?? item.price * quantity;
-    return {
-        item,
-        quantity,
-        unitPrice: bulkPrice?.unitPrice ?? item.price,
-        total,
-        savings: bulkPrice?.savings > 0 ? item.price * quantity - total : 0,
-    };
-}
-
-export default function CartDrawer({ open, entries, onChangeQuantity, onClose }) {
-    const [rendered, setRendered] = useState(false);
-    const [visible, setVisible] = useState(false);
-    const closeButtonRef = useRef(null);
+export default function CartDrawer({ open, entries, onChangeQuantity, onClose, headerRef, triggerRef }) {
+    const overlayRef = useRef(null);
     const panelRef = useRef(null);
-    const pricedEntries = useMemo(() => entries.map(priceEntry), [entries]);
-    const totals = useMemo(() => pricedEntries.reduce((result, entry) => ({
-        subtotal: result.subtotal + entry.total,
-        savings: result.savings + entry.savings,
-    }), { subtotal: 0, savings: 0 }), [pricedEntries]);
+    const closeButtonRef = useRef(null);
+    const pricing = priceCart(entries);
 
-    useEffect(() => {
-        if (open) {
-            setRendered(true);
-            const frame = requestAnimationFrame(() => setVisible(true));
-            return () => cancelAnimationFrame(frame);
+    useLayoutEffect(() => {
+        if (!open) return;
+        const header = headerRef.current;
+        const overlay = overlayRef.current;
+        const panel = panelRef.current;
+        const opener = document.activeElement;
+        const previousOverflow = document.body.style.overflow;
+        const previousPadding = document.body.style.paddingInlineEnd;
+        const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+        if (scrollbarWidth > 0) {
+            document.body.style.paddingInlineEnd = `calc(${getComputedStyle(document.body).paddingInlineEnd} + ${scrollbarWidth}px)`;
+        }
+        document.body.style.overflow = 'hidden';
+
+        function positionDrawer() {
+            const bottom = header.getBoundingClientRect().bottom;
+            overlay.style.setProperty('--cart-drawer-top', `${Math.max(0, bottom)}px`);
         }
 
-        setVisible(false);
-        const timer = window.setTimeout(() => setRendered(false), 280);
-        return () => window.clearTimeout(timer);
-    }, [open]);
-
-    useEffect(() => {
-        if (!open) return undefined;
-
-        const previouslyFocused = document.activeElement;
-        const previousOverflow = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        closeButtonRef.current?.focus();
+        function closeFromOutside(event) {
+            if (!panel.contains(event.target) && !triggerRef.current.contains(event.target)) onClose();
+        }
 
         function handleKeyDown(event) {
             if (event.key === 'Escape') {
+                event.preventDefault();
                 onClose();
-                return;
             }
-
             if (event.key !== 'Tab') return;
-            const focusable = panelRef.current?.querySelectorAll(
-                'a[href], button:not(:disabled), [tabindex]:not([tabindex="-1"])',
-            );
-            if (!focusable?.length) return;
 
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
+            const controls = panel.querySelectorAll('a[href]:not([tabindex="-1"]), button:not(:disabled)');
+            const first = controls[0];
+            const last = controls[controls.length - 1];
+            const active = document.activeElement;
+            if (!panel.contains(active) || active === (event.shiftKey ? first : last)) {
                 event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
+                (event.shiftKey ? last : first).focus();
             }
         }
 
+        positionDrawer();
+        closeButtonRef.current.focus({ preventScroll: true });
+        const observer = new ResizeObserver(positionDrawer);
+        observer.observe(header);
+        window.addEventListener('resize', positionDrawer);
+        window.addEventListener('scroll', positionDrawer, { passive: true });
+        document.addEventListener('pointerdown', closeFromOutside, true);
         document.addEventListener('keydown', handleKeyDown);
         return () => {
-            document.body.style.overflow = previousOverflow;
+            observer.disconnect();
+            window.removeEventListener('resize', positionDrawer);
+            window.removeEventListener('scroll', positionDrawer);
+            document.removeEventListener('pointerdown', closeFromOutside, true);
             document.removeEventListener('keydown', handleKeyDown);
-            previouslyFocused?.focus?.();
+            document.body.style.overflow = previousOverflow;
+            document.body.style.paddingInlineEnd = previousPadding;
+            opener?.focus({ preventScroll: true });
         };
-    }, [open, onClose]);
+    }, [open, onClose, headerRef, triggerRef]);
 
-    if (!rendered) return null;
-
-    return <div className="cart-drawer-backdrop" data-open={visible} onMouseDown={event => {
-        if (event.target === event.currentTarget) onClose();
-    }}>
-        <section className="cart-drawer" id="cart-drawer" ref={panelRef} role="dialog" aria-modal="true"
-            aria-labelledby="cart-drawer-title" aria-describedby="cart-drawer-description" data-open={visible}>
+    return <div className="cart-drawer-backdrop" ref={overlayRef} data-open={open} inert={!open}>
+        <section className="cart-drawer cart-surface" id="cart-drawer" ref={panelRef} role="dialog" aria-modal="true"
+            aria-labelledby="cart-drawer-title">
             <header className="cart-drawer-header">
-                <div>
-                    <h2 id="cart-drawer-title">Your Cart <span>({entries.length} {entries.length === 1 ? 'product' : 'products'})</span></h2>
-                    <p id="cart-drawer-description" className="sr-only">Review and update your selected products.</p>
-                </div>
+                <h2 id="cart-drawer-title">Your cart</h2>
+                <span>{entries.length} {entries.length === 1 ? 'product' : 'products'}</span>
                 <button ref={closeButtonRef} className="cart-drawer-close" type="button" aria-label="Close cart" onClick={onClose}>
                     <Icon name="close" size={21} />
                 </button>
             </header>
-
             <div className="cart-drawer-body">
-                {pricedEntries.length ? <ul className="cart-drawer-items">
-                    {pricedEntries.map(({ item, quantity, unitPrice, total, savings }) => {
-                        const id = item.id ?? item._id;
-                        const unit = item.unit || 'kg';
-                        return <li className="cart-drawer-item" key={id}>
-                            <img className="cart-drawer-image" src={productImageUrl(item.image)} alt="" />
-                            <div className="cart-drawer-item-info">
-                                <h3>{item.name}</h3>
-                                {item.description && <p>{item.description}</p>}
-                                <div className="cart-drawer-item-price">
-                                    <strong>₹{formatAmount.format(unitPrice)}</strong><span> / {unit}</span>
-                                    {savings > 0 && <span className="cart-drawer-savings">Bulk price</span>}
-                                </div>
-                                <div className="cart-drawer-quantity" aria-label={`${item.name} quantity`}>
-                                    <button type="button" aria-label={`Decrease ${item.name}`}
-                                        onClick={() => onChangeQuantity(item, -1)}>−</button>
-                                    <output>{quantity} {unit}</output>
-                                    <button type="button" aria-label={`Increase ${item.name}`}
-                                        onClick={() => onChangeQuantity(item, 1)}>+</button>
-                                </div>
-                                <span className="cart-drawer-line-total">₹{formatAmount.format(total)}</span>
-                            </div>
-                            <button className="cart-drawer-remove" type="button" aria-label={`Remove ${item.name} from cart`}
-                                onClick={() => onChangeQuantity(item, -quantity)}>
-                                <Icon name="close" size={16} />
-                            </button>
-                        </li>;
-                    })}
-                </ul> : <div className="cart-drawer-empty">
-                    <span><Icon name="cart" size={27} /></span>
-                    <h3>Your cart is empty</h3>
-                    <p>Add products to your cart and they’ll appear here.</p>
-                    <Link to="/shop" onClick={onClose}>Browse products <Icon name="arrow" size={16} /></Link>
-                </div>}
+                {entries.length ? <CartItems lines={pricing.lines} onChangeQuantity={onChangeQuantity} onNavigate={onClose} />
+                    : <CartEmpty onBrowse={onClose} />}
             </div>
-
-            {pricedEntries.length > 0 && <footer className="cart-drawer-footer">
-                <div className="cart-drawer-summary">
-                    <h3>Price Details</h3>
-                    <p><span>Items subtotal</span><strong>₹{formatAmount.format(totals.subtotal + totals.savings)}</strong></p>
-                    {totals.savings > 0 && <p className="cart-drawer-discount">
-                        <span>Bulk pricing savings</span><strong>−₹{formatAmount.format(totals.savings)}</strong>
-                    </p>}
-                    <p className="cart-drawer-total"><span>Estimated total</span><strong>₹{formatAmount.format(totals.subtotal)}</strong></p>
-                </div>
-                <Link className="cart-drawer-review" to="/cart" onClick={onClose}>
-                    Review order <Icon name="arrow" size={18} />
-                </Link>
-                <p className="cart-drawer-note">Availability and final pricing are confirmed when you request your order.</p>
-            </footer>}
+            {entries.length > 0 && <footer className="cart-drawer-footer"><CartSummary pricing={pricing} onProceed={onClose} /></footer>}
         </section>
     </div>;
 }

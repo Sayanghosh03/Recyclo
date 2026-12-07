@@ -12,9 +12,14 @@ export default function useCartState() {
         const keys = [item.id, item._id].filter(value => value != null).map(String);
         const matches = entry => [entry.item.id, entry.item._id].some(value => keys.includes(String(value)));
         setCart(previous => {
+            const firstMatch = previous.findIndex(matches);
+            if (firstMatch === -1) return delta > 0 ? [...previous, { item, quantity: delta }] : previous;
+
             const quantity = previous.filter(matches).reduce((total, entry) => total + entry.quantity, delta);
-            const others = previous.filter(entry => !matches(entry));
-            return quantity > 0 ? [...others, { item, quantity }] : others;
+            return previous.flatMap((entry, index) => {
+                if (index === firstMatch && quantity > 0) return [{ item, quantity }];
+                return matches(entry) ? [] : [entry];
+            });
         });
     }
 

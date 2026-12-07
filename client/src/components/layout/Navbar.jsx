@@ -15,7 +15,8 @@ function ThemeToggle({ dark, onToggle }) {
     </button>;
 }
 
-export default function Navbar({ onSearch, user, checkingSession, onLogin, onSignOut, cartCount, onCartOpen, cartOpen }) {
+export default function Navbar({ onSearch, user, checkingSession, onLogin, onSignOut, cartCount, onCartToggle,
+    cartOpen, headerRef, cartTriggerRef }) {
     const { key, pathname, search } = useLocation();
     const query = pathname === '/' || pathname.startsWith('/shop') ? new URLSearchParams(search).get('q') : '';
     const [menuOpen, setMenuOpen] = useState(false);
@@ -47,7 +48,7 @@ export default function Navbar({ onSearch, user, checkingSession, onLogin, onSig
     }
 
     return <>
-        <header id="top" className="site-header">
+        <header id="top" className="site-header" ref={headerRef}>
             <div className="site-utility">
                 <div className="shell site-utility-inner">
                     <Link className="site-utility-support" to="/help" onClick={closeMenu}><Icon name="help" size={15} /> Help Center</Link>
@@ -75,9 +76,9 @@ export default function Navbar({ onSearch, user, checkingSession, onLogin, onSig
                     <Link className="site-shortcut" to="/wishlist" aria-label="Wishlist" title="Wishlist" onClick={closeMenu}>
                         <Icon name="heart" size={20} />
                     </Link>
-                    <button className="site-shortcut" type="button" aria-haspopup="dialog" aria-controls="cart-drawer"
+                    <button className="site-shortcut" type="button" ref={cartTriggerRef} aria-haspopup="dialog" aria-controls="cart-drawer"
                         aria-expanded={cartOpen} aria-label={cartCount ? `Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : 'Cart'}
-                        onClick={() => { closeMenu(); onCartOpen(); }}>
+                        onClick={() => { closeMenu(); onCartToggle(); }}>
                         <span className="site-cart-symbol">
                             <Icon name="cart" size={20} />
                             {cartCount > 0 && <span className="site-cart-count" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>}
