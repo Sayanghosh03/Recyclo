@@ -285,13 +285,13 @@
 .site-account-options {
     position: absolute;
     z-index: 3;
-    inset: calc(100% + .3rem) 0 auto auto;
-    width: min(18.5rem, calc(100vw - 1.25rem));
-    padding: .55rem;
+    inset: calc(100% + .45rem) 0 auto auto;
+    width: min(13rem, calc(100vw - 1.25rem));
+    padding: .4rem;
     border: 1px solid var(--line);
-    border-radius: .85rem;
+    border-radius: .75rem;
     background: var(--theme-surface);
-    box-shadow: 0 .7rem 1.75rem rgb(18 35 58 / .17);
+    box-shadow: 0 .75rem 2rem rgb(18 35 58 / .18);
 }
 
 .site-account-options:not([hidden]) {
@@ -349,70 +349,49 @@
 
 .site-account-links {
     display: grid;
-    gap: .18rem;
-    padding-block: .45rem;
-    border-block: 1px solid var(--line);
+    gap: .12rem;
 }
 
 .site-account-options .site-account-option {
-    display: grid;
-    grid-template-columns: 2.15rem minmax(0, 1fr);
-    align-items: center;
-    gap: .55rem;
-    min-height: 3.15rem;
-    padding: .4rem .45rem;
-    border-radius: .55rem;
+    display: block;
+    min-height: 2.55rem;
+    padding: .65rem .75rem;
+    border-radius: .5rem;
     color: var(--ink);
+    font-size: .86rem;
+    font-weight: 700;
     text-align: start;
+    transition: background .15s ease, color .15s ease;
 }
 
-.site-account-option-icon {
-    display: grid;
-    place-items: center;
-    width: 2.05rem;
-    height: 2.05rem;
-    border-radius: .55rem;
+.site-account-options .site-account-option:hover {
     background: var(--theme-tint);
     color: var(--accent);
-}
-
-.site-account-option-copy {
-    align-content: center;
-}
-
-.site-account-options .site-account-option-copy strong {
-    font-size: .82rem;
-}
-
-.site-account-options .site-account-option-copy small {
-    font-size: .69rem;
 }
 
 .site-account-footer {
-    padding-top: .4rem;
+    margin-top: .25rem;
+    padding-top: .25rem;
+    border-top: 1px solid var(--line);
 }
 
 .site-account-options .site-account-footer button {
-    display: flex;
-    align-items: center;
-    gap: .55rem;
+    display: block;
     width: 100%;
     min-height: 2.55rem;
-    padding-inline: .55rem;
-    border-radius: .55rem;
-    color: var(--muted);
-    font-size: .82rem;
-    font-weight: 680;
+    padding: .65rem .75rem;
+    border-radius: .5rem;
+    color: #b42318;
+    background: transparent;
+    font-size: .86rem;
+    font-weight: 750;
     text-align: start;
+    transition: background .15s ease, color .15s ease;
 }
 
 .site-account-options .site-account-footer button:hover {
-    background: var(--theme-tint);
-    color: var(--theme-error);
-}
-
-.site-account-options svg {
-    color: var(--accent);
+    background: rgb(180 35 24 / .10);
+    color: #941b13;
 }
 
 .site-shortcut:hover,

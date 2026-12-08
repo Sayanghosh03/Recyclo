@@ -8,7 +8,6 @@ export default function AccountMenu({ user, onSignOut }) {
     const trigger = useRef(null);
     const firstName = user.name?.trim().split(/\s+/)[0];
     const greeting = firstName ? `Hello, ${firstName}` : 'Hello';
-    const initials = user.name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'U';
 
     useEffect(() => {
         if (!open) return;
@@ -36,31 +35,12 @@ export default function AccountMenu({ user, onSignOut }) {
             <Icon name="down" size={16} />
         </button>
         <div className="site-account-options" id="site-account-options" hidden={!open}>
-            <div className="site-account-summary">
-                <span className="site-account-summary-avatar" aria-hidden="true">{initials}</span>
-                <span className="site-account-summary-copy">
-                    <strong>{user.name || greeting}</strong>
-                    <small>{user.email}</small>
-                </span>
-            </div>
-            <div className="site-account-links">
-                {user.role === 'admin' && <Link className="site-account-option" to="/admin" onClick={() => setOpen(false)}>
-                    <span className="site-account-option-icon"><Icon name="boxes" size={18} /></span>
-                    <span className="site-account-option-copy"><strong>Manage catalogue</strong><small>Products and inventory</small></span>
-                </Link>}
-                <Link className="site-account-option" to="/tracking?type=order" onClick={() => setOpen(false)}>
-                    <span className="site-account-option-icon"><Icon name="truck" size={18} /></span>
-                    <span className="site-account-option-copy"><strong>Orders</strong><small>Track your orders</small></span>
-                </Link>
-                <Link className="site-account-option" to="/account" onClick={() => setOpen(false)}>
-                    <span className="site-account-option-icon"><Icon name="user" size={18} /></span>
-                    <span className="site-account-option-copy"><strong>My Accounts</strong><small>Profile and saved address</small></span>
-                </Link>
-            </div>
+            <nav className="site-account-links" aria-label="Account options">
+                <Link className="site-account-option" to="/tracking?type=order" onClick={() => setOpen(false)}>Orders</Link>
+                <Link className="site-account-option" to="/account" onClick={() => setOpen(false)}>My Account</Link>
+            </nav>
             <div className="site-account-footer">
-                <button type="button" onClick={() => { setOpen(false); onSignOut(); }}>
-                    <Icon name="logout" size={18} /> Sign out
-                </button>
+                <button type="button" onClick={() => { setOpen(false); onSignOut(); }}>Sign out</button>
             </div>
         </div>
     </div>;
