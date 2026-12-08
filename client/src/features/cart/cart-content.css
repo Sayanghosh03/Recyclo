@@ -51,6 +51,8 @@
 .cart-stepper { display: inline-flex; align-items: center; border: 1px solid var(--cart-line); border-radius: .46rem; background: var(--cart-footer); }
 .cart-stepper button { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; color: var(--cart-accent); font-size: 1.1rem; }
 .cart-stepper button:hover { background: var(--cart-tint); }
+.cart-stepper button:disabled { cursor: default; opacity: .42; }
+.cart-stepper button:disabled:hover { background: transparent; }
 .cart-stepper output { min-inline-size: 2.72rem; padding-inline: .23rem; font-size: .8rem; text-align: center; white-space: nowrap; }
 .cart-line-total { margin-inline-start: auto; font-size: .96rem; font-weight: 750; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 

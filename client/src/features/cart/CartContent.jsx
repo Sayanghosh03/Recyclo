@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import { formatBulkPrice } from '../products/bulkPricing';
 import { detailGallery } from '../products/productDetailContent';
+import { getMinimumQuantity } from './useCartState';
 import './cart-content.css';
 
 const formatQuantity = new Intl.NumberFormat('en-IN').format;
@@ -23,6 +24,7 @@ export function CartItems({ lines, onChangeQuantity, onNavigate }) {
         {lines.map(({ item, quantity, unitPrice, total, bulkRate }) => {
             const id = item.id ?? item._id;
             const unit = item.unit ?? 'kg';
+            const minimum = getMinimumQuantity(item);
             const productPath = `/products/${encodeURIComponent(id)}`;
             return <li className="cart-item" key={id}>
                 <Link className="cart-item-image" to={productPath} tabIndex={-1} aria-hidden="true" onClick={onNavigate}>
@@ -32,7 +34,7 @@ export function CartItems({ lines, onChangeQuantity, onNavigate }) {
                     <div className="cart-item-heading">
                         <Link className="cart-item-name" to={productPath} onClick={onNavigate}>{item.name}</Link>
                         <button className="cart-remove" type="button" aria-label={`Remove ${item.name} from cart`} title="Remove item"
-                            onClick={() => onChangeQuantity(item, -quantity)}><Icon name="close" size={15} /></button>
+                            onClick={() => onChangeQuantity(item, 0, { remove: true })}><Icon name="trash" size={15} /></button>
                     </div>
                     <p className="cart-unit-price">{formatBulkPrice(unitPrice)} / {unit === 'each' ? 'unit' : unit}
                         {bulkRate && <span>Bulk rate</span>}
@@ -42,7 +44,7 @@ export function CartItems({ lines, onChangeQuantity, onNavigate }) {
                     </p>}
                     <div className="cart-item-controls">
                         <div className="cart-stepper" role="group" aria-label={`Quantity for ${item.name}`}>
-                            <button type="button" aria-label={quantity === 1 ? `Remove ${item.name}` : `Decrease ${item.name}`}
+                            <button type="button" aria-label={`Decrease ${item.name}`} disabled={quantity <= minimum}
                                 onClick={() => onChangeQuantity(item, -1)}>−</button>
                             <output>{quantityLabel(quantity, unit)}</output>
                             <button type="button" aria-label={`Increase ${item.name}`} onClick={() => onChangeQuantity(item, 1)}>+</button>
