@@ -128,7 +128,8 @@ function AppRoutes() {
             <Route path="/pickup" element={<Pickup />} />
             <Route path="/tracking" element={<Tracking key={key} />} />
             <Route path="/account" element={<Account user={user} checkingSession={checking}
-                onSignOut={signOut} onSaveAddress={saveAddress} />} />
+                onSignOut={signOut} onSaveAddress={saveAddress} cartCount={cartCount}
+                savedItemCount={favorites.length} />} />
             <Route path="/cart" element={<Navigate to="/shop" replace state={{ openCart: true }} />} />
             <Route path="/wishlist" element={<Wishlist products={availableProducts} {...catalogueActions} />} />
             <Route path="/help" element={<Help />} />
