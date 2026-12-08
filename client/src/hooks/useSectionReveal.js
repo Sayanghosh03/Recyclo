@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-export default function useSectionReveal(items, viewKey) {
+export default function useSectionReveal(items, viewKey, repeat = false) {
     const sectionRef = useRef(null);
 
     useEffect(() => {
@@ -9,9 +9,9 @@ export default function useSectionReveal(items, viewKey) {
 
         const observer = new IntersectionObserver(entries => {
             for (const entry of entries) {
-                if (!entry.isIntersecting) continue;
-                entry.target.dataset.homeVisible = '';
-                observer.unobserve(entry.target);
+                if (entry.isIntersecting) entry.target.dataset.homeVisible = '';
+                else if (repeat) delete entry.target.dataset.homeVisible;
+                if (entry.isIntersecting && !repeat) observer.unobserve(entry.target);
             }
         }, { threshold: 0.08 });
 
@@ -21,7 +21,7 @@ export default function useSectionReveal(items, viewKey) {
             observer.disconnect();
             delete section.dataset.homeMotion;
         };
-    }, [items, viewKey]);
+    }, [items, viewKey, repeat]);
 
     return sectionRef;
 }

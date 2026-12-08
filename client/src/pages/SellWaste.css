@@ -1,0 +1,883 @@
+.shell.sell-waste-hero {
+    position: relative;
+    display: flex;
+    min-height: clamp(20rem, 32vw, 29rem);
+    align-items: center;
+    overflow: hidden;
+    margin: clamp(.6rem, 1.35vw, 1.2rem) auto clamp(1rem, 2vw, 1.75rem);
+    border-radius: var(--media-radius);
+    background: #101914;
+    isolation: isolate;
+}
+
+.sell-waste-hero::after {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, #090e0bed 0%, #090e0bdc 42%, #090e0b80 72%, #090e0b40 100%);
+    content: "";
+}
+
+.sell-waste-hero > img {
+    position: absolute;
+    z-index: -2;
+    inset: 0 0 0 auto;
+    width: 92%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: center 14%;
+    filter: brightness(.68) blur(.35px);
+}
+
+.sell-waste-hero-copy {
+    width: min(68%, 53rem);
+    padding: clamp(1.5rem, 5vw, 5rem);
+    color: #f7fbf8;
+}
+
+.sell-waste-eyebrow {
+    color: #c8ef9b;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.sell-waste-hero h1 {
+    max-width: 46rem;
+    margin-top: .65rem;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    font-weight: 820;
+    letter-spacing: -.045em;
+    line-height: 1.06;
+}
+
+.sell-waste-hero-copy > p {
+    max-width: 39rem;
+    margin-top: .9rem;
+    color: #e4e9e5;
+    font-size: clamp(1rem, 1.4vw, 1.12rem);
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    line-height: 1.45;
+}
+
+.sell-waste-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-top: 1.5rem;
+}
+
+.sell-waste-action {
+    display: inline-flex;
+    min-height: 2.9rem;
+    align-items: center;
+    justify-content: center;
+    padding: .75rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: .55rem;
+    font-weight: 750;
+    text-align: center;
+    transition: background-color .18s ease, border-color .18s ease, transform .18s ease;
+}
+
+.sell-waste-action:hover {
+    transform: translateY(-2px);
+}
+
+.sell-waste-action-primary {
+    background: #c7ef8d;
+    color: #182719;
+}
+
+.sell-waste-action-primary:hover {
+    background: #d7f5a9;
+}
+
+.sell-waste-action-secondary {
+    border-color: #e8f1e7a6;
+    background: #10191470;
+    color: #fff;
+}
+
+.sell-waste-action-secondary:hover {
+    border-color: #fff;
+    background: #101914b8;
+}
+
+.sell-waste-accepted {
+    scroll-margin-top: 1rem;
+}
+
+.sell-waste-accepted > h2 {
+    margin-bottom: 1.2rem;
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    letter-spacing: -.035em;
+}
+
+.sell-waste-category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.sell-waste-category {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--media-radius);
+    background: var(--theme-raised);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.sell-waste-category:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px #10231b1a;
+}
+
+.sell-waste-category > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1.5;
+    object-fit: cover;
+    transition: transform .25s ease;
+}
+
+.sell-waste-category:hover > img {
+    transform: scale(1.035);
+}
+
+.sell-waste-category-copy {
+    padding: 1rem 1.05rem 1.15rem;
+}
+
+.sell-waste-category h3 {
+    color: var(--ink);
+    font-size: 1.08rem;
+    font-weight: 750;
+    letter-spacing: -.02em;
+}
+
+.sell-waste-category p {
+    margin-top: .45rem;
+    color: var(--muted);
+    font-size: .92rem;
+    line-height: 1.5;
+}
+
+.sell-waste-why-faq {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 1.25rem;
+}
+
+.sell-waste-info-card {
+    min-width: 0;
+    padding: clamp(1.25rem, 2.5vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: var(--media-radius);
+    background: var(--theme-raised);
+}
+
+.sell-waste-info-card h2 {
+    margin-bottom: 1.1rem;
+    font-size: clamp(1.4rem, 2vw, 1.8rem);
+    font-weight: 780;
+    letter-spacing: -.03em;
+    line-height: 1.2;
+}
+
+.sell-waste-benefits {
+    display: grid;
+    gap: .9rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sell-waste-benefits li {
+    display: flex;
+    align-items: flex-start;
+    gap: .7rem;
+    color: var(--ink);
+    line-height: 1.5;
+}
+
+.sell-waste-benefits li > span {
+    display: grid;
+    width: 1.45rem;
+    height: 1.45rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent);
+    font-size: .82rem;
+    font-weight: 800;
+}
+
+.sell-waste-faq details {
+    border-top: 1px solid var(--line);
+}
+
+.sell-waste-faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .8rem 0;
+    color: var(--ink);
+    cursor: pointer;
+    font-weight: 700;
+    line-height: 1.4;
+    list-style: none;
+}
+
+.sell-waste-faq summary::-webkit-details-marker {
+    display: none;
+}
+
+.sell-waste-faq summary::after {
+    flex: 0 0 auto;
+    color: var(--accent);
+    content: "+";
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.sell-waste-faq details[open] summary::after {
+    content: "−";
+}
+
+.sell-waste-faq summary:focus-visible {
+    border-radius: .2rem;
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.sell-waste-faq details > p {
+    margin: 0 1.5rem .9rem 0;
+    color: var(--muted);
+    font-size: .92rem;
+    line-height: 1.55;
+}
+
+.sell-waste-section {
+    position: relative;
+    isolation: isolate;
+    scroll-margin-top: 1rem;
+    padding-bottom: clamp(6rem, 7vw, 8rem);
+}
+
+.sell-waste-section::after {
+    position: absolute;
+    z-index: -1;
+    right: 50%;
+    bottom: 0;
+    width: 100vw;
+    height: clamp(4.5rem, 6vw, 6.5rem);
+    background: url('/images/sell-waste-wave.png') center bottom / 100% 100% no-repeat;
+    content: '';
+    pointer-events: none;
+    transform: translateX(50%);
+}
+
+:root[data-theme="dark"] .sell-waste-section::after {
+    background-image: url('/images/sell-waste-wave-dark.png');
+}
+
+.sell-waste-section .site-form h2 {
+    margin: 0;
+}
+
+.sell-waste-form.site-form {
+    max-width: 62rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.25rem;
+    margin-inline: auto;
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.sell-waste-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(18rem, .9fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+
+.sell-waste-form-layout .sell-waste-form.site-form {
+    max-width: none;
+    margin: 0;
+}
+
+.sell-waste-aside-stack {
+    display: grid;
+    width: 100%;
+    max-width: 62rem;
+    align-content: start;
+    gap: 1rem;
+}
+
+.sell-waste-processing-panel {
+    display: grid;
+    gap: 1rem;
+    padding: clamp(1.1rem, 2vw, 1.6rem);
+    border: 1px solid #ffffff24;
+    border-radius: var(--media-radius);
+    background:
+        radial-gradient(120% 90% at 100% 0%, #347f51 0%, transparent 58%),
+        linear-gradient(145deg, #0b3023 0%, #15553a 53%, #247349 100%);
+    color: #f5fbf6;
+}
+
+.sell-waste-processing-heading > span {
+    color: #c8ef9b;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+.sell-waste-processing-heading h2 {
+    margin-top: .4rem;
+    font-size: clamp(1.35rem, 2vw, 1.7rem);
+    font-weight: 780;
+    letter-spacing: -.03em;
+    line-height: 1.2;
+}
+
+.sell-waste-processing-story {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    align-items: center;
+    gap: .9rem;
+    padding: .8rem;
+    border: 1px solid #ffffff26;
+    border-radius: .75rem;
+    background: #ffffff0d;
+}
+
+.sell-waste-processing-story img {
+    display: block;
+    width: 6rem;
+    aspect-ratio: 1;
+    border-radius: .55rem;
+    object-fit: cover;
+}
+
+.sell-waste-processing-story h3 {
+    color: #fff;
+    font-size: .95rem;
+    font-weight: 750;
+    line-height: 1.3;
+}
+
+.sell-waste-processing-story p {
+    margin-top: .4rem;
+    color: #dcebe0;
+    font-size: .82rem;
+    line-height: 1.45;
+}
+
+.sell-waste-impact-panel {
+    padding: 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--media-radius);
+    background: var(--theme-raised);
+}
+
+.sell-waste-impact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: .45rem .9rem;
+    margin: 0;
+}
+
+.sell-waste-impact-grid > div {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.sell-waste-impact-grid dt {
+    color: var(--muted);
+    font-size: .72rem;
+    line-height: 1.35;
+}
+
+.sell-waste-impact-grid dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.sell-waste-impact-primary {
+    grid-row: span 3;
+    padding-right: .8rem;
+    border-right: 1px solid var(--line);
+}
+
+.sell-waste-impact-primary dt,
+.sell-waste-impact-stat dt {
+    order: 2;
+}
+
+.sell-waste-impact-primary dt {
+    margin-top: .4rem;
+}
+
+.sell-waste-impact-primary dd {
+    font-size: clamp(2rem, 3.5vw, 2.9rem);
+    letter-spacing: -.055em;
+}
+
+.sell-waste-impact-stat {
+    padding: .35rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.sell-waste-impact-stat:last-child {
+    border-bottom: 0;
+}
+
+.sell-waste-impact-stat dd {
+    margin-bottom: .2rem;
+    font-size: 1.35rem;
+    letter-spacing: -.035em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sell-waste-hero-photo {
+        transition: transform 1s cubic-bezier(.2, .65, .28, 1);
+    }
+
+    .sell-waste-hero[data-home-motion] .sell-waste-hero-photo:not([data-home-visible]) {
+        transform: scale(1.075);
+    }
+
+    .sell-waste-processing-story {
+        transition: transform .22s ease, background-color .22s ease;
+    }
+
+    .sell-waste-processing-story:hover {
+        transform: translateY(-2px);
+        background: #ffffff17;
+    }
+
+    .sell-waste-impact-panel {
+        transition: box-shadow .22s ease, transform .22s ease;
+    }
+
+    .sell-waste-impact-panel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px #10231b1a;
+    }
+
+    .sell-waste-impact-grid dd {
+        transition: color .2s ease;
+    }
+
+    .sell-waste-impact-grid > div:hover dd {
+        color: var(--accent);
+    }
+}
+
+.sell-waste-category-chart {
+    padding: 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--media-radius);
+    background: var(--theme-raised);
+}
+
+.sell-waste-category-chart-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-bottom: 1rem;
+}
+
+.sell-waste-category-chart-heading h2 {
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 780;
+    letter-spacing: -.025em;
+}
+
+.sell-waste-category-chart-heading p {
+    margin-top: .3rem;
+    color: var(--muted);
+    font-size: .78rem;
+    line-height: 1.4;
+}
+
+.sell-waste-chart-legend {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .35rem;
+    color: var(--muted);
+    font-size: .68rem;
+    white-space: nowrap;
+}
+
+.sell-waste-chart-legend i {
+    width: .55rem;
+    height: .55rem;
+    border-radius: 50%;
+    background: #3a9a60;
+}
+
+.sell-waste-type-chart {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .5rem;
+}
+
+.sell-waste-type-chart-column {
+    display: grid;
+    grid-template-rows: 1rem 6.25rem 1.7rem;
+    min-width: 0;
+    text-align: center;
+}
+
+.sell-waste-type-chart-count {
+    color: var(--ink);
+    font-size: .72rem;
+    font-weight: 750;
+}
+
+.sell-waste-type-chart-track {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border-bottom: 1px solid var(--line);
+    background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), var(--line) calc(25% - 1px) 25%);
+}
+
+.sell-waste-type-chart-bar {
+    display: block;
+    width: 52%;
+    max-width: 2rem;
+    min-height: .65rem;
+    border-radius: .28rem .28rem 0 0;
+    background: linear-gradient(180deg, #83d29a, #267349);
+}
+
+.sell-waste-type-chart-label {
+    align-self: center;
+    color: var(--muted);
+    font-size: .65rem;
+    line-height: 1.2;
+}
+
+.sell-waste-chart-index {
+    margin-top: .8rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--line);
+}
+
+.sell-waste-chart-index h3 {
+    margin-bottom: .55rem;
+    color: var(--ink);
+    font-size: .75rem;
+    font-weight: 750;
+}
+
+.sell-waste-chart-index ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem .75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sell-waste-chart-index li,
+.sell-waste-chart-index-category {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.sell-waste-chart-index li {
+    justify-content: space-between;
+    gap: .4rem;
+    color: var(--muted);
+    font-size: .67rem;
+    line-height: 1.3;
+}
+
+.sell-waste-chart-index-category {
+    gap: .35rem;
+}
+
+.sell-waste-chart-index-category i {
+    flex: 0 0 .5rem;
+    width: .5rem;
+    height: .5rem;
+    border-radius: .12rem;
+    background: #3a9a60;
+}
+
+.sell-waste-chart-index li > span:last-child {
+    flex: 0 0 auto;
+    color: var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .sell-waste-category-chart[data-home-visible] {
+        animation: sell-waste-chart-panel-in .55s cubic-bezier(.2, .65, .28, 1) both;
+    }
+
+    .sell-waste-category-chart:hover {
+        transform: translateY(-3px);
+        border-color: #3a9a60;
+        box-shadow: 0 12px 28px #10231b1a;
+    }
+
+    .sell-waste-type-chart-column {
+        transition: transform .2s ease;
+    }
+
+    .sell-waste-type-chart-column:hover {
+        transform: translateY(-2px);
+    }
+
+    .sell-waste-chart-index li {
+        border-radius: .35rem;
+        transition: background-color .18s ease, transform .18s ease;
+    }
+
+    .sell-waste-chart-index li:hover {
+        transform: translateY(-1px);
+        background: #3a9a6010;
+    }
+
+    .sell-waste-type-chart-bar[data-home-visible] {
+        animation: sell-waste-chart-bar-grow .65s cubic-bezier(.2, .65, .28, 1) var(--reveal-delay, 0s) both;
+        transform-origin: bottom;
+    }
+
+    @keyframes sell-waste-chart-panel-in {
+        from {
+            scale: .975;
+            box-shadow: 0 0 0 #10231b00;
+        }
+
+        to {
+            scale: 1;
+            box-shadow: 0 8px 22px #10231b12;
+        }
+    }
+
+    @keyframes sell-waste-chart-bar-grow {
+        from {
+            transform: scaleY(0);
+        }
+
+        to {
+            transform: scaleY(1);
+        }
+    }
+}
+
+.sell-waste-form > h2,
+.sell-waste-form > h3,
+.sell-waste-form-wide {
+    grid-column: 1 / -1;
+}
+
+.sell-waste-form > h2 {
+    font-size: clamp(1.5rem, 2.5vw, 2rem);
+    font-weight: 800;
+    letter-spacing: -.035em;
+    line-height: 1.2;
+}
+
+.sell-waste-form > h3 {
+    margin: .25rem 0 0;
+    padding-top: .9rem;
+    border-top: 1px solid var(--line);
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+.sell-waste-form-intro {
+    margin: 0;
+    padding: .8rem 1rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: .55rem;
+    background: var(--theme-surface);
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.sell-waste-form-intro .text-button {
+    min-height: unset;
+    margin-left: .2rem;
+}
+
+.sell-waste-form-field {
+    min-width: 0;
+}
+
+.sell-waste-form .sell-waste-photo-upload {
+    padding: 1rem;
+    border: 1px dashed var(--line);
+    border-radius: .6rem;
+    background: var(--theme-surface);
+}
+
+.sell-waste-photo-upload input[type="file"] {
+    padding: .35rem 0;
+    border: 0;
+    background: transparent;
+}
+
+.sell-waste-photo-upload input::file-selector-button {
+    margin-right: .75rem;
+    padding: .55rem .8rem;
+    border: 1px solid var(--line);
+    border-radius: .45rem;
+    background: var(--theme-raised);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.sell-waste-photo-upload small {
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 400;
+}
+
+.sell-waste-photo-error {
+    color: #b42318;
+}
+
+.sell-waste-photo-status,
+.sell-waste-photo-error {
+    margin: 0;
+}
+
+.sell-waste-photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 8rem));
+    gap: .75rem;
+}
+
+.sell-waste-photo-preview {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: .6rem;
+    background: var(--theme-surface);
+}
+
+.sell-waste-photo-preview img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+}
+
+.sell-waste-photo-preview button {
+    min-height: 2rem;
+    margin: .1rem .5rem;
+    font-size: .8rem;
+}
+
+.sell-waste-price-note {
+    margin: 0;
+    padding: .9rem 1rem;
+    border-left: 3px solid var(--accent);
+    border-radius: .4rem;
+    background: var(--theme-surface);
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+#sell-waste-form,
+#accepted-items {
+    scroll-margin-top: 1rem;
+}
+
+@media (max-width: 900px) {
+    .sell-waste-category-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .sell-waste-why-faq {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 980px) {
+    .sell-waste-form-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sell-waste-processing-panel {
+        width: min(100%, 62rem);
+        margin-inline: auto;
+    }
+}
+
+@media (max-width: 640px) {
+    .sell-waste-form.site-form {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1.15rem;
+    }
+
+    .shell.sell-waste-hero {
+        min-height: 25rem;
+        align-items: flex-end;
+    }
+
+    .sell-waste-hero::after {
+        background: linear-gradient(0deg, #090e0bf5 4%, #090e0bd9 48%, #090e0b61 100%);
+    }
+
+    .sell-waste-hero-copy {
+        width: 100%;
+        padding: 5rem 1.2rem 1.4rem;
+    }
+
+    .sell-waste-hero > img {
+        inset: 0;
+        width: 100%;
+    }
+
+    .sell-waste-hero h1 {
+        font-size: clamp(2rem, 9vw, 3rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sell-waste-action,
+    .sell-waste-category,
+    .sell-waste-category > img {
+        transition: none;
+    }
+
+    .sell-waste-action:hover,
+    .sell-waste-category:hover {
+        transform: none;
+    }
+
+    .sell-waste-category:hover > img {
+        transform: none;
+    }
+}

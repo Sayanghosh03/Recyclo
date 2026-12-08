@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import AuthDialog from '../../features/auth/AuthDialog';
 import { apiRequest } from '../../services/api';
+import encodePhoto from '../../utils/encodePhoto';
 import Icon from '../common/Icon';
 import { ProductPhotoDialog } from './ProductGallery';
 import { previewReviewFeed } from '../../features/products/reviewPreview';
@@ -53,24 +54,6 @@ export function useProductReviews(productKey, item, forcePreview) {
         loading: !preview && loading, error: forcePreview ? '' : error, query, setQuery, updateVote, preview, forcePreview };
 }
 
-async function encodeReviewPhoto(file) {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8_000_000) {
-        throw new Error('Choose JPEG, PNG or WebP photos under 8 MB each.');
-    }
-    const bitmap = await createImageBitmap(file);
-    const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 760 / Math.max(bitmap.width, bitmap.height));
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    for (const quality of [.84, .68, .48, .25]) {
-        const url = canvas.toDataURL('image/webp', quality);
-        if (url.startsWith('data:image/webp;') && url.length < 173_000) return url;
-    }
-    throw new Error('This photo is too detailed to upload. Choose a smaller image.');
-}
-
 function ReviewComposer({ endpoint, onSave }) {
     const { user, token, checking, signIn } = useAuth();
     const [showLogin, setShowLogin] = useState(false);
@@ -90,7 +73,7 @@ function ReviewComposer({ endpoint, onSave }) {
         setPreparingPhotos(true);
         setError('');
         try {
-            const encoded = await Promise.all(files.map(encodeReviewPhoto));
+            const encoded = await Promise.all(files.map(encodePhoto));
             setPhotos(previous => [...new Set([...previous, ...encoded])]);
         } catch (failure) {
             setError(failure instanceof DOMException ? 'One of the selected photos could not be opened.' : failure.message);

@@ -16,6 +16,9 @@ export default function RequestPage({
     layoutClassName,
     formClassName,
     submitLabel = 'Submit request',
+    submitDisabled = false,
+    serializeValues = values => values,
+    onSubmitted,
 }) {
     const [pending, setPending] = useState(false);
     const [reference, setReference] = useState('');
@@ -23,14 +26,17 @@ export default function RequestPage({
 
     async function submit(event) {
         event.preventDefault();
-        if (pending) return;
+        if (pending || submitDisabled) return;
         setPending(true);
         setError('');
         const values = Object.fromEntries(new FormData(event.currentTarget));
         try {
-            const result = await apiRequest('/requests/' + endpoint, { method: 'POST', body: JSON.stringify(values) });
+            const result = await apiRequest('/requests/' + endpoint, {
+                method: 'POST', body: JSON.stringify(serializeValues(values)),
+            });
             if (!result.reference) throw new Error('A reference could not be generated. Please try again.');
             setReference(result.reference);
+            onSubmitted?.();
         } catch (err) {
             setError(err.message);
         } finally {
@@ -48,10 +54,12 @@ export default function RequestPage({
             <button type="button" className="text-button" onClick={() => setReference('')}>Submit another request</button>
         </div>
     ) : (
-        <form className={formClasses} onSubmit={submit} aria-busy={pending}>
+        <form className={formClasses} onSubmit={submit} aria-busy={pending || submitDisabled}>
             {children}
             {error && <p className="demo-note" role="alert">{error}</p>}
-            <button className="lime" type="submit" disabled={pending}>{pending ? 'Sending…' : submitLabel}</button>
+            <button className="lime" type="submit" disabled={pending || submitDisabled}>
+                {pending ? 'Sending…' : submitLabel}
+            </button>
         </form>
     );
 

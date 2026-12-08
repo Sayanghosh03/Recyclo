@@ -195,12 +195,14 @@
 }
 
 .process-controls {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    justify-content: space-between;
 }
 
 .process-controls button {
+    grid-column: 3;
+    justify-self: end;
     display: grid;
     place-items: center;
     width: 2.75rem;
@@ -212,9 +214,13 @@
 }
 
 .process-controls button:hover { background: var(--theme-hover); }
-.process-controls button:first-child svg { transform: rotate(180deg); }
 
-.process-dots { display: flex; gap: .35rem; }
+.process-dots {
+    grid-column: 2;
+    display: flex;
+    justify-self: center;
+    gap: .35rem;
+}
 
 .process-dots span {
     width: .4rem;

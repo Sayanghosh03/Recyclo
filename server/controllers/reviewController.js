@@ -3,9 +3,9 @@ import jwt from 'jsonwebtoken';
 import { jwtSecret } from '../config/env.js';
 import ProductReview from '../models/ProductReview.js';
 import User from '../models/User.js';
+import decodeWebpPhoto from '../utils/decodeWebpPhoto.js';
 
 const productKeyPattern = /^[a-z0-9][a-z0-9-]{0,95}$/;
-const photoPattern = /^data:image\/webp;base64,([A-Za-z0-9+/]+={0,2})$/;
 const perPage = 8;
 const reviewSorts = {
     latest: { updatedAt: -1, _id: -1 },
@@ -28,18 +28,6 @@ function reviewViewer(req) {
     } catch {
         return null;
     }
-}
-
-function decodePhoto(value) {
-    if (typeof value !== 'string' || value.length > 176000) return null;
-    const match = photoPattern.exec(value);
-    if (!match) return null;
-    const bytes = Buffer.from(match[1], 'base64');
-    const chunk = bytes.toString('ascii', 12, 16);
-    if (bytes.length < 20 || bytes.length > 130000 || bytes.toString('ascii', 0, 4) !== 'RIFF' ||
-        bytes.toString('ascii', 8, 12) !== 'WEBP' || !['VP8 ', 'VP8L', 'VP8X'].includes(chunk) ||
-        bytes.readUInt32LE(4) + 8 !== bytes.length) return null;
-    return bytes;
 }
 
 export async function listProductReviews(req, res, next) {
@@ -122,7 +110,7 @@ export async function saveProductReview(req, res, next) {
         !Array.isArray(photos) || photos.length > 3) {
         return res.status(400).json({ message: 'Enter a title, a rating, and a review of 10–1,500 characters. You can add up to three photos.' });
     }
-    const images = photos.map(decodePhoto);
+    const images = photos.map(decodeWebpPhoto);
     if (images.some(image => !image)) return res.status(400).json({ message: 'One of the photos could not be read.' });
     if (!mongoose.isValidObjectId(req.user?.id)) return res.status(401).json({ message: 'Sign in to post a review.' });
 

@@ -55,8 +55,8 @@ export default function Process() {
     const step = recoverySteps[active];
     const total = recoverySteps.length;
 
-    function moveStep(offset) {
-        setActive(current => (current + offset + total) % total);
+    function moveStep() {
+        setActive(current => (current + 1) % total);
     }
 
     return <div className="process-page">
@@ -92,11 +92,10 @@ export default function Process() {
                         <p>{step.description}</p>
                     </div>
                     <div className="process-controls">
-                        <button type="button" aria-label="Previous step" onClick={() => moveStep(-1)}><Icon name="arrow" size={18} /></button>
                         <div className="process-dots" aria-hidden="true">
                             {recoverySteps.map(({ title }, index) => <span key={title} data-active={active === index} />)}
                         </div>
-                        <button type="button" aria-label="Next step" onClick={() => moveStep(1)}><Icon name="arrow" size={18} /></button>
+                        <button type="button" aria-label="Next step" onClick={moveStep}><Icon name="arrow" size={18} /></button>
                     </div>
                 </div>
             </div>

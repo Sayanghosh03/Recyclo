@@ -1,13 +1,7 @@
 import { Link } from 'react-router-dom';
 import Icon from '../components/common/Icon';
+import impactMetrics from '../data/impactMetrics';
 import './about.css';
-
-const impact = [
-    { value: '500+', label: 'Tonnes of e-waste recycled', icon: 'sprout' },
-    { value: '10K+', label: 'Devices collected', icon: 'chip' },
-    { value: '1M+', label: 'Kilograms of materials recovered', icon: 'layers' },
-    { value: '50K+', label: 'People educated', icon: 'user' },
-];
 
 const commitments = [
     {
@@ -57,7 +51,7 @@ export default function About() {
                     <Link className="about-button" to="/process">Explore Impact <Icon name="arrow" size={16} /></Link>
                 </div>
                 <dl className="about-stats">
-                    {impact.map(({ value, label, icon }) => <div key={label} className="about-stat">
+                    {impactMetrics.map(({ value, label, icon }) => <div key={label} className="about-stat">
                         <dt>{label}</dt>
                         <dd><Icon name={icon} size={25} />{value}</dd>
                     </div>)}
