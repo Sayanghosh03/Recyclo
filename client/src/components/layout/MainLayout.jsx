@@ -17,6 +17,7 @@ export default function MainLayout({ children, cartCount, cartEntries, cartStatu
     const headerRef = useRef(null);
     const cartTriggerRef = useRef(null);
     const isHome = pathname === '/';
+    const isOrderPage = pathname === '/tracking' && new URLSearchParams(queryString).get('type') === 'order';
     const contentRef = useScrollDepth();
 
     useEffect(() => {
@@ -53,7 +54,7 @@ export default function MainLayout({ children, cartCount, cartEntries, cartStatu
             user={user} checkingSession={checking} onLogin={() => setLoginOpen(true)} onSignOut={signOut}
             cartCount={cartCount} cartOpen={cartOpen} onCartToggle={onCartToggle} />
         <main id="main" className={isHome ? undefined : 'page-main'} ref={contentRef}>{children}</main>
-        <Footer />
+        {!isOrderPage && <Footer />}
         <CartDrawer open={cartOpen} entries={cartEntries} status={cartStatus} onChangeQuantity={onChangeQuantity} onClose={onCartClose}
             headerRef={headerRef} triggerRef={cartTriggerRef} />
         {!user && !checking && (loginOpen || state?.authMode) && (
