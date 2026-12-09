@@ -30,8 +30,21 @@ const linkGroups = [
 ];
 
 const policies = [['Privacy Policy', '/privacy'], ['Terms of Use', '/terms'], ['Pickup Policy', '/pickup-policy']];
+const compactLinks = linkGroups.flatMap(([, links]) => links);
 
-export default function Footer() {
+export default function Footer({ compact = false }) {
+    if (compact) {
+        return <footer className="site-footer site-footer-compact">
+            <nav className="shell footer-compact-links" aria-label="Site links">
+                <ul>{compactLinks.map(([label, to]) => <li key={to}><Link to={to}>{label}</Link></li>)}</ul>
+            </nav>
+            <div className="shell footer-bottom">
+                <span>© {new Date().getFullYear()} Recyclo. All rights reserved.</span>
+                <nav aria-label="Policies">{policies.map(([label, to]) => <Link key={to} to={to}>{label}</Link>)}</nav>
+            </div>
+        </footer>;
+    }
+
     return <footer className="site-footer">
         <div className="shell footer-grid">
             <div className="footer-brand">

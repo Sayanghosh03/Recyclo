@@ -48,13 +48,13 @@ export default function MainLayout({ children, cartCount, cartEntries, cartStatu
         }
     }
 
-    return <div className={isHome ? 'home-theme' : undefined}>
+    return <div className={isOrderPage ? 'order-layout' : isHome ? 'home-theme' : undefined}>
         <a className="skip" href="#main">Skip to content</a>
         <Navbar headerRef={headerRef} cartTriggerRef={cartTriggerRef} onSearch={search}
             user={user} checkingSession={checking} onLogin={() => setLoginOpen(true)} onSignOut={signOut}
             cartCount={cartCount} cartOpen={cartOpen} onCartToggle={onCartToggle} />
         <main id="main" className={isHome ? undefined : 'page-main'} ref={contentRef}>{children}</main>
-        {!isOrderPage && <Footer />}
+        <Footer compact={isOrderPage} />
         <CartDrawer open={cartOpen} entries={cartEntries} status={cartStatus} onChangeQuantity={onChangeQuantity} onClose={onCartClose}
             headerRef={headerRef} triggerRef={cartTriggerRef} />
         {!user && !checking && (loginOpen || state?.authMode) && (
