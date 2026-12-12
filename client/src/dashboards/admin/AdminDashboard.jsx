@@ -12,21 +12,24 @@ const ranges = [['7', 'Last 7 Days'], ['30', 'Last 30 Days'], ['90', 'Last 90 Da
 const blank = { orderGroups: [], revenue: [], chart: [], orderChart: [], latest: [], activity: [], stock: [], top: [], customers: [], weights: {}, counts: [] };
 const revenueColumns = [['Date', row => row._id], ['Captured revenue (INR)', row => row.total / 100]];
 const reportColumns = [...revenueColumns, ['Orders', row => row.orders]];
+const orderColumns = adminSections.orders.columns.filter(([label]) => !['Date', 'Approval'].includes(label))
+    .map(([label, value, type]) => [label, value, label === 'Amount' ? 'numeric' : type]);
 const bulkColumns = [
     ...adminSections.bulk.columns.filter(([label]) => !['Quote', 'Date'].includes(label))
         .map(([label, ...column]) => [{
-            'Company / Organization': 'Organization', 'Materials / Volume': 'Materials & volume',
+            'Company / Organization': 'Company', 'Materials / Volume': 'Materials & volume',
         }[label] || label, ...column]),
     ['Pickup Date', row => formatDate(row.preferredDate)],
 ];
 const paymentColumns = [
     ['Order ID', row => row.reference], ['Method', row => paymentName(row.order?.paymentMethod)],
-    ['Amount', row => money(row.order?.totalPaise)], ['Status', () => 'Paid', 'status'],
+    ['Amount', row => money(row.order?.totalPaise), 'numeric'], ['Status', () => 'Paid', 'status'],
 ];
-const stockColumns = [['Product', row => <><PreviewThumbnail item={row} />{row.name}</>, 'custom'],
+const productColumn = ['Product', row => <SummaryProduct item={row} />, 'custom'];
+const stockColumns = [productColumn,
     ['Stock', row => <b className="ops-stock-count">{number(row.stock)} {row.unit === 'each' ? 'units' : 'kg'}</b>, 'custom']];
-const salesColumns = [['Product', row => <><PreviewThumbnail item={row} />{row.name}</>, 'custom'],
-    ['Sold', row => number(row.sold) + (row.unit === 'kg' ? ' kg' : '')], ['Revenue', row => money(row.totalPaise)]];
+const salesColumns = [productColumn,
+    ['Sold', row => number(row.sold) + (row.unit === 'kg' ? ' kg' : ''), 'numeric'], ['Revenue', row => money(row.totalPaise), 'numeric']];
 const metricColors = { green: '#33a852', lime: '#62b84d', blue: '#4198e5', purple: '#a677da', amber: '#e5a031', red: '#ea5b61' };
 
 function smoothLine(points) {
@@ -132,8 +135,11 @@ function Breakdown({ entries, total, label }) {
     </div>;
 }
 
-function PreviewThumbnail({ item }) {
-    return <span className="ops-thumb">{item.image ? <img src={productPhoto(item, 'listing')} alt="" /> : <Icon name="package" size={23} />}</span>;
+function SummaryProduct({ item }) {
+    return <span className="ops-summary-product">
+        <span className="ops-thumb">{item.image ? <img src={productPhoto(item, 'listing')} alt="" /> : <Icon name="package" size={23} />}</span>
+        <span>{item.name}</span>
+    </span>;
 }
 
 function Impact({ data }) {
@@ -252,7 +258,6 @@ export default function AdminDashboard({ token, preview, to, settings, reports =
     const materialEntries = Object.entries(dashboard.weights).sort((a, b) => b[1] - a[1])
         .map(([name, count], index) => [name, count, colors[index % colors.length]]);
     const dateOptions = ranges.map(([value, label]) => [value, value === days && dashboard.start ? label + ' (' + formatDate(dashboard.start) + ' – ' + formatDate(dashboard.end, { day: 'numeric', month: 'short', year: 'numeric' }) + ')' : label]);
-    const orderColumns = adminSections.orders.columns.filter(([title]) => !['Date', 'Approval'].includes(title));
     const download = () => exportCsv((preview ? 'recyclo-illustrative-' : 'recyclo-') + (reports ? 'report' : 'revenue'),
         reports ? reportColumns : revenueColumns, trend);
     const revenuePanel = <Card title={reports ? 'Revenue & Orders' : 'Revenue Trend'} icon="chart" className="ops-revenue"

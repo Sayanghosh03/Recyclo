@@ -124,7 +124,7 @@ export function DataTable({ columns, rows, onOpen, checks, selected = [], onSele
                 onChange={() => onSelect(selected.includes(row._id) ? selected.filter(id => id !== row._id) : [...selected, row._id])} /></td>}
             {columns.map(([label, get, type], index) => {
                 const value = get(row);
-                return <td key={label}>
+                return <td key={label} data-type={type === 'numeric' ? type : undefined}>
                     {type === 'status' ? <StatusPill status={rowStatus ? rowStatus(row) : row.status}>{value}</StatusPill>
                         : type === 'person' ? <span className="ops-person"><span>{(value || '?').charAt(0)}</span>{value}</span>
                         : type === 'custom' ? value : index === 0 ? <strong>{value || '—'}</strong> : value || '—'}

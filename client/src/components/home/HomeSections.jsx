@@ -1,5 +1,3 @@
-import useOfferSlider from '../../hooks/useOfferSlider';
-
 const customerReviews = [
     {
         name: 'Rohan D.',
@@ -59,20 +57,12 @@ const disposalPhotos = [
 ];
 
 export function CustomerReviews() {
-    const { sectionProps, trackProps, railProps, reducedMotion } = useOfferSlider({
-        count: customerReviews.length, rotationDelay: 2100, slideDuration: 480, pauseOnFocus: true,
-    });
-    const reviews = [customerReviews.at(-1), ...customerReviews, ...customerReviews];
-
-    return <section className="home-customer-reviews" aria-labelledby="home-reviews-title" data-home-reveal
-        {...(!reducedMotion && sectionProps)}>
+    return <section className="home-customer-reviews" aria-labelledby="home-reviews-title" data-home-reveal>
         <h2 id="home-reviews-title" className="home-section-title">Customer Success Stories</h2>
-        <div className="home-story-viewport" tabIndex={0} role="group" aria-label="Customer stories"
-            {...(!reducedMotion && trackProps)}>
-            <div className="home-review-list" {...railProps}>
-                {reviews.map(({ name, photo, quote, rating, role }, index) => (
-                    <figure className="home-customer-card" key={name + index} data-home-card
-                        aria-hidden={index === 0 || index > customerReviews.length || undefined}>
+        <div className="home-story-viewport home-scroll-viewport" tabIndex={0} role="group" aria-label="Customer stories">
+            <div className="home-scroll-track">
+                {[0, 1].map(copy => <div className="home-scroll-group" key={copy} aria-hidden={copy === 1 || undefined}>
+                    {customerReviews.map(({ name, photo, quote, rating, role }) => <figure className="home-customer-card" key={name}>
                         <blockquote><span className="home-story-quotation" aria-hidden="true">“</span><p>{quote}</p></blockquote>
                         <figcaption>
                             {photo ? <img src={`/images/home/reviews/${photo}.webp`} width="54" height="54" loading="lazy" alt="" />
@@ -82,8 +72,8 @@ export function CustomerReviews() {
                                 {'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
                             </span>
                         </figcaption>
-                    </figure>
-                ))}
+                    </figure>)}
+                </div>)}
             </div>
         </div>
     </section>;
