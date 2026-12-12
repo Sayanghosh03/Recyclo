@@ -19,6 +19,7 @@ export default function Navbar({ onSearch, user, checkingSession, onLogin, onSig
     cartOpen, headerRef, cartTriggerRef }) {
     const { key, pathname, search } = useLocation();
     const query = pathname === '/' || pathname.startsWith('/shop') ? new URLSearchParams(search).get('q') : '';
+    const onValuationPage = pathname === '/sell-waste' || pathname === '/sell-electronics';
     const [menuOpen, setMenuOpen] = useState(false);
     const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
     const toggleRef = useRef(null);
@@ -104,8 +105,9 @@ export default function Navbar({ onSearch, user, checkingSession, onLogin, onSig
                 <div className="site-nav-links" id="site-nav-links">
                     <NavLink to="/" end ref={homeRef} onClick={closeMenu}>Home</NavLink>
                     <NavLink to="/shop" onClick={closeMenu}>Shop</NavLink>
-                    <NavLink to="/sell-waste" onClick={closeMenu}>Sell Waste</NavLink>
-                    <NavLink to="/sell-electronics" onClick={closeMenu}>Sell Electronics</NavLink>
+                    <NavLink to="/sell" onClick={closeMenu} className={({ isActive }) => isActive || onValuationPage ? 'active' : undefined}>
+                        Sell Waste &amp; Electronics
+                    </NavLink>
                     <NavLink to="/businesses" onClick={closeMenu}>B2B Enquiry</NavLink>
                     <NavLink to="/process" onClick={closeMenu}>Our Process</NavLink>
                     <NavLink to="/about" onClick={closeMenu}>About Us</NavLink>

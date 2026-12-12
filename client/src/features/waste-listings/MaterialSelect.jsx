@@ -1,8 +1,10 @@
-export const wasteMaterials = ['Computers & Laptops', 'Mobile Devices', 'Electronic Components', 'Other Electronics'];
+import { electronicWasteCategories, wasteCategories } from '../../../../shared/sellMaterials.mjs';
 
-export default function MaterialSelect({ className, initialMaterial = '' }) {
-    return <label className={className}>Item category<select name="material" defaultValue={wasteMaterials.includes(initialMaterial) ? initialMaterial : ''} required>
+export default function MaterialSelect({ className, value, onChange, includeScrap = false }) {
+    const categories = includeScrap ? wasteCategories : electronicWasteCategories;
+    return <label className={className}>Item category<select name="material" value={value}
+        defaultValue={value === undefined ? '' : undefined} onChange={onChange} required>
         <option value="" disabled>Select an item category</option>
-        {wasteMaterials.map(material => <option key={material}>{material}</option>)}
+        {categories.map(material => <option key={material}>{material}</option>)}
     </select></label>;
 }

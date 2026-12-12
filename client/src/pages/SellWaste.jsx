@@ -5,30 +5,31 @@ import MaterialSelect from '../features/waste-listings/MaterialSelect';
 import impactMetrics from '../data/impactMetrics';
 import useSectionReveal from '../hooks/useSectionReveal';
 import encodePhoto from '../utils/encodePhoto';
+import { scrapCategories, wasteCategories } from '../../../shared/sellMaterials.mjs';
 import './SellWaste.css';
 
 const acceptedItems = [
     {
-        image: '/images/sell-category-computers.jpg',
-        imageAlt: 'Discarded computers, laptops, monitors, and accessories',
+        image: '/images/sell/desktop.webp',
+        imageAlt: 'Used desktop tower and monitor',
         title: 'Computers & Laptops',
         description: 'Old computers, laptops, monitors and accessories.',
     },
     {
-        image: '/images/sell-category-mobile.jpg',
-        imageAlt: 'A collection of used mobile phones and smartphones',
+        image: '/images/sell/smartphone.webp',
+        imageAlt: 'A used smartphone with signs of wear',
         title: 'Mobile Devices',
         description: 'Smartphones, tablets and feature phones.',
     },
     {
-        image: '/images/sell-category-components.jpg',
+        image: '/images/sell/circuit-boards.webp',
         imageAlt: 'Assorted circuit boards and electronic components',
         title: 'Electronic Components',
         description: 'Circuit boards, cables, chips and connectors.',
     },
     {
-        image: '/images/sell-category-other.jpg',
-        imageAlt: 'Old printers and other electronic appliances',
+        image: '/images/sell/other-scrap.webp',
+        imageAlt: 'Discarded cables and electronic accessories',
         title: 'Other Electronics',
         description: 'Printers, televisions and other electronic appliances.',
     },
@@ -85,14 +86,14 @@ function SellWasteHero() {
     const revealRef = useSectionReveal(acceptedItems, 'sell-waste-hero', true);
 
     return <section className="shell sell-waste-hero" aria-labelledby="sell-waste-title" ref={revealRef}>
-        <img className="sell-waste-hero-photo" src="/images/sell-waste-hero.jpg" data-home-reveal
-            alt="Recycling workers collecting waste for responsible processing" />
+        <img className="sell-waste-hero-photo" src="/images/sell/recoverable-scrap.webp" data-home-reveal
+            alt="Discarded circuit boards, bottles and metal scrap at a collection point" />
         <div className="sell-waste-hero-copy">
             <span className="sell-waste-eyebrow" data-home-reveal>Sell waste with Recyclo</span>
-            <h1 id="sell-waste-title" data-home-reveal style={{ '--reveal-delay': '.06s' }}>Turn Your E-Waste into Value</h1>
-            <p data-home-reveal style={{ '--reveal-delay': '.12s' }}>Have old electronics lying around? Sell your unused or damaged electronic items to Recyclo and give them a chance at a new life.</p>
+            <h1 id="sell-waste-title" data-home-reveal style={{ '--reveal-delay': '.06s' }}>Sell Waste &amp; Scrap</h1>
+            <p data-home-reveal style={{ '--reveal-delay': '.12s' }}>Request a valuation for damaged electronics, metals, plastics or other recoverable scrap.</p>
             <div className="sell-waste-hero-actions" data-home-reveal style={{ '--reveal-delay': '.18s' }}>
-                <a className="sell-waste-action sell-waste-action-primary" href="#sell-waste-form">Sell Your E-Waste</a>
+                <a className="sell-waste-action sell-waste-action-primary" href="#sell-waste-form">Get Scrap Valuation</a>
                 <a className="sell-waste-action sell-waste-action-secondary" href="#accepted-items">Explore Accepted Items</a>
             </div>
         </div>
@@ -193,7 +194,7 @@ function WasteProcessingPanel() {
                 <h2>Handled with care at every step</h2>
             </div>
             <article className="sell-waste-processing-story" data-home-reveal style={{ '--reveal-delay': '.06s' }}>
-                <img src="/images/sell-waste-collection.jpg" alt="Collection workers loading waste into a recycling truck"
+                <img src="/images/sell/responsible-disposal.webp" alt="Lidded collection containers at a recycling facility"
                     loading="lazy" decoding="async" />
                 <div>
                     <h3>Convenient doorstep collection</h3>
@@ -201,7 +202,7 @@ function WasteProcessingPanel() {
                 </div>
             </article>
             <article className="sell-waste-processing-story" data-home-reveal style={{ '--reveal-delay': '.12s' }}>
-                <img src="/images/sell-waste-workers.jpg" alt="Workers sorting electronic waste at a recycling facility"
+                <img src="/images/sell/sorting.webp" alt="A worker sorting used electronics by hand"
                     loading="lazy" decoding="async" />
                 <div>
                     <h3>Workers sorting electronic waste</h3>
@@ -209,7 +210,7 @@ function WasteProcessingPanel() {
                 </div>
             </article>
             <article className="sell-waste-processing-story" data-home-reveal style={{ '--reveal-delay': '.18s' }}>
-                <img src="/images/sell-waste-sorted.jpg" alt="Sorted electronic waste organized in recycling bins"
+                <img src="/images/sell/material-recovery.webp" alt="Copper and plastic scrap in sorting trays"
                     loading="lazy" decoding="async" />
                 <div>
                     <h3>Sorted electronic waste in a recycling facility</h3>
@@ -235,6 +236,10 @@ function WasteProcessingPanel() {
 export default function SellWaste() {
     const [params] = useSearchParams();
     const quantity = Number(params.get('quantity'));
+    const initialMaterial = params.get('material');
+    const [material, setMaterial] = useState(() => wasteCategories.includes(initialMaterial) ? initialMaterial : '');
+    const soldByWeight = scrapCategories.includes(material);
+    const initialQuantity = soldByWeight ? Number.isFinite(quantity) && quantity >= 0.01 : Number.isSafeInteger(quantity) && quantity > 0;
     const [photos, setPhotos] = useState([]);
     const [preparingPhotos, setPreparingPhotos] = useState(false);
     const [photoError, setPhotoError] = useState('');
@@ -268,20 +273,24 @@ export default function SellWaste() {
         submitLabel="Submit for Evaluation"
         submitDisabled={preparingPhotos} serializeValues={serializeValues}
         onSubmitted={() => { setPhotos([]); setPhotoError(''); }}>
-        <h2 id="sell-waste-form">Sell Your E-Waste – Submission Form</h2>
+        <h2 id="sell-waste-form">Waste &amp; Scrap Valuation</h2>
         <h3>Item details</h3>
         <p className="sell-waste-form-wide sell-waste-form-intro">Selling a working or repairable device? <Link className="text-button" to="/sell-electronics">Sell Electronics</Link></p>
-        <MaterialSelect className="sell-waste-form-field" initialMaterial={params.get('material')} />
-        <label className="sell-waste-form-field">Product name<input name="productName" required maxLength={160} /></label>
-        <label className="sell-waste-form-field">Brand and model (optional)<input name="brandModel" maxLength={160} /></label>
-        <label className="sell-waste-form-field">Item condition<select name="deviceCondition" defaultValue="" required>
-            <option value="" disabled>Select the item condition</option>
-            <option>Working</option>
-            <option>Damaged</option>
-            <option>Not Working</option>
-        </select></label>
-        <label className="sell-waste-form-field">Quantity<input name="quantity" type="number" min="1" step="1"
-            defaultValue={Number.isSafeInteger(quantity) && quantity > 0 ? quantity : undefined} required /></label>
+        <MaterialSelect className="sell-waste-form-field" value={material} includeScrap onChange={event => setMaterial(event.target.value)} />
+        <label className="sell-waste-form-field">Item name<input name="productName" required maxLength={160} /></label>
+        {!soldByWeight && <>
+            <label className="sell-waste-form-field">Brand and model (optional)<input name="brandModel" maxLength={160} /></label>
+            <label className="sell-waste-form-field">Item condition<select name="deviceCondition" defaultValue="" required>
+                <option value="" disabled>Select the item condition</option>
+                <option>Working</option>
+                <option>Damaged</option>
+                <option>Not Working</option>
+            </select></label>
+        </>}
+        <label className="sell-waste-form-field">{soldByWeight ? 'Estimated weight (kg)' : 'Quantity'}
+            <input key={String(soldByWeight)} name="quantity" type="number" min={soldByWeight ? '0.01' : '1'} step={soldByWeight ? '0.01' : '1'}
+                defaultValue={initialQuantity ? quantity : undefined} required />
+        </label>
         <label className="sell-waste-form-wide sell-waste-photo-upload">Upload product photographs (optional, up to 3)
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple
                 disabled={photos.length >= 3 || preparingPhotos} onChange={selectPhotos} />
@@ -301,8 +310,8 @@ export default function SellWaste() {
         <h3>Pickup and contact details</h3>
         <label className="sell-waste-form-wide">Pickup address<textarea name="address" autoComplete="street-address" rows={3} maxLength={500} required /></label>
         <label>Pickup PIN code<input name="pinCode" required inputMode="numeric" pattern="[0-9]{6}" placeholder="6-digit PIN code" /></label>
-        <label>Contact number<input name="phone" type="tel" autoComplete="tel" pattern="[0-9+(). -]{7,20}" maxLength={20} required /></label>
+        <label>Contact number<input name="phone" type="tel" autoComplete="tel" pattern="[0-9+\(\). \-]{7,20}" maxLength={20} required /></label>
         <label className="sell-waste-form-wide">Additional description<textarea name="message" rows={4} maxLength={1200} /></label>
-        <p className="sell-waste-form-wide sell-waste-price-note">Final price depends on the item’s condition, quantity, recoverable materials, and inspection.</p>
+        <p className="sell-waste-form-wide sell-waste-price-note">Final value depends on the type, condition and quantity or weight of the material, confirmed after inspection.</p>
     </RequestPage>;
 }

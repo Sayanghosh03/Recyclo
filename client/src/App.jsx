@@ -26,6 +26,7 @@ import Pickup from './pages/Pickup';
 import Policy from './pages/Policy';
 import Process from './pages/Process';
 import ProductDetails from './pages/ProductDetails';
+import Sell from './pages/Sell';
 import SellWaste from './pages/SellWaste';
 import SellElectronics from './pages/SellElectronics';
 import Shop from './pages/Shop';
@@ -95,6 +96,7 @@ function AppRoutes() {
             <Route path="/shop/:department" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />
             <Route path="/products/:id" element={<ProductDetails products={availableProducts} loading={loadingProducts}
                 bulkMaterials={bulkMaterials} {...catalogueActions} />} />
+            <Route path="/sell" element={<Sell />} />
             <Route path="/sell-waste" element={<SellWaste />} />
             <Route path="/sell-electronics" element={<SellElectronics />} />
             <Route path="/businesses" element={<Business materials={bulkMaterials} />} />

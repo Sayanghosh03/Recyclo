@@ -1,14 +1,13 @@
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import RequestPage from '../features/waste-listings/RequestPage';
-
-const devices = ['Laptop', 'Smartphone', 'Tablet', 'Desktop computer', 'Other electronics'];
+import { reusableDevices } from '../../../shared/sellMaterials.mjs';
 
 function SellingOptions() {
     return <section className="shell page-section electronics-options" aria-labelledby="electronics-options-title">
         <h2 id="electronics-options-title">Choose where to sell your item</h2>
         <div className="electronics-options-grid">
             <article>
-                <img src="/images/hero.webp" alt="Electronic scrap and recovered materials" width="664" height="298" />
+                <img src="/images/sell/recoverable-scrap.webp" alt="Used circuit boards, bottles and copper scrap" width="800" height="800" />
                 <div>
                     <h3>Sell Waste</h3>
                     <ul>
@@ -19,7 +18,7 @@ function SellingOptions() {
                 </div>
             </article>
             <article>
-                <img src="/images/home/refurbishment-workshop.webp" alt="Electronics technician inspecting a repairable laptop" width="1774" height="887" />
+                <img src="/images/sell/refurbishment.webp" alt="Electronics technician repairing a worn laptop" width="720" height="480" />
                 <div>
                     <h3>Sell Electronics</h3>
                     <ul>
@@ -34,13 +33,16 @@ function SellingOptions() {
 }
 
 export default function SellElectronics() {
+    const [params] = useSearchParams();
+    const selectedDevice = params.get('material');
+
     return <RequestPage eyebrow="Sell electronics" title="Sell your used electronics"
         description="Request a valuation for working or repairable laptops, phones, tablets, and desktop computers."
         endpoint="electronics" intro={<SellingOptions />} submitLabel="Request valuation">
         <h2 id="electronics-valuation" className="electronics-form-title">Electronics valuation</h2>
-        <label>Device type<select name="material" defaultValue="" required>
+        <label>Device type<select name="material" key={selectedDevice} defaultValue={reusableDevices.includes(selectedDevice) ? selectedDevice : ''} required>
             <option value="" disabled>Select a device type</option>
-            {devices.map(device => <option key={device}>{device}</option>)}
+            {reusableDevices.map(device => <option key={device}>{device}</option>)}
         </select></label>
         <label>Condition<select name="deviceCondition" defaultValue="" required>
             <option value="" disabled>Select the device condition</option>

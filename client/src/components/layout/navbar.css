@@ -146,7 +146,7 @@
     color: var(--ink);
 }
 
-.site-nav-links>a {
+.site-nav-links > a {
     display: inline-flex;
     align-items: center;
     gap: .4rem;
@@ -156,7 +156,7 @@
     white-space: nowrap;
 }
 
-.site-nav-links>a:is(.active, :hover) {
+.site-nav-links > a:is(.active, :hover) {
     color: var(--accent);
     border-bottom-color: var(--accent);
 }
@@ -493,7 +493,7 @@
         box-shadow: 0 .35rem .85rem rgb(23 36 51 / .12);
     }
 
-    .site-nav-links>a {
+    .site-nav-links > a {
         padding-inline: .65rem;
     }
 

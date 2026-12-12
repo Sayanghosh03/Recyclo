@@ -22,13 +22,15 @@ A recycling and recovered-materials marketplace with a React storefront and an E
 
 ## Local setup
 
-1. Run `npm install`.
+1. From the project root, where `package-lock.json` lives, run `npm ci` to install the client and server dependencies.
 2. For a fresh checkout, use the root `.env.example` as the template for `server/.env`. Keep your local credentials in `server/.env`.
 3. Set `MONGO_URI` and a strong `JWT_SECRET` in `server/.env`. For Atlas, use the connection string from **Connect > Drivers** with `/recyclo` as the database name.
 4. Run `npm run dev:full`.
 5. Open `http://localhost:5173`. The API runs at `http://localhost:5000`.
 
 To check the backend on its own, run `npm run dev:server` and open `http://localhost:5000/api/health`. A `200` response with `"database":"connected"` means the API can reach MongoDB.
+
+After pulling changes that update `package-lock.json`, stop the dev server and run `npm ci` again from the project root. If Nodemon reports `ERR_MODULE_NOT_FOUND` for `qrcode`, this refresh installs the server's QR code dependency. Then restart with `npm run dev:server`.
 
 Email and mobile-number sign-in with a password use MongoDB. To enable Google sign-in, add the public Firebase web app settings from `.env.example` to the root `.env`, set the matching `FIREBASE_PROJECT_ID` in `server/.env`, and enable Google and the site's allowed domains in Firebase Authentication. Account profiles are stored in MongoDB.
 

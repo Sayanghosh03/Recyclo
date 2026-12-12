@@ -1,8 +1,8 @@
 import Request from '../models/Request.js';
 import { reference } from '../utils/requestReference.js';
 import decodeWebpPhoto from '../utils/decodeWebpPhoto.js';
+import { reusableDevices, scrapCategories, wasteCategories } from '../../shared/sellMaterials.mjs';
 
-const wasteCategories = ['Computers & Laptops', 'Mobile Devices', 'Electronic Components', 'Other Electronics'];
 const itemConditions = ['Working', 'Damaged', 'Not Working'];
 
 export async function requestValuation(req, res, next) {
@@ -14,6 +14,9 @@ export async function requestValuation(req, res, next) {
     const product = typeof productName === 'string' ? productName.trim() : '';
     const brand = typeof brandModel === 'string' ? brandModel.trim() : '';
     const count = typeof quantity === 'string' || typeof quantity === 'number' ? Number(quantity) : NaN;
+    const soldByWeight = scrapCategories.includes(category);
+    const validQuantity = soldByWeight ? count >= 0.01 && count <= Number.MAX_SAFE_INTEGER
+        : Number.isSafeInteger(count) && count >= 1;
     const pickupAddress = typeof address === 'string' ? address.trim() : '';
     const contactNumber = typeof phone === 'string' ? phone.trim() : '';
     const description = typeof message === 'string' ? message.trim() : '';
@@ -22,11 +25,11 @@ export async function requestValuation(req, res, next) {
     const validBrand = brandModel === undefined || (typeof brandModel === 'string' && brand.length <= 160);
 
     if (!wasteCategories.includes(category) || !product || product.length > 160 ||
-        !itemConditions.includes(deviceCondition) || !Number.isSafeInteger(count) || count < 1 ||
+        (!soldByWeight && !itemConditions.includes(deviceCondition)) || !validQuantity ||
         !validBrand || !pickupAddress || pickupAddress.length > 500 ||
         typeof pinCode !== 'string' || !/^[0-9]{6}$/.test(pinCode) ||
         !validPhone || !validMessage || !Array.isArray(submittedPhotos) || submittedPhotos.length > 3) {
-        return res.status(400).json({ message: 'Enter a valid category, product, condition, quantity, pickup address, 6-digit PIN code and contact number.' });
+        return res.status(400).json({ message: 'Enter a valid category, item, quantity or weight, pickup address, 6-digit PIN code and contact number. Include the condition for electronic items.' });
     }
 
     const photos = submittedPhotos.map(decodeWebpPhoto);
@@ -37,14 +40,14 @@ export async function requestValuation(req, res, next) {
     try {
         const created = await Request.create({
             type: 'valuation',
-            topic: 'Sell E-Waste',
+            topic: soldByWeight ? 'Sell Waste & Scrap' : 'Sell E-Waste',
             reference: reference('VAL'),
             status: 'submitted',
             material: category,
             productName: product,
             brandModel: brand,
-            deviceCondition,
-            quantity: String(count),
+            deviceCondition: soldByWeight ? undefined : deviceCondition,
+            quantity: soldByWeight ? `${count} kg` : String(count),
             address: pickupAddress,
             pinCode,
             phone: contactNumber,
@@ -59,7 +62,7 @@ export async function requestValuation(req, res, next) {
 
 export async function requestElectronicsValuation(req, res, next) {
     const { material, deviceCondition, quantity, pinCode, phone, message } = req.body ?? {};
-    const validDevice = ['Laptop', 'Smartphone', 'Tablet', 'Desktop computer', 'Other electronics'].includes(material);
+    const validDevice = reusableDevices.includes(material);
     const validCondition = ['Working', 'Repairable'].includes(deviceCondition);
     const count = typeof quantity === 'string' || typeof quantity === 'number' ? Number(quantity) : NaN;
     const contactNumber = typeof phone === 'string' ? phone.trim() : '';
