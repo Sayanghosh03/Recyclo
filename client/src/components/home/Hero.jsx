@@ -13,7 +13,6 @@ export default function Hero() {
             <h1 id="hero-title">
                 Turn Your<br /> Recoverable Waste into<br /> <em>Valuable Resources.</em>
             </h1>
-            <p className="home-hero-description">Safely recycle old laptops, phones, and other electronics. We collect e-waste and recover valuable materials for reuse.</p>
             <div className="home-actions">
                 <Link className="home-action home-action-primary" to="/sell-waste">Sell Waste <Icon name="arrow" size={18} /></Link>
                 <Link className="home-action home-action-secondary" to="/shop/raw-materials"><Icon name="layers" size={20} /> Shop Recovered Materials</Link>

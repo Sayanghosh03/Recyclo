@@ -61,11 +61,15 @@ export async function requestValuation(req, res, next) {
 }
 
 export async function requestElectronicsValuation(req, res, next) {
-    const { material, deviceCondition, quantity, pinCode, phone, message } = req.body ?? {};
+    const { material, productName, deviceCondition, quantity, pinCode, phone, message } = req.body ?? {};
     const validDevice = reusableDevices.includes(material);
     const validCondition = ['Working', 'Repairable'].includes(deviceCondition);
     const count = typeof quantity === 'string' || typeof quantity === 'number' ? Number(quantity) : NaN;
     const contactNumber = typeof phone === 'string' ? phone.trim() : '';
+
+    if (productName !== undefined && (typeof productName !== 'string' || productName.trim().length > 160)) {
+        return res.status(400).json({ message: 'Enter an item name of 160 characters or fewer.' });
+    }
 
     if (!validDevice || !validCondition || !Number.isSafeInteger(count) || count < 1 ||
         typeof pinCode !== 'string' || !/^[0-9]{6}$/.test(pinCode) || !contactNumber ||
@@ -76,7 +80,8 @@ export async function requestElectronicsValuation(req, res, next) {
     try {
         const valuation = await Request.create({
             type: 'valuation', topic: 'Sell electronics', reference: reference('EL'),
-            material, deviceCondition, quantity: String(count), pinCode, phone: contactNumber, message,
+            material, productName: productName?.trim() || undefined,
+            deviceCondition, quantity: String(count), pinCode, phone: contactNumber, message,
         });
         res.status(201).json({ reference: valuation.reference, status: valuation.status });
     } catch (error) {

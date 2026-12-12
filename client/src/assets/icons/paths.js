@@ -37,6 +37,7 @@ export const paths = {
     buildings: 'M2 22h20M4 22V11h5m0 11V3l8-1v20m0-12h4v12m-9-16h2m-2 4h2m-2 4h2m-2 4h2',
     sprout: 'M12 22v-6m0 2c-6 0-9-4-10-9 6 0 9 2 10 7m0 0c0-7 4-11 10-13-1 7-4 11-10 13m0 0 5-5',
     grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    signpost: 'M6 3v3m0 9v6M3 7h13l5 4-5 4H3z',
     list: 'M7 6h14M7 12h14M7 18h14M3 6h.01M3 12h.01M3 18h.01',
     laptop: 'M4 5h16v12H4zM2 17h20l-2 3H4z',
     monitor: 'M3 4h18v13H3zM12 17v4m-5 0h10',
