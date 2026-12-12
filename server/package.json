@@ -7,7 +7,11 @@
         "dev": "nodemon server.js",
         "start": "node server.js",
         "catalogue:import": "node scripts/importCatalogue.js",
-        "admin:grant": "node scripts/grantAdmin.js"
+        "admin:grant": "node scripts/grantAdmin.js",
+        "admin:credentials": "node scripts/setAdminCredentials.js"
+    },
+    "nodemonConfig": {
+        "env": { "NODE_ENV": "development" }
     },
     "dependencies": {
         "bcryptjs": "^3.0.3",
@@ -15,7 +19,8 @@
         "dotenv": "^18.0.10",
         "express": "^5.3.0",
         "jsonwebtoken": "^9.0.3",
-        "mongoose": "^9.13.2"
+        "mongoose": "^9.13.2",
+        "qrcode": "^1.5.4"
     },
     "devDependencies": {
         "nodemon": "^3.1.14"

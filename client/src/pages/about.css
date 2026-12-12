@@ -70,6 +70,10 @@
     min-height: clamp(14rem, 18.7vw, 22rem);
 }
 
+.about-cover .about-banner-photo {
+    object-position: center 48%;
+}
+
 .about-eyebrow {
     color: var(--about-hero-accent);
     font-size: clamp(.68rem, 1vw, .83rem);

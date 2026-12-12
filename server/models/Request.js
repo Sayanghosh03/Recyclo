@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 const requestSchema = new mongoose.Schema({
-    type: { type: String, enum: ['valuation', 'pickup', 'contact', 'feedback', 'quotation'], required: true },
+    type: { type: String, enum: ['valuation', 'pickup', 'contact', 'feedback', 'quotation', 'order'], required: true },
     reference: { type: String, required: true, unique: true, index: true },
     status: { type: String, enum: ['submitted', 'under_review', 'confirmed', 'completed', 'cancelled'], default: 'submitted' },
     name: { type: String, trim: true },
@@ -19,10 +19,29 @@ const requestSchema = new mongoose.Schema({
     address: { type: String, trim: true },
     photos: { type: [Buffer], select: false, default: [] },
     preferredDate: { type: Date },
+    operations: {
+        route: { type: String, trim: true, maxlength: 120 },
+        assignee: { type: String, trim: true, maxlength: 120 },
+        priority: { type: String, enum: ['low', 'normal', 'high', 'urgent'] },
+        estimatedPaise: { type: Number, min: 0 },
+        notes: { type: String, trim: true, maxlength: 1500 },
+    },
     topic: { type: String, trim: true },
     rating: { type: Number, min: 1, max: 5 },
     reviewerRole: { type: String, enum: ['buyer', 'seller'] },
-    message: { type: String, trim: true }
+    message: { type: String, trim: true },
+    order: {
+        lines: [{ _id: false, productId: String, name: String, unit: String, quantity: Number, unitPricePaise: Number, totalPaise: Number }],
+        shippingMethod: String,
+        paymentMethod: String,
+        subtotalPaise: Number,
+        discountPaise: Number,
+        shippingPaise: Number,
+        totalPaise: Number,
+        upiPaidAt: Date,
+        gatewayPaymentId: { type: String, unique: true, sparse: true },
+        paidAt: Date,
+    },
 }, { timestamps: true });
 
 export default mongoose.model('Request', requestSchema);

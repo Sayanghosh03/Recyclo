@@ -43,7 +43,8 @@
 .cart-drawer-backdrop[data-open="true"] .cart-drawer { transform: translateX(0); }
 
 .cart-drawer-header {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: .72rem;
     min-width: 0;
@@ -53,7 +54,7 @@
 
 .cart-drawer-mark {
     display: grid;
-    flex: 0 0 2.5rem;
+    width: 2.5rem;
     height: 2.5rem;
     place-items: center;
     border-radius: .58rem;
@@ -89,10 +90,27 @@
 
 .cart-drawer-status { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
 .cart-drawer-footer {
+    display: grid;
+    gap: .65rem;
     padding: 1.05rem var(--cart-gutter) max(1rem, env(safe-area-inset-bottom));
     border-top: 1px solid var(--cart-line);
     background: var(--cart-footer);
 }
+
+.cart-view-page {
+    display: grid;
+    grid-column: 1 / -1;
+    min-height: 2.5rem;
+    place-items: center;
+    border: 1px solid var(--cart-accent);
+    border-radius: .5rem;
+    background: var(--cart-background);
+    color: var(--cart-accent);
+    font-size: .87rem;
+    font-weight: 720;
+}
+
+.cart-view-page:hover { background: var(--cart-tint); }
 
 @media (width <= 30rem) {
     .cart-drawer { inline-size: 100%; }

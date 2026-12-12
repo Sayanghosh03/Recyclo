@@ -1,5 +1,6 @@
 import Request from '../models/Request.js';
 import { reference } from '../utils/requestReference.js';
+import { getOrderUpiPayment } from '../services/upiPayment.js';
 
 export async function createContactRequest(req, res, next) {
     try {
@@ -39,7 +40,10 @@ export async function trackRequest(req, res, next) {
         if (!request) return res.status(404).json({ message: 'No request was found for that reference.' });
 
         const { reference, type, status, updatedAt } = request;
-        res.json({ reference, type, status, updatedAt });
+        const paidAt = type === 'order' ? request.order?.paidAt : undefined;
+        const upiPayment = type === 'order' && !paidAt && request.order?.paymentMethod === 'upi'
+            ? await getOrderUpiPayment(request) : undefined;
+        res.set('Cache-Control', 'no-store').json({ reference, type, status, updatedAt, paidAt, upiPayment });
     } catch (error) {
         next(error);
     }

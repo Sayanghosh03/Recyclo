@@ -327,16 +327,29 @@
     padding-top: 1rem;
 }
 
-.account-address-form > label {
+.account-address-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: .7rem;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.account-address-fields > label {
+    display: grid;
+    gap: .32rem;
     color: var(--ink);
     font-size: .82rem;
     font-weight: 700;
 }
 
-.account-address-form textarea {
+.account-address-fields > label:last-child { grid-column: 1 / -1; }
+
+.account-address-form :is(input, textarea) {
     width: 100%;
-    min-height: 8rem;
-    resize: vertical;
+    min-width: 0;
     padding: .7rem .8rem;
     border: 1px solid var(--theme-field-border);
     border-radius: .55rem;
@@ -347,19 +360,11 @@
     line-height: 1.5;
 }
 
-.account-address-form textarea:focus-visible {
+.account-address-form textarea { resize: vertical; }
+
+.account-address-form :is(input, textarea):focus-visible {
     outline: 2px solid var(--theme-focus);
     outline-offset: 1px;
-}
-
-.account-address-form textarea::placeholder {
-    color: var(--muted);
-    opacity: 1;
-}
-
-.account-form-hint {
-    color: var(--muted);
-    font-size: .75rem;
 }
 
 .account-form-actions {

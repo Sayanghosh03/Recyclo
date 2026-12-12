@@ -1,18 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import MainLayout from './components/layout/MainLayout';
+import StorefrontNotice from './components/layout/StorefrontNotice';
+import { storefrontPage } from '../../shared/storefrontPages.mjs';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider, useCart } from './context/CartContext';
-import CartNotice from './features/cart/CartNotice';
+import ShoppingNotice from './features/cart/ShoppingNotice';
+import { resolveCartEntries } from './features/cart/cartItems';
+import useCartDrawer from './features/cart/useCartDrawer';
 import { getBulkMaterials } from './features/products/catalogue';
 import { shopDepartment } from './features/products/shopCatalogue';
+import useProductCatalogue from './features/products/useProductCatalogue';
 import useWishlist from './features/products/useWishlist';
-import { apiRequest } from './services/api';
 import About from './pages/About';
 import Account from './pages/Account';
-import AdminCatalogue from './pages/AdminCatalogue';
 import BulkOrder from './pages/BulkOrder';
 import Business from './pages/Business';
+import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
 import Contact from './pages/Contact';
 import Help from './pages/Help';
 import Home from './pages/Home';
@@ -27,12 +32,17 @@ import Shop from './pages/Shop';
 import Tracking from './pages/Tracking';
 import Wishlist from './pages/Wishlist';
 
+const AdminPortal = lazy(() => import('./dashboards/admin/AdminPortal'));
+
 export default function App() {
     return (
         <BrowserRouter>
             <AuthProvider>
                 <CartProvider>
-                    <AppRoutes />
+                    <Routes>
+                        <Route path="/admin/*" element={<Suspense fallback={<p role="status">Loading admin workspace…</p>}><AdminPortal /></Suspense>} />
+                        <Route path="*" element={<AppRoutes />} />
+                    </Routes>
                 </CartProvider>
             </AuthProvider>
         </BrowserRouter>
@@ -41,80 +51,48 @@ export default function App() {
 
 function AppRoutes() {
     const { key, pathname, state } = useLocation();
-    const { user, checking, signOut, saveAddress } = useAuth();
+    const contentPage = storefrontPage(pathname)?.[0];
+    const { user, checking, signOut, saveAddress, shoppingScope } = useAuth();
     const accountType = user?.accountType || 'individual';
     const { cart, changeQuantity } = useCart();
-    const { favorites, toggleFavorite } = useWishlist();
-    const [products, setProducts] = useState([]);
-    const [loadingProducts, setLoadingProducts] = useState(true);
-    const [catalogueError, setCatalogueError] = useState('');
-    const [cartNotice, setCartNotice] = useState(null);
-    const [cartOpen, setCartOpen] = useState(false);
-    const cartNoticeId = useRef(0);
-    const dismissCartNotice = useCallback(() => setCartNotice(null), []);
-    const closeCart = useCallback(() => setCartOpen(false), []);
-
-    function showCart() {
-        dismissCartNotice();
-        setCartOpen(true);
-    }
-
-    function toggleCart() {
-        dismissCartNotice();
-        setCartOpen(open => !open);
-    }
-
-    useEffect(() => {
-        setCartOpen(state?.openCart === true);
-        dismissCartNotice();
-    }, [key, state?.openCart, dismissCartNotice]);
-
-    useEffect(() => {
-        const controller = new AbortController();
-        apiRequest('/products', { signal: controller.signal }).then(data => {
-            if (controller.signal.aborted) return;
-            if (Array.isArray(data.products)) setProducts(data.products);
-            setCatalogueError('');
-        }).catch(() => {
-            if (!controller.signal.aborted) setCatalogueError('The catalogue is temporarily unavailable.');
-        }).finally(() => {
-            if (!controller.signal.aborted) setLoadingProducts(false);
-        });
-        return () => controller.abort();
-    }, [key]);
+    const { favorites, toggleFavorite } = useWishlist(shoppingScope);
+    const { cartOpen, notice, showCart, toggleCart, closeCart, showNotice, dismissNotice } =
+        useCartDrawer(key, state?.openCart === true, shoppingScope);
+    const { products, loadingProducts, catalogueError } = useProductCatalogue(key);
 
     const canBuy = item => accountType !== 'business' ||
         (shopDepartment(item) === 'raw-materials' && (item.unit ?? 'kg') === 'kg');
     const availableProducts = products.filter(canBuy);
     const productAliases = new Map(availableProducts.flatMap(item => [[String(item.id), item], [String(item._id), item]]));
-    const currentCart = new Map();
-    for (const { item: saved, quantity } of cart) {
-        const item = productAliases.get(String(saved.id)) ?? productAliases.get(String(saved._id));
-        if (item) currentCart.set(item.id, { item, quantity: (currentCart.get(item.id)?.quantity ?? 0) + quantity });
-    }
-    const cartEntries = [...currentCart.values()];
+    const cartEntries = resolveCartEntries(cart, productAliases);
     const cartCount = cartEntries.reduce((total, { quantity }) => total + quantity, 0);
     const cartStatus = cart.length > 0 && !cartEntries.length
         ? loadingProducts ? 'Loading your cart…' : catalogueError : '';
     const bulkMaterials = getBulkMaterials(products);
+    const favoriteIds = [...new Set(favorites.map(id => productAliases.get(String(id))?.id ?? id))];
     const catalogueActions = {
-        favorites: [...new Set(favorites.map(id => productAliases.get(String(id))?.id ?? id))],
-        onFavorite: id => toggleFavorite(id, productAliases.get(String(id))?._id),
-        onAdd: (item, quantity = 1, { openCart = false } = {}) => {
-            if (!canBuy(item)) return;
+        favorites: favoriteIds,
+        onFavorite: id => {
+            if (!shoppingScope) return;
+            const item = productAliases.get(String(id));
+            toggleFavorite(id, item?._id);
+            if (item && !favoriteIds.includes(item.id)) showNotice('wishlist', item);
+            else if (notice?.kind === 'wishlist' && notice.item.id === item?.id) dismissNotice();
+        },
+        onAdd: (item, quantity = 1) => {
+            if (!shoppingScope || !canBuy(item)) return;
             changeQuantity(item, quantity);
-            if (openCart) showCart();
-            else setCartNotice({ item, quantity, id: ++cartNoticeId.current });
+            showNotice('cart', item, quantity);
         },
     };
 
     return <MainLayout cartCount={cartCount} cartEntries={cartEntries} cartStatus={cartStatus} cartOpen={cartOpen}
         onChangeQuantity={changeQuantity} onCartToggle={toggleCart} onCartClose={closeCart}>
+        {contentPage && <StorefrontNotice key={contentPage} page={contentPage} />}
         {catalogueError && (pathname === '/' || /^\/(shop|products)(\/|$)/.test(pathname)) &&
             <p className="shell" role="status">{catalogueError}</p>}
         <Routes>
-            <Route path="/admin" element={<AdminCatalogue />} />
-            <Route path="/" element={<Home products={products.filter(canBuy)} accountType={accountType} onOpenCart={showCart} {...catalogueActions} />} />
+            <Route path="/" element={<Home products={availableProducts} accountType={accountType} {...catalogueActions} />} />
             <Route path="/shop" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />
             <Route path="/shop/:department" element={<Shop products={availableProducts} accountType={accountType} {...catalogueActions} />} />
             <Route path="/products/:id" element={<ProductDetails products={availableProducts} loading={loadingProducts}
@@ -130,7 +108,9 @@ function AppRoutes() {
             <Route path="/account" element={<Account user={user} checkingSession={checking}
                 onSignOut={signOut} onSaveAddress={saveAddress} cartCount={cartCount}
                 savedItemCount={favorites.length} />} />
-            <Route path="/cart" element={<Navigate to="/shop" replace state={{ openCart: true }} />} />
+            <Route path="/cart" element={<Cart entries={cartEntries} status={cartStatus} onChangeQuantity={changeQuantity} />} />
+            <Route path="/checkout" element={<Checkout entries={cartEntries} products={availableProducts} loading={checking || loadingProducts}
+                status={cartStatus} user={user} onSaveAddress={saveAddress} />} />
             <Route path="/wishlist" element={<Wishlist products={availableProducts} {...catalogueActions} />} />
             <Route path="/help" element={<Help />} />
             <Route path="/contact" element={<Contact />} />
@@ -140,9 +120,9 @@ function AppRoutes() {
             <Route path="*" element={<NotFound />} />
         </Routes>
         <span className="sr-only" role="status">
-            {cartNotice && <span key={cartNotice.id}>{cartNotice.item.name} added to cart.</span>}
+            {notice && <span key={notice.id}>{notice.item.name} added to {notice.kind}.</span>}
         </span>
-        {cartNotice && <CartNotice key={cartNotice.id} item={cartNotice.item} quantity={cartNotice.quantity}
-            onDismiss={dismissCartNotice} onViewCart={showCart} />}
+        {notice && <ShoppingNotice key={notice.id} kind={notice.kind} item={notice.item} quantity={notice.quantity}
+            onDismiss={dismissNotice} onViewCart={showCart} />}
     </MainLayout>;
 }

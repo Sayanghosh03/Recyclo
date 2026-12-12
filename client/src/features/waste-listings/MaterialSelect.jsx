@@ -1,8 +1,8 @@
-const materials = ['Computers & Laptops', 'Mobile Devices', 'Electronic Components', 'Other Electronics'];
+export const wasteMaterials = ['Computers & Laptops', 'Mobile Devices', 'Electronic Components', 'Other Electronics'];
 
-export default function MaterialSelect({ className }) {
-    return <label className={className}>Item category<select name="material" defaultValue="" required>
+export default function MaterialSelect({ className, initialMaterial = '' }) {
+    return <label className={className}>Item category<select name="material" defaultValue={wasteMaterials.includes(initialMaterial) ? initialMaterial : ''} required>
         <option value="" disabled>Select an item category</option>
-        {materials.map(material => <option key={material}>{material}</option>)}
+        {wasteMaterials.map(material => <option key={material}>{material}</option>)}
     </select></label>;
 }

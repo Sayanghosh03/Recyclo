@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import RequestPage from '../features/waste-listings/RequestPage';
 import MaterialSelect from '../features/waste-listings/MaterialSelect';
 import impactMetrics from '../data/impactMetrics';
@@ -233,6 +233,8 @@ function WasteProcessingPanel() {
 }
 
 export default function SellWaste() {
+    const [params] = useSearchParams();
+    const quantity = Number(params.get('quantity'));
     const [photos, setPhotos] = useState([]);
     const [preparingPhotos, setPreparingPhotos] = useState(false);
     const [photoError, setPhotoError] = useState('');
@@ -269,7 +271,7 @@ export default function SellWaste() {
         <h2 id="sell-waste-form">Sell Your E-Waste – Submission Form</h2>
         <h3>Item details</h3>
         <p className="sell-waste-form-wide sell-waste-form-intro">Selling a working or repairable device? <Link className="text-button" to="/sell-electronics">Sell Electronics</Link></p>
-        <MaterialSelect className="sell-waste-form-field" />
+        <MaterialSelect className="sell-waste-form-field" initialMaterial={params.get('material')} />
         <label className="sell-waste-form-field">Product name<input name="productName" required maxLength={160} /></label>
         <label className="sell-waste-form-field">Brand and model (optional)<input name="brandModel" maxLength={160} /></label>
         <label className="sell-waste-form-field">Item condition<select name="deviceCondition" defaultValue="" required>
@@ -278,7 +280,8 @@ export default function SellWaste() {
             <option>Damaged</option>
             <option>Not Working</option>
         </select></label>
-        <label className="sell-waste-form-field">Quantity<input name="quantity" type="number" min="1" step="1" required /></label>
+        <label className="sell-waste-form-field">Quantity<input name="quantity" type="number" min="1" step="1"
+            defaultValue={Number.isSafeInteger(quantity) && quantity > 0 ? quantity : undefined} required /></label>
         <label className="sell-waste-form-wide sell-waste-photo-upload">Upload product photographs (optional, up to 3)
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple
                 disabled={photos.length >= 3 || preparingPhotos} onChange={selectPhotos} />

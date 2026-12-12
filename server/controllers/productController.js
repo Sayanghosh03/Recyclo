@@ -1,4 +1,6 @@
+import mongoose from 'mongoose';
 import Product from '../models/Product.js';
+import ProductMedia from '../models/ProductMedia.js';
 import ProductReview from '../models/ProductReview.js';
 import { catalogueProduct } from '../services/catalogueProducts.js';
 
@@ -21,4 +23,12 @@ export async function listProducts(req, res, next) {
     } catch (error) {
         next(error);
     }
+}
+
+export async function getProductMedia(req, res) {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) return res.sendStatus(404);
+    const image = await ProductMedia.findById(req.params.id);
+    if (!image) return res.sendStatus(404);
+    res.set({ 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' })
+        .type(image.type).send(image.bytes);
 }

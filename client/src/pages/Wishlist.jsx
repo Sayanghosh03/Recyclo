@@ -37,9 +37,9 @@ export default function Wishlist({ products, favorites, onFavorite, onAdd }) {
             <header className="wishlist-heading">
                 <span className="wishlist-heading-icon"><Icon name="heart" size={27} /></span>
                 <div>
-                    <h1>My Wishlist</h1>
-                    <p>Products you've saved for later. Pick up where you left off.</p>
+                    <h1>Your Wishlist</h1>
                 </div>
+                <div className="wishlist-heading-art" aria-hidden="true"><Icon name="sprout" size={39} /><Icon name="sprout" size={58} /></div>
             </header>
 
             <section className="wishlist-content" aria-label="Saved products">

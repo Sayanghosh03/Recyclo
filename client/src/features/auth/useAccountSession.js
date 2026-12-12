@@ -90,9 +90,9 @@ export default function useAccountSession() {
         setSession(sessionFromToken(null));
     }
 
-    async function saveAddress(address) {
+    async function saveAddress(details) {
         const { token } = session;
-        const result = await updateAddress(token, address);
+        const result = await updateAddress(token, details);
 
         setSession(current =>
             current.token === token
@@ -101,10 +101,14 @@ export default function useAccountSession() {
         );
     }
 
+    const accountId = session.user?.id;
+    const shoppingScope = accountId ? `account:${accountId}` : 'guest';
+
     return {
         token: session.token,
         user: session.user,
         checking: session.checking,
+        shoppingScope: session.checking || (session.user && !accountId) ? null : shoppingScope,
         signIn,
         signOut,
         saveAddress

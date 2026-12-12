@@ -5,15 +5,11 @@
 @import "../components/layout/footer.css";
 @import "../components/common/newsletter.css";
 @import "../components/marketplace/catalogue.css";
-@import "../components/home/offers.css";
 @import "../components/home/home-sections.css";
 @import "../components/home/home-faq.css";
 @import "../components/home/trusted-brands.css";
 @import "../components/home/home.css";
 @import "../components/home/home-banners.css";
-@import "../components/home/recovery-actions.css";
-@import "../components/home/home-footer-illustration.css";
-@import "../components/home/home-newsletter.css";
 @import "../pages/marketplace.css";
 @import "./motion.css";
 @import "./theme.css";

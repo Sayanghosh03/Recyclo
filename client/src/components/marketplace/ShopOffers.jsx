@@ -53,7 +53,7 @@ export default function ShopOffers({ offers }) {
 
     return <section className="shop-offers" id="shop-offers" aria-label="Shop offers"
         aria-roledescription="carousel" {...sectionProps}>
-        <div className="offers-track shop-offers-track" id="shop-offer-slide" {...trackProps}>
+        <div className="shop-offers-track" id="shop-offer-slide" {...trackProps}>
             <div className="offer-rail" {...railProps}>
                 {slides.map(({ department, item }, index) => (
                     <article key={index} className="shop-offer-panel" data-department={department.slug} role="group" aria-roledescription="slide"
@@ -72,7 +72,7 @@ export default function ShopOffers({ offers }) {
                 ))}
             </div>
         </div>
-        {count > 1 && <div className="offer-pagination shop-offer-dots" role="group" aria-label="Browse offers">
+        {count > 1 && <div className="shop-offer-dots" role="group" aria-label="Browse offers">
             {offers.map(({ department: group, item: offer }, position) => <button key={group.slug}
                 type="button" className="offer-dot" aria-label={`Show offer for ${offer.name}`}
                 aria-controls="shop-offer-slide" aria-current={position === activeIndex ? 'true' : undefined}

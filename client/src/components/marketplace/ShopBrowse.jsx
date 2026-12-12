@@ -122,7 +122,7 @@ export default function ShopBrowse({ department, visibleDepartments, products, .
                     </div>
                 </div>
                 {matched.length > 0 ? <MaterialGrid items={matched.slice(first, first + perPage)} {...actions}
-                    photoView="listing" list={list} tag={department?.tag} />
+                    photoView="listing" list={list} />
                     : <p className="shop-empty">Try a different category, search term, or price range.</p>}
                 {pageCount > 1 && <nav className="shop-pagination" aria-label="Catalogue pages">
                     <button type="button" disabled={page === 1} onClick={() => changePage(page - 1)}>Previous</button>

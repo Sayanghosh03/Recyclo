@@ -1,80 +1,23 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../components/common/Icon';
 import ProductGallery from '../components/marketplace/ProductGallery';
+import ProductInformation, { Specifications } from '../components/marketplace/ProductInformation';
+import { BulkPricing, PurchaseControls } from '../components/marketplace/ProductPurchase';
 import { ProductDelivery, ProductOffers, ProductOrderServices, useDeliveryPin } from '../components/marketplace/ProductOrderDetails';
 import ProductRecommendations from '../components/marketplace/ProductRecommendations';
 import ProductStory from '../components/marketplace/ProductStory';
-import ProductReviews, { useProductReviews } from '../components/marketplace/ProductReviews';
-import { bulkPriceFor, bulkPrices, formatBulkPrice, isBulkPriced } from '../features/products/bulkPricing';
+import { useProductReviews } from '../components/marketplace/ProductReviews';
+import { bulkPriceFor, formatBulkPrice, isBulkPriced } from '../features/products/bulkPricing';
 import { detailContent, productReviewKey } from '../features/products/productDetailContent';
-import { departments, productDiscount, shopDepartment, shopUrl } from '../features/products/shopCatalogue';
+import { departments, productBadge, productDiscount, shopDepartment, shopUrl } from '../features/products/shopCatalogue';
+import { formatPrice, formatQuantity } from '../features/products/productFormatting';
+import { openSection, useProductOverviewScroll } from '../features/products/productNavigation';
 import NotFound from './NotFound';
 import './product-details.css';
 import './product-order-layout.css';
 
-const formatPrice = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 }).format;
-const formatQuantity = new Intl.NumberFormat('en-IN').format;
 const contactForm = '/contact#support-contact-form';
-
-function useProductOverviewScroll() {
-    const overviewRef = useRef(null);
-
-    useLayoutEffect(() => {
-        const overview = overviewRef.current;
-        const grid = overview.parentElement;
-
-        function sizeOverview() {
-            const top = grid.getBoundingClientRect().top + window.scrollY;
-            overview.style.setProperty('--pd-overview-top', `${top}px`);
-        }
-
-        function scrollOverview(event) {
-            if (window.scrollY > 0 || !event.cancelable || event.ctrlKey || event.shiftKey ||
-                !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
-                event.target.closest('dialog, .pd-overview') || getComputedStyle(overview).overflowY !== 'auto') return;
-
-            const scale = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? overview.clientHeight : 1;
-            const delta = event.deltaY * scale;
-            const roomToScroll = element => delta > 0
-                ? element.scrollHeight - element.clientHeight - element.scrollTop > 1
-                : element.scrollTop > 0;
-            const thumbnails = event.target.closest('.pd-thumbnails');
-            if (!roomToScroll(overview) || (thumbnails && roomToScroll(thumbnails))) return;
-
-            event.preventDefault();
-            overview.scrollTop += delta;
-        }
-
-        sizeOverview();
-        const observer = new ResizeObserver(sizeOverview);
-        for (const element of [grid.previousElementSibling, document.getElementById('top'), document.getElementById('site-navigation')]) {
-            if (element) observer.observe(element);
-        }
-        window.addEventListener('resize', sizeOverview);
-        grid.addEventListener('wheel', scrollOverview, { passive: false });
-
-        return () => {
-            observer.disconnect();
-            window.removeEventListener('resize', sizeOverview);
-            grid.removeEventListener('wheel', scrollOverview);
-        };
-    }, []);
-
-    return overviewRef;
-}
-
-function openSection(id, scrollArea) {
-    const section = document.getElementById(id);
-    if (!section) return;
-    if (section instanceof HTMLDetailsElement) section.open = true;
-    (section.querySelector(':scope > summary') ?? section).focus({ preventScroll: true });
-    if (scrollArea?.clientHeight > 0 && getComputedStyle(scrollArea).overflowY === 'auto') {
-        scrollArea.scrollBy({ top: section.getBoundingClientRect().top - scrollArea.getBoundingClientRect().top });
-        return;
-    }
-    section.scrollIntoView({ block: 'start' });
-}
 
 function ProductBreadcrumb({ name, department, category }) {
     return <nav className="pd-breadcrumb" aria-label="Breadcrumb">
@@ -87,138 +30,9 @@ function ProductBreadcrumb({ name, department, category }) {
     </nav>;
 }
 
-function Specifications({ rows, compact = false }) {
-    return <dl className={`pd-specifications${compact ? ' pd-spec-compact' : ''}`}>
-        {rows.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-    </dl>;
-}
-
-function BulkPricing({ item, quantity }) {
-    return <section id="pd-bulk-pricing" className="pd-bulk-pricing" aria-labelledby="pd-bulk-title" tabIndex={-1}>
-        <h2 id="pd-bulk-title"><Icon name="boxes" size={17} /> Bulk Order – MOQ Discounts</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">Order quantity (kg)</th>
-                    <th scope="col">Price per kg (₹)</th>
-                    <th scope="col">You save</th>
-                    <th scope="col">Shipping</th>
-                </tr>
-            </thead>
-            <tbody>
-                {bulkPrices(item).map(({ minimum, maximum, unitPrice, savings }) => <tr key={minimum}
-                    data-selected={quantity >= minimum && quantity <= maximum}>
-                    <th scope="row">{formatQuantity(minimum)}{Number.isFinite(maximum) ? `–${formatQuantity(maximum)}` : '+'}</th>
-                    <td><strong>{formatBulkPrice(unitPrice)}</strong></td>
-                    <td className="pd-bulk-savings">{savings > 0 ? `${savings.toFixed(1)}%` : '–'}</td>
-                    <td><span className="pd-shipping-label" data-bulk={minimum > 1}>{minimum === 1 ? 'Standard' : 'Bulk'}</span></td>
-                </tr>)}
-            </tbody>
-        </table>
-    </section>;
-}
-
-function PurchaseControls({ item, inStock, byWeight, quantity, setQuantity, onAdd }) {
-    const max = Number.isFinite(item.stock) ? Math.floor(item.stock) : Number.MAX_SAFE_INTEGER;
-    const amount = Number(quantity);
-    const valid = Number.isSafeInteger(amount) && amount >= 1;
-    const buyable = inStock && valid && amount <= max;
-    const quantityLimit = byWeight ? 999_999_999_999_999 : max;
-    const canChangeQuantity = inStock || byWeight;
-    const unit = item.unit ?? 'kg';
-    const pricing = byWeight && valid ? bulkPriceFor(item, amount) : null;
-
-    function order(immediate) {
-        if (!buyable) return;
-        onAdd(item, amount, { openCart: immediate });
-    }
-
-    return <div className="pd-purchase">
-        <div className="pd-quantity">
-            <label htmlFor="pd-quantity">Quantity{unit !== 'each' ? ` (${unit})` : ''}</label>
-            <div className="pd-stepper">
-                <button type="button" aria-label="Decrease quantity" disabled={!canChangeQuantity || !valid || amount <= 1} onClick={() => setQuantity(String(amount - 1))}>−</button>
-                <input id="pd-quantity" value={quantity} inputMode="numeric" maxLength={15} disabled={!canChangeQuantity}
-                    aria-invalid={canChangeQuantity && !(byWeight ? valid : buyable)}
-                    onChange={event => setQuantity(event.target.value.replace(/\D/g, ''))}
-                    onBlur={() => setQuantity(String(Math.max(1, Math.min(quantityLimit, amount))))} />
-                <button type="button" aria-label="Increase quantity" disabled={!canChangeQuantity || !valid || amount >= quantityLimit} onClick={() => setQuantity(String(amount + 1))}>+</button>
-            </div>
-        </div>
-        <div className="pd-subtotal"><span>Total price</span>
-            <strong>{pricing ? formatBulkPrice(pricing.total) : buyable ? formatPrice(item.price * amount) : '—'}</strong>
-            {pricing && <small>{formatBulkPrice(pricing.unitPrice)} × {formatQuantity(amount)} kg</small>}
-        </div>
-        {byWeight && valid && !buyable && <p className="pd-bulk-stock" role="status">
-            {inStock && `Up to ${formatQuantity(max)} kg is available to buy now. `}Request a bulk quote for {formatQuantity(amount)} kg.
-        </p>}
-        <div className="pd-purchase-buttons">
-            <button className="pd-button pd-primary" type="button" disabled={!buyable} onClick={() => order(false)}>
-                <Icon name="cart" size={19} /> Add to Cart
-            </button>
-            <button className="pd-button pd-lime" type="button" disabled={!buyable} onClick={() => order(true)}>
-                <Icon name="bolt" size={19} /> Buy Now
-            </button>
-        </div>
-    </div>;
-}
-
-function Questions({ item, questions }) {
-    const [filter, setFilter] = useState('');
-    const query = filter.trim().toLowerCase();
-    const matches = questions.filter(([title, answer]) => `${title} ${answer}`.toLowerCase().includes(query));
-    return <div className="pd-questions">
-        <div><h2>Product questions & answers</h2>
-            <Link className="pd-button pd-outline" to={contactForm} state={{ message: `I have a question about ${item.name}:` }}>Ask a question <Icon name="arrow" size={16} /></Link></div>
-        <label className="pd-question-search"><Icon name="search" size={17} /><input type="search" aria-label="Search product questions"
-            value={filter} placeholder="Search questions and answers" onChange={event => setFilter(event.target.value)} /></label>
-        {matches.length ? matches.map(([title, answer]) => <details key={title}>
-            <summary>{title}<Icon name="down" size={16} /></summary><p>{answer}</p>
-        </details>) : <p role="status">No questions match your search.</p>}
-    </div>;
-}
-
-function ProductInformation({ item, content, department, feed }) {
-    const { count = 0 } = feed.result || {};
-    return <div className="pd-information">
-        <nav className="pd-detail-nav" aria-label="Product information">
-            <button type="button" onClick={() => openSection('pd-details')}>Product details</button>
-            <button type="button" onClick={() => openSection('pd-all-specifications')}>Specifications</button>
-            <button type="button" onClick={() => openSection('pd-reviews')}>Reviews{count > 0 && ` (${formatQuantity(count)})`}</button>
-            <button type="button" onClick={() => openSection('pd-questions')}>Q&A ({content.questions.length})</button>
-        </nav>
-        <section className="pd-info-card" id="pd-details" aria-labelledby="pd-details-title" tabIndex={-1}>
-            <h2 id="pd-details-title">Product details</h2>
-            <details className="pd-detail-item" open>
-                <summary>About this product <Icon name="down" size={18} /></summary>
-                <div className="pd-detail-copy"><p>{content.overview || content.theme.guide}</p></div>
-            </details>
-            <details className="pd-detail-item" id="pd-all-specifications">
-                <summary>All specifications <Icon name="down" size={18} /></summary>
-                <Specifications rows={content.rows} />
-            </details>
-            {department === 'refurbished' && <details className="pd-detail-item" id="pd-warranty">
-                <summary>Warranty & support <Icon name="down" size={18} /></summary>
-                <p>Confirm the coverage, service options and accessories for this device before ordering.</p>
-                <Link className="pd-text-button" to={contactForm} state={{ message: `Could you confirm the warranty coverage for ${item.name}?` }}>Ask about warranty <Icon name="arrow" size={16} /></Link>
-            </details>}
-            <details className="pd-detail-item" id="pd-quality">
-                <summary>{content.theme.qualityTitle} <Icon name="down" size={18} /></summary>
-                <p>{content.theme.quality}</p>
-                <Link className="pd-text-button" to="/process">Explore Recyclo’s process <Icon name="arrow" size={16} /></Link>
-            </details>
-        </section>
-        <section className="pd-info-card" id="pd-reviews" aria-labelledby="pd-reviews-title" tabIndex={-1}>
-            <ProductReviews item={item} feed={feed} />
-        </section>
-        <section className="pd-info-card" id="pd-questions" aria-label="Product questions and answers" tabIndex={-1}>
-            <Questions item={item} questions={content.questions} />
-        </section>
-    </div>;
-}
-
 function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPreview, bulkMaterials = [] }) {
     const productId = item.id ?? item._id;
+    const badge = productBadge(item);
     const department = shopDepartment(item);
     const group = departments.find(entry => entry.slug === department);
     const category = group?.categories.find(([, value]) => value === (item.type || item.category));
@@ -274,7 +88,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPrevi
                                     <span className="pd-rating-count">{formatQuantity(reviewCount)}</span></>
                                     : <span>Read or write a review</span>}
                             </button>
-                            {item.badge && <span className="pd-product-badge">{item.badge}</span>}
+                            {badge && <span className="pd-product-badge" data-bestseller={badge === 'Bestseller'}>{badge}</span>}
                             {item.sku && <span>SKU {item.sku}</span>}
                         </div>
                     </header>

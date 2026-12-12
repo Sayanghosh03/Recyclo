@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { CartEmpty, CartItems, CartSummary } from '../../features/cart/CartContent';
 import { priceCart } from '../../features/cart/cartPricing';
 import Icon from '../common/Icon';
@@ -84,6 +85,7 @@ export default function CartDrawer({ open, entries, status, onChangeQuantity, on
                 <button ref={closeButtonRef} className="cart-drawer-close" type="button" aria-label="Close cart" onClick={onClose}>
                     <Icon name="close" size={21} />
                 </button>
+                <Link className="cart-view-page" to="/cart" onClick={onClose}>Go to Cart</Link>
             </header>
             <div className="cart-drawer-body">
                 {entries.length ? <CartItems lines={pricing.lines} onChangeQuantity={onChangeQuantity} onNavigate={onClose} />

@@ -21,7 +21,7 @@ const commitments = [
 export default function About() {
     return <div className="about-page shell">
         <section className="about-banner about-cover" aria-labelledby="about-title" data-parallax="28">
-            <img className="about-banner-photo" src="/images/about/materials-recovery-cover.webp" alt=""
+            <img className="about-banner-photo" src="/images/about/circular-future-forest.webp" alt=""
                 width="2172" height="724" fetchPriority="high" />
             <div className="about-banner-copy">
                 <p className="about-eyebrow">Responsible recycling</p>

@@ -1,0 +1,14 @@
+.storefront-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    margin-block: .75rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+    background: var(--theme-tint);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+.storefront-notice svg { margin-top: .15rem; color: var(--accent); }
+.storefront-notice p { color: var(--muted); white-space: pre-line; }

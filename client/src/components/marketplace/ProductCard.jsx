@@ -1,28 +1,27 @@
 import { Link } from 'react-router-dom';
-import { availableToOrder, productDiscount, productPhoto, shopDepartment } from '../../features/products/shopCatalogue';
+import { availableToOrder, productBadge, productDiscount, productPhoto } from '../../features/products/shopCatalogue';
 import { displayRating } from '../../features/products/reviewPreview';
 import Icon from '../common/Icon';
 import './shop-product-card.css';
 
 const formatAmount = new Intl.NumberFormat('en-IN').format;
 
-export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index, photoView, tag, wishlistView = false }) {
+export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index, photoView, wishlistView = false }) {
     const id = item.id ?? item._id;
     const unit = item.unit || 'kg';
     const isDevice = item.category === 'Refurbished';
     const inStock = availableToOrder(item);
     const merchandising = Boolean(photoView);
     const productPath = `/products/${encodeURIComponent(id)}`;
-    const wishlistBadge = {
-        'raw-materials': 'Raw Material',
-        refurbished: 'Refurbished',
-        'recycled-products': 'Recycled Product',
-    }[shopDepartment(item)];
-    const badge = wishlistView ? wishlistBadge : merchandising && (item.badge || tag);
+    const badge = productBadge(item);
     const discount = merchandising ? productDiscount(item) : 0;
     const summary = displayRating(item);
     const photo = <img src={productPhoto(item, photoView)} alt=""
         loading={photoView === 'listing' && index < 4 ? 'eager' : 'lazy'} decoding="async" />;
+    const rating = <Link className="shop-card-rating" to={productPath + '#pd-reviews'}
+        aria-label={`${summary.rating.toFixed(1)} out of 5, ${summary.count} ${summary.count === 1 ? 'rating' : 'ratings'}`}>
+        <span aria-hidden="true">★</span> <b>{summary.rating.toFixed(1)}</b> <small>({formatAmount(summary.count)})</small>
+    </Link>;
 
     return <article className={`product${merchandising ? ' shop-product' : ''}${wishlistView ? ' wishlist-product' : ''}`}
         data-home-reveal style={{ '--reveal-delay': `${index % 4 * 55}ms` }}>
@@ -39,10 +38,9 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
         <div className="product-info">
             <h3><Link to={productPath}>{item.name}</Link></h3>
             {(wishlistView || !merchandising) && <p>{item.description}</p>}
-            <Link className="shop-card-rating" to={productPath + '#pd-reviews'}
-                aria-label={`${summary.rating.toFixed(1)} out of 5, ${summary.count} ${summary.count === 1 ? 'rating' : 'ratings'}`}>
-                <span aria-hidden="true">★</span> <b>{summary.rating.toFixed(1)}</b> <small>({formatAmount(summary.count)})</small>
-            </Link>
+            {wishlistView ? <div className="wishlist-product-meta">
+                {rating}<span><Icon name="bag" size={15} /> Sold by Recyclo</span>
+            </div> : rating}
             <div className="product-bottom">
                 <div className={merchandising ? 'shop-card-price' : undefined}>
                     <strong>₹{formatAmount(item.price)}{(!merchandising || unit !== 'each') && <small>/{unit}</small>}</strong>

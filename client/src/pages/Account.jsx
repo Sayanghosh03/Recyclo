@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import Icon from '../components/common/Icon';
+import DeliveryAddressFields, { getDeliveryAddress, readDeliveryAddress } from '../features/checkout/DeliveryAddressFields';
 import './account.css';
 
 function AddressForm({ address, onSave }) {
@@ -11,12 +12,12 @@ function AddressForm({ address, onSave }) {
     async function submit(event) {
         event.preventDefault();
         if (pending) return;
-        const addressValue = new FormData(event.currentTarget).get('address');
+        const addressValues = readDeliveryAddress(event.currentTarget);
         setPending(true);
         setError('');
         setSaved(false);
         try {
-            await onSave(addressValue);
+            await onSave(addressValues);
             setSaved(true);
         } catch (err) {
             setError(err.message);
@@ -26,11 +27,10 @@ function AddressForm({ address, onSave }) {
     }
 
     return <form className="account-address-form" onSubmit={submit}>
-        <label htmlFor="account-address">Delivery address</label>
-        <textarea id="account-address" name="address" autoComplete="street-address" rows={5} maxLength={500}
-            placeholder="Enter your delivery address" defaultValue={address} disabled={pending}
-            onChange={() => { setSaved(false); setError(''); }} />
-        <p className="account-form-hint">Use the address where you’d like your orders delivered.</p>
+        <fieldset className="account-address-fields" disabled={pending} onChange={() => { setSaved(false); setError(''); }}>
+            <legend className="sr-only">Delivery address</legend>
+            <DeliveryAddressFields address={address} />
+        </fieldset>
         <div className="account-form-actions">
             <button type="submit" className="account-primary-button" disabled={pending}>
                 {pending ? 'Saving address…' : saved ? 'Address saved' : 'Save address'}
@@ -60,7 +60,6 @@ export default function Account({ user, checkingSession, onSignOut, onSaveAddres
         return <Navigate to="/" replace state={{ authMode, accountView: params.get('view') }} />;
     }
 
-    const initials = user?.name?.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() || 'U';
     const accountType = user?.accountType === 'business' ? 'Business account' : 'Individual account';
 
     function signOut() {
@@ -136,9 +135,9 @@ export default function Account({ user, checkingSession, onSignOut, onSaveAddres
                             <div className="account-address-card">
                                 <div className="account-address-card-heading">
                                     <span className="account-card-icon"><Icon name="pin" size={19} /></span>
-                                    <div><h2>Saved address</h2><p>Used when our team confirms your order delivery.</p></div>
+                                    <div><h2>Saved address</h2><p>Automatically used at checkout.</p></div>
                                 </div>
-                                <AddressForm key={user?.id ?? user?.email} address={user?.address || ''} onSave={onSaveAddress} />
+                                <AddressForm key={user?.id ?? user?.email} address={getDeliveryAddress(user)} onSave={onSaveAddress} />
                             </div>
                         </section> : activeView === 'profile' || activeView === 'settings' ? (
                             <section className="account-content-panel" aria-labelledby="account-profile-title">

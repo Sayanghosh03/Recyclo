@@ -20,7 +20,7 @@ const featuredCount = 4;
 const showShopIntroduction = false;
 
 function ShopDepartment({ department, products, actions }) {
-    const { slug, title, description, banner, tag } = department;
+    const { slug, title, description, banner } = department;
     return <section className="shop-department" aria-labelledby={slug}>
         <div className="shop-department-cover">
             <img src={`/images/shop/${banner}.webp`} alt="" loading="lazy" />
@@ -35,7 +35,7 @@ function ShopDepartment({ department, products, actions }) {
                 <h3>Featured {title.toLowerCase()}</h3>
                 <Link to={shopUrl(slug)} aria-label={`View all ${title.toLowerCase()}`}>View all <Icon name="arrow" size={16} /></Link>
             </div>
-            <MaterialGrid items={products.slice(0, featuredCount)} {...actions} photoView="feature" tag={tag} />
+            <MaterialGrid items={products.slice(0, featuredCount)} {...actions} photoView="feature" />
         </div>
     </section>;
 }

@@ -5,6 +5,7 @@ import AuthDialog from '../../features/auth/AuthDialog';
 import { apiRequest } from '../../services/api';
 import encodePhoto from '../../utils/encodePhoto';
 import Icon from '../common/Icon';
+import StarRating from '../common/StarRating';
 import { ProductPhotoDialog } from './ProductGallery';
 import { previewReviewFeed } from '../../features/products/reviewPreview';
 import './product-reviews.css';
@@ -54,14 +55,27 @@ export function useProductReviews(productKey, item, forcePreview) {
         loading: !preview && loading, error: forcePreview ? '' : error, query, setQuery, updateVote, preview, forcePreview };
 }
 
-function ReviewComposer({ endpoint, onSave }) {
+function ReviewComposer({ endpoint, dialogRef, onSave }) {
     const { user, token, checking, signIn } = useAuth();
     const [showLogin, setShowLogin] = useState(false);
     const [pending, setPending] = useState(false);
     const [preparingPhotos, setPreparingPhotos] = useState(false);
     const [photos, setPhotos] = useState([]);
     const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
+    const [rating, setRating] = useState(0);
+    const resumeAfterSignIn = useRef(false);
+
+    useEffect(() => {
+        if (user && token && resumeAfterSignIn.current) {
+            resumeAfterSignIn.current = false;
+            dialogRef.current.showModal();
+        }
+    }, [dialogRef, token, user]);
+
+    function signInToReview() {
+        dialogRef.current.close();
+        setShowLogin(true);
+    }
 
     async function selectPhotos(event) {
         const files = [...event.currentTarget.files];
@@ -87,15 +101,16 @@ function ReviewComposer({ endpoint, onSave }) {
         if (pending || preparingPhotos) return;
         const form = event.currentTarget;
         const fields = Object.fromEntries(new FormData(form));
+        if (!rating) return;
         setPending(true);
-        setNotice('');
         setError('');
         try {
             await apiRequest(endpoint, { method: 'PUT', headers: { Authorization: `Bearer ${token}` },
-                body: JSON.stringify({ ...fields, stars: Number(fields.stars), photos }) });
+                body: JSON.stringify({ ...fields, stars: rating, photos }) });
             form.reset();
             setPhotos([]);
-            setNotice('Your review is published.');
+            setRating(0);
+            dialogRef.current.close();
             onSave();
         } catch (failure) {
             setError(failure.message);
@@ -104,33 +119,41 @@ function ReviewComposer({ endpoint, onSave }) {
         }
     }
 
-    return <div className="pd-review-form">
-        {user && token ? <form onSubmit={publish}>
-            <label>Rating<select name="stars" required defaultValue=""><option value="" disabled>Select a rating</option>
-                {[5, 4, 3, 2, 1].map(stars => <option key={stars} value={stars}>{stars} {stars === 1 ? 'star' : 'stars'}</option>)}
-            </select></label>
-            <label>Review title<input name="title" maxLength={100} required /></label>
-            <label>Your experience<textarea name="body" required minLength={10} maxLength={1500} rows={4} /></label>
-            <label>Photos <span className="pd-muted">(optional, up to 3)</span>
-                <input className="pd-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple
-                    disabled={photos.length >= 3 || preparingPhotos || pending} onChange={selectPhotos} />
-            </label>
-            {photos.length > 0 && <div className="pd-review-thumbnails">{photos.map((src, index) => <div key={src}>
-                <img src={src} alt={`Photo ${index + 1} to upload`} />
-                <button type="button" className="pd-round" aria-label={`Remove photo ${index + 1}`} disabled={pending}
-                    onClick={() => setPhotos(current => current.filter(value => value !== src))}><Icon name="close" size={14} /></button>
-            </div>)}</div>}
-            <button className="pd-button pd-primary" type="submit" disabled={pending || preparingPhotos}>
-                {pending ? 'Publishing…' : preparingPhotos ? 'Preparing photos…' : 'Publish review'}
-            </button>
-            {notice && <p role="status">{notice}</p>}
-        </form> : <><p>Sign in to share your experience and photos.</p>
-            <button className="pd-button pd-outline" type="button" disabled={checking} onClick={() => setShowLogin(true)}>Sign in to review</button>
-        </>}
-        {error && <p className="pd-form-error" role="alert">{error}</p>}
+    return <>
+        <dialog ref={dialogRef} id="pd-review-composer" className="pd-review-form" aria-labelledby="pd-review-dialog-title"
+            onCancel={event => { if (pending || preparingPhotos) event.preventDefault(); }}
+            onClick={event => { if (event.target === event.currentTarget && !pending && !preparingPhotos) event.currentTarget.close(); }}>
+            <div className="pd-review-panel">
+                <header className="pd-review-dialog-head">
+                    <div><h3 id="pd-review-dialog-title">Write a review</h3><p>Share your experience with this product.</p></div>
+                    <button className="pd-round" type="button" aria-label="Close review" disabled={pending || preparingPhotos}
+                        onClick={() => dialogRef.current.close()}><Icon name="close" size={19} /></button>
+                </header>
+                {user && token ? <form onSubmit={publish}>
+                    <StarRating name="stars" label="Rating (required)" value={rating} onChange={setRating} disabled={pending} />
+                    <label>Review title<input name="title" maxLength={100} required /></label>
+                    <label>Your experience<textarea name="body" required minLength={10} maxLength={1500} rows={4} /></label>
+                    <label><span>Photos <span className="pd-muted">(optional, up to 3)</span></span>
+                        <input className="pd-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple
+                            disabled={photos.length >= 3 || preparingPhotos || pending} onChange={selectPhotos} />
+                    </label>
+                    {photos.length > 0 && <div className="pd-review-thumbnails">{photos.map((src, index) => <div key={src}>
+                        <img src={src} alt={`Photo ${index + 1} to upload`} />
+                        <button type="button" className="pd-round" aria-label={`Remove photo ${index + 1}`} disabled={pending}
+                            onClick={() => setPhotos(current => current.filter(value => value !== src))}><Icon name="close" size={14} /></button>
+                    </div>)}</div>}
+                    <button className="pd-button pd-primary" type="submit" disabled={pending || preparingPhotos}>
+                        {pending ? 'Publishing…' : preparingPhotos ? 'Preparing photos…' : 'Publish review'}
+                    </button>
+                </form> : <><p>Sign in to share your experience and photos.</p>
+                    <button className="pd-button pd-outline" type="button" disabled={checking} onClick={signInToReview}>Sign in to review</button>
+                </>}
+                {error && <p className="pd-form-error" role="alert">{error}</p>}
+            </div>
+        </dialog>
         {!user && showLogin && <AuthDialog initialMode="login" onDismiss={() => setShowLogin(false)}
-            onSignIn={result => { signIn(result); setShowLogin(false); }} />}
-    </div>;
+            onSignIn={result => { resumeAfterSignIn.current = true; signIn(result); setShowLogin(false); }} />}
+    </>;
 }
 
 function ReviewEntry({ review, item, showPhoto, onVote, preview }) {
@@ -214,9 +237,10 @@ export default function ProductReviews({ item, feed }) {
     const { endpoint, result, loading, error, query, setQuery, updateVote, preview, forcePreview } = feed;
     const { token, user, signIn } = useAuth();
     const [photoIndex, setPhotoIndex] = useState(0);
-    const [composing, setComposing] = useState(false);
+    const [reviewNotice, setReviewNotice] = useState('');
     const [showLogin, setShowLogin] = useState(false);
     const dialogRef = useRef(null);
+    const composerRef = useRef(null);
     const listHeadingRef = useRef(null);
     const entries = result?.reviews || [];
     const photoGallery = [...new Set(result?.gallery || entries.flatMap(review => review.photos))];
@@ -274,15 +298,15 @@ export default function ProductReviews({ item, feed }) {
                     View product <Icon name="arrow" size={15} />
                 </Link> : <>
                     <h3>Review this product</h3>
-                    <button className="pd-button pd-outline" type="button" aria-expanded={composing} aria-controls="pd-review-composer"
-                        onClick={() => setComposing(value => !value)}>{composing ? 'Close review form' : 'Write a review'}</button>
+                    <button className="pd-button pd-outline" type="button" aria-haspopup="dialog" aria-controls="pd-review-composer"
+                        onClick={() => { setReviewNotice(''); composerRef.current.showModal(); }}>Write a review</button>
+                    <span className="pd-review-notice" role="status">{reviewNotice}</span>
                 </>}
             </div>
         </aside>
         <div className="pd-review-results" aria-busy={loading}>
-            <div id="pd-review-composer" hidden={!composing}>
-                <ReviewComposer endpoint={endpoint} onSave={() => filter({ stars: 0, photos: 0, sort: 'latest' })} />
-            </div>
+            {!forcePreview && <ReviewComposer endpoint={endpoint} dialogRef={composerRef}
+                onSave={() => { setReviewNotice('Your review is published.'); filter({ stars: 0, photos: 0, sort: 'latest' }); }} />}
             {error && <div className="pd-review-error"><p role="alert">{error}</p>
                 <button className="pd-button pd-outline" type="button" onClick={() => setQuery({ ...query })}>Retry</button></div>}
             {photoGallery.length > 0 && <ReviewPhotos photos={photoGallery} showPhoto={showPhoto} />}

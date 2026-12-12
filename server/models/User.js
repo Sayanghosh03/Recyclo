@@ -1,17 +1,3 @@
-/*import mongoose from 'mongoose';
-
-const userSchema = new mongoose.Schema({
-    name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    passwordHash: { type: String, required: true },
-    address: { type: String, trim: true, maxlength: 500, default: '' },
-    role: { type: String, enum: ['user', 'admin'], default: 'user' }
-}, { timestamps: true });
-
-export default mongoose.model('User', userSchema);
-*/
-
-
 import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema({
@@ -31,7 +17,7 @@ const userSchema = new mongoose.Schema({
 
     mobile: {
         type: String,
-        required: true,
+        required() { return this.role !== 'admin'; },
         unique: true,
         sparse: true,
         trim: true
@@ -39,8 +25,10 @@ const userSchema = new mongoose.Schema({
     
     passwordHash: {
         type: String,
-        required() { return !this.firebaseIdentity; },
+        required() { return !this.firebaseIdentity && !this.localAdmin; },
     },
+    localAdmin: { type: Boolean, default: false },
+    credentialVersion: { type: Number, default: 0 },
     firebaseIdentity: { type: String, unique: true, sparse: true },
 
     accountType: {
@@ -60,6 +48,13 @@ const userSchema = new mongoose.Schema({
         trim: true,
         maxlength: 500,
         default: ''
+    },
+
+    deliveryContact: {
+        name: String,
+        email: String,
+        phone: String,
+        pinCode: String,
     },
 
     role: {

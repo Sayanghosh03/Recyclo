@@ -1,10 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/common/Icon';
-import { useAuth } from '../context/AuthContext';
-import AuthDialog from '../features/auth/AuthDialog';
-import { formatBulkPrice } from '../features/products/bulkPricing';
-import { departments, productPhoto } from '../features/products/shopCatalogue';
+import { departments } from '../features/products/shopCatalogue';
 import { apiRequest } from '../services/api';
 import './admin-catalogue.css';
 
@@ -21,7 +18,6 @@ function draftFrom(item) {
         specifications: (item.specifications || []).map(({ label, value }) => label + ' = ' + value).join('\n'),
         bulkTiers: (item.bulkTiers || []).map(({ minimum, discountPercent }) => minimum + ' = ' + discountPercent).join('\n') };
 }
-
 function pairs(text) {
     return lines(text).map(line => {
         const divider = line.indexOf('=');
@@ -56,7 +52,7 @@ async function encodeImage(file) {
     } finally { bitmap.close(); }
 }
 
-function CatalogueEditor({ item, token, onSaved }) {
+export function CatalogueEditor({ item, token, onSaved }) {
     const [draft, setDraft] = useState(() => draftFrom(item));
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
@@ -161,73 +157,4 @@ function CatalogueEditor({ item, token, onSaved }) {
         {notice && <p role="status">{notice}</p>}
         <button className="admin-primary" type="submit" disabled={busy}>{busy ? 'Working…' : 'Save product'}</button>
     </form>;
-}
-
-export default function AdminCatalogue() {
-    const { user, token, checking, signIn } = useAuth();
-    const [login, setLogin] = useState(false);
-    const [items, setItems] = useState([]);
-    const [selected, setSelected] = useState(null);
-    const [filter, setFilter] = useState('');
-    const [group, setGroup] = useState('');
-    const [error, setError] = useState('');
-    const [loading, setLoading] = useState(false);
-    const [notice, setNotice] = useState('');
-    const [reload, setReload] = useState(0);
-    const isAdmin = Boolean(user?.role === 'admin' && token);
-
-    useEffect(() => {
-        if (!isAdmin) return;
-        const stop = new AbortController();
-        setLoading(true);
-        setError('');
-        apiRequest(endpoint, { headers: { Authorization: 'Bearer ' + token }, signal: stop.signal })
-            .then(({ products }) => { if (!stop.signal.aborted) setItems(products); })
-            .catch(failure => { if (!stop.signal.aborted) setError(failure.message); })
-            .finally(() => { if (!stop.signal.aborted) setLoading(false); });
-        return () => stop.abort();
-    }, [isAdmin, token, reload]);
-
-    function saved(product) {
-        setItems(current => current.some(item => item._id === product._id)
-            ? current.map(item => item._id === product._id ? product : item) : [product, ...current]);
-        setSelected(product._id);
-        setNotice(product.name + ' saved.');
-    }
-
-    if (!isAdmin) return <section className="shell admin-access">
-        <h1>Catalogue administration</h1>
-        <p>{checking ? 'Checking account…' : user ? 'An administrator account is required.' : 'Sign in with your administrator account.'}</p>
-        {!user && !checking && <button type="button" className="admin-primary" onClick={() => setLogin(true)}>Sign in</button>}
-        {login && <AuthDialog onDismiss={() => setLogin(false)} onSignIn={session => { signIn(session); setLogin(false); }} />}
-    </section>;
-
-    const visible = items.filter(item => (!group || item.department === group) &&
-        [item.name, item.sku, item.type].join(' ').toLowerCase().includes(filter.trim().toLowerCase()));
-    const product = items.find(item => item._id === selected);
-    return <section className="shell admin-catalogue">
-        <header><div><h1>Catalogue administration</h1><p>{items.length} products · {items.filter(item => item.active).length} published</p></div>
-            <button className="admin-primary" type="button" onClick={() => setSelected(null)}><Icon name="boxes" size={18} /> New product</button></header>
-        {error && <p className="admin-error" role="alert">{error}</p>}
-        {notice && <p role="status">{notice}</p>}
-        <div className="admin-workspace">
-            <aside className="admin-list">
-                <div className="admin-list-tools">
-                    <input aria-label="Find a catalogue product" type="search" placeholder="Search name, SKU or category" value={filter} onChange={event => setFilter(event.target.value)} />
-                    <select aria-label="Filter by department" value={group} onChange={event => setGroup(event.target.value)}>
-                        <option value="">All departments</option>{departments.map(entry => <option key={entry.slug} value={entry.slug}>{entry.title}</option>)}
-                    </select>
-                    <button type="button" disabled={loading} onClick={() => setReload(value => value + 1)}>Refresh</button>
-                </div>
-                {loading && <p role="status">Loading catalogue…</p>}
-                {!loading && visible.length === 0 && <p>There are no matching products.</p>}
-                <ul>{visible.map(item => <li key={item._id}><button type="button" aria-pressed={selected === item._id} onClick={() => setSelected(item._id)}>
-                    {item.image && <img src={productPhoto(item, 'listing')} alt="" loading="lazy" />}
-                    <span><strong>{item.name}</strong><small>{formatBulkPrice(item.price)} · {item.stock} in stock</small></span>
-                    <small className="admin-status" data-active={item.active}>{item.active ? 'Published' : 'Hidden'}</small>
-                </button></li>)}</ul>
-            </aside>
-            <CatalogueEditor key={product ? product._id + product.updatedAt : 'new'} item={product} token={token} onSaved={saved} />
-        </div>
-    </section>;
 }

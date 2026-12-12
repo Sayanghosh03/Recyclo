@@ -12,10 +12,10 @@ export function fetchProfile(token, signal) {
     return apiRequest('/auth/me', { signal, headers: { Authorization: 'Bearer ' + token } });
 }
 
-export function updateAddress(token, address) {
+export function updateAddress(token, details) {
     return apiRequest('/auth/address', {
         method: 'PUT',
         headers: { Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ address }),
+        body: JSON.stringify(details),
     });
 }

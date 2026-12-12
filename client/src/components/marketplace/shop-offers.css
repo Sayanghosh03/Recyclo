@@ -1,6 +1,16 @@
 .shop-offers-track {
     border-radius: var(--media-radius);
+    overflow: clip;
+    touch-action: pan-y pinch-zoom;
 }
+
+.offer-rail {
+    display: flex;
+    transform: translateX(calc(var(--offer-position) * -100%));
+    transition: transform var(--offer-duration) cubic-bezier(.22, .75, .25, 1);
+}
+
+.offer-rail[data-instant="true"] { transition: none; }
 
 .shop-offer-panel {
     --offer-start: #1e6258;
@@ -90,7 +100,17 @@
     background: #f8f9fb;
 }
 
-.shop-offer-banks .offer-bank-logos img {
+.offer-bank-logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .3rem clamp(.375rem, 1.1vw, .8rem);
+}
+
+.offer-bank-logos img {
+    height: 1rem;
+    max-width: 4.25rem;
+    object-fit: contain;
     width: clamp(2.35rem, 13vw, 4.1rem);
 }
 
@@ -133,21 +153,35 @@
 }
 
 .shop-offer-dots {
-    margin-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .shop-offer-dots .offer-dot {
+    display: grid;
+    place-items: center;
     width: 2.2rem;
     height: 2.2rem;
+    padding: 0;
 }
 
 .shop-offer-dots .offer-dot::before {
     width: .57rem;
     height: .57rem;
+    border-radius: 999px;
+    background: var(--theme-field-border);
+    transition: width .2s ease, background .2s ease;
+    content: "";
 }
 
 .shop-offer-dots .offer-dot[aria-current="true"]::before {
     width: 1.2rem;
+    background: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .offer-rail, .shop-offer-dots .offer-dot::before { transition: none; }
 }
 
 .shop-offer-spotlight {

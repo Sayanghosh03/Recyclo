@@ -1,42 +1,41 @@
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import BusinessBanner from '../components/home/BusinessBanner';
 import FeaturedProducts from '../components/home/FeaturedProducts';
 import Hero from '../components/home/Hero';
 import HomeFaq from '../components/home/HomeFaq';
-import HomeFooterIllustration from '../components/home/HomeFooterIllustration';
-import HomeNewsletter from '../components/home/HomeNewsletter';
-import HomeSections from '../components/home/HomeSections';
-import OffersCarousel from '../components/home/OffersCarousel';
-import RecoveryActions from '../components/home/RecoveryActions';
+import HomeFeedback from '../components/home/HomeFeedback';
+import { HomeAboutBanner, HomeCategories, HomeInsights, HomeOffers } from '../components/home/HomeHighlights';
+import { CustomerReviews, WhyRecyclo } from '../components/home/HomeSections';
 import SellBanner from '../components/home/SellBanner';
 import TrustedBrands from '../components/home/TrustedBrands';
 import { filterCatalogue } from '../features/products/catalogue';
 import useSectionReveal from '../hooks/useSectionReveal';
+import '../components/home/home-reference.css';
 
-export default function Home({ products, accountType = 'individual', onOpenCart, ...actions }) {
+export default function Home({ products, accountType = 'individual', ...actions }) {
     const [params] = useSearchParams();
     const navigate = useNavigate();
+    const { hash } = useLocation();
     const query = params.get('q') || '';
     const category = params.get('category') || '';
     const homeRef = useSectionReveal(products, params.toString());
-    const results = filterCatalogue(products, query, category, accountType);
+    const showCatalogue = query || category || hash === '#refurbished-materials';
 
     return <div className="home-page" ref={homeRef}>
-        <div className="shell">
-            <Hero />
-            <OffersCarousel products={products} />
-            <FeaturedProducts {...results} {...actions} category={category} query={query}
-                featured onClear={() => navigate('/#materials')} />
+        <Hero />
+        <div className="shell home-reference-sections">
+            {showCatalogue && <FeaturedProducts {...filterCatalogue(products, query, category, accountType)} {...actions}
+                category={category} query={query} featured onClear={() => navigate('/#materials')} />}
+            <HomeOffers />
             <BusinessBanner />
             <SellBanner />
-            <HomeSections />
+            {!showCatalogue && <HomeCategories />}
+            <WhyRecyclo />
+            <CustomerReviews />
+            <TrustedBrands />
+            <HomeInsights />
+            <HomeAboutBanner />
+            <div className="home-reference-feedback"><HomeFeedback /><HomeFaq /></div>
         </div>
-        <TrustedBrands />
-        <div className="shell home-end">
-            <RecoveryActions />
-            <HomeFaq />
-        </div>
-        <HomeNewsletter onOpenCart={onOpenCart} />
-        <HomeFooterIllustration />
     </div>;
 }

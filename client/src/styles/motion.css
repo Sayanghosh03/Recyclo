@@ -61,16 +61,6 @@
     border-color: #f8c5a095;
 }
 
-.home-hero::before {
-    content: "";
-    position: absolute;
-    inset: .65rem;
-    z-index: 1;
-    pointer-events: none;
-    border: 1px solid #f1e5db3b;
-    border-radius: calc(var(--media-radius) - .45rem);
-}
-
 .depth-media {
     overflow: hidden;
     border-radius: var(--media-radius);
@@ -80,10 +70,6 @@
     display: block;
     width: 100%;
     object-fit: cover;
-}
-
-.offer-media {
-    overflow: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -101,22 +87,6 @@
         transition-duration: 0s;
     }
 
-    .home-parallax-image {
-        transform: perspective(1300px)
-            translate3d(0, var(--parallax-offset, 0px), calc(var(--depth-progress, 0) * 25px))
-            rotateX(calc(var(--depth-progress, 0) * 3deg)) scale(1.036);
-    }
-
-    .home-hero > .home-parallax-image {
-        transform: perspective(1450px)
-            translate3d(0, var(--parallax-offset, 0px), calc(var(--depth-progress, 0) * 61px))
-            rotateX(calc(var(--depth-progress, 0) * 5deg)) scale(1.064);
-    }
-
-    .home-hero-copy {
-        transform: translateY(calc(var(--parallax-offset, 0px) * -.2));
-    }
-
     .page-hero-depth {
         transform: perspective(1100px)
             translate3d(0, calc(-50% + var(--parallax-offset, 0px)), calc(var(--depth-progress, 0) * 48px))
@@ -124,8 +94,7 @@
     }
 
     .depth-media img,
-    .product-image:not(.product-image-device) img,
-    .offer-image {
+    .product-image:not(.product-image-device) img {
         transform: perspective(850px)
             translate3d(0, calc(var(--parallax-offset, 0px) * .42), calc(var(--depth-progress, 0) * 13px))
             rotateX(calc(var(--depth-progress, 0) * 2.75deg)) scale(var(--depth-image-scale, 1.14));

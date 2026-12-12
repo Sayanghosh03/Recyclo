@@ -1,0 +1,315 @@
+import { useEffect, useId, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Icon from '../../components/common/Icon';
+import { productPhoto } from '../../features/products/shopCatalogue';
+import { activityTypes, adminRequest, adminSections, dayKey, exportCsv, formatDate, money, number, paymentName, statuses } from './adminData';
+import { previewOverview } from './adminPreview';
+import { AdminButton, Card, CardLink, DataTable, EmptyState, SectionHeader, SelectField, useAdminData } from './AdminUI';
+
+const colors = ['#1d9e33', '#efcf35', '#4fa5ec', '#ee757f', '#9ba7b0'];
+const orderLabels = [['completed', 'Completed'], ['under_review', 'Processing'], ['confirmed', 'Shipped'], ['cancelled', 'Cancelled'], ['submitted', 'Pending']];
+const ranges = [['7', 'Last 7 Days'], ['30', 'Last 30 Days'], ['90', 'Last 90 Days']];
+const blank = { orderGroups: [], revenue: [], chart: [], orderChart: [], latest: [], activity: [], stock: [], top: [], customers: [], weights: {}, counts: [] };
+const revenueColumns = [['Date', row => row._id], ['Captured revenue (INR)', row => row.total / 100]];
+const reportColumns = [...revenueColumns, ['Orders', row => row.orders]];
+const bulkColumns = [
+    ...adminSections.bulk.columns.filter(([label]) => !['Quote', 'Date'].includes(label))
+        .map(([label, ...column]) => [{
+            'Company / Organization': 'Organization', 'Materials / Volume': 'Materials & volume',
+        }[label] || label, ...column]),
+    ['Pickup Date', row => formatDate(row.preferredDate)],
+];
+const paymentColumns = [
+    ['Order ID', row => row.reference], ['Method', row => paymentName(row.order?.paymentMethod)],
+    ['Amount', row => money(row.order?.totalPaise)], ['Status', () => 'Paid', 'status'],
+];
+const stockColumns = [['Product', row => <><PreviewThumbnail item={row} />{row.name}</>, 'custom'],
+    ['Stock', row => <b className="ops-stock-count">{number(row.stock)} {row.unit === 'each' ? 'units' : 'kg'}</b>, 'custom']];
+const salesColumns = [['Product', row => <><PreviewThumbnail item={row} />{row.name}</>, 'custom'],
+    ['Sold', row => number(row.sold) + (row.unit === 'kg' ? ' kg' : '')], ['Revenue', row => money(row.totalPaise)]];
+const metricColors = { green: '#33a852', lime: '#62b84d', blue: '#4198e5', purple: '#a677da', amber: '#e5a031', red: '#ea5b61' };
+
+function smoothLine(points) {
+    return points.map(([x, y], index) => {
+        if (!index) return 'M' + x + ',' + y;
+        const [previousX, previousY] = points[index - 1];
+        const mid = (previousX + x) / 2;
+        return 'C' + mid + ',' + previousY + ' ' + mid + ',' + y + ' ' + x + ',' + y;
+    }).join(' ');
+}
+
+function Sparkline({ values, color }) {
+    const id = useId();
+    const peak = Math.max(...values, 1);
+    const points = values.map((value, index) => [index * 100 / (values.length - 1), 42 - value * 35 / peak]);
+    const line = smoothLine(points);
+    return <svg className="ops-sparkline" viewBox="0 0 100 44" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id={id} x2="0" y2="1"><stop stopColor={color} stopOpacity=".39" /><stop offset="100%" stopColor={color} stopOpacity=".05" /></linearGradient></defs>
+        <path d={line + ' L100,44 L0,44 Z'} fill={'url(#' + id + ')'} />
+        <path d={line} fill="none" stroke={color} strokeWidth="1.3" vectorEffect="non-scaling-stroke" />
+    </svg>;
+}
+
+function Change({ value }) {
+    if (value == null) return null;
+    return <span className="ops-change" data-down={value < 0}>{value < 0 ? '↓' : '↑'} {value >= 0 ? '+' : '−'}{Math.abs(value).toFixed(1)}%</span>;
+}
+const changeFrom = (current, previous) => previous > 0 ? (current - previous) * 100 / previous : null;
+
+export function Metrics({ metrics, preview }) {
+    return <div className="ops-metrics">{metrics.map(([label, value, change, icon, tone, series], index) =>
+        <article className="ops-metric" data-tone={tone} key={label}>
+            <span className="ops-metric-icon"><Icon name={icon} size={25} /></span>
+            <div><h2>{label}</h2><strong>{value}</strong><Change value={change} /></div>
+            {series?.length > 1 ? <Sparkline values={series} color={metricColors[tone]} />
+                : preview && <Sparkline values={change < 0 ? [21, 27, 15, 18, 13, 14, 8] : [3, 10, 8 + index, 7, 19, 15 + index, 25]} color={metricColors[tone]} />}
+        </article>)}</div>;
+}
+
+function graphRows(data, preview) {
+    if (!data.start) return [];
+    if (preview) return data.chart.map(row => ({ ...row, orders: data.orderChart.find(item => item._id === row._id)?.count || 0 }));
+    const source = new Map(data.chart.map(row => [row._id, row.total]));
+    const orders = new Map((data.orderChart || []).map(row => [row._id, row.count]));
+    const interval = Math.max(1, Math.ceil(data.days / 8));
+    const dates = Array.from({ length: data.days + 1 }, (_, index) => dayKey(+new Date(data.start) + index * 86400000));
+    return Array.from({ length: Math.ceil(dates.length / interval) }, (_, index) => {
+        const days = dates.slice(index * interval, (index + 1) * interval);
+        return { _id: days[days.length - 1], total: days.reduce((sum, date) => sum + (source.get(date) || 0), 0),
+            orders: days.reduce((sum, date) => sum + (orders.get(date) || 0), 0) };
+    });
+}
+
+function RevenueChart({ rows, mode }) {
+    const id = useId();
+    if (!rows.length) return <EmptyState title="No revenue yet" />;
+    const amounts = rows.map(row => row.total / 100);
+    const max = Math.max(...amounts, 0);
+    const magnitude = Math.pow(10, Math.floor(Math.log10(Math.max(max / 4, 1))));
+    const step = Math.ceil(Math.max(max, 5) / (magnitude * 5)) * magnitude;
+    const ticks = Array.from({ length: 6 }, (_, index) => (5 - index) * step);
+    const positions = amounts.map((amount, index) => [6 + index * 488 / Math.max(1, amounts.length - 1), 135 - amount * 130 / ticks[0]]);
+    const line = smoothLine(positions);
+    const orderStep = Math.max(1, Math.ceil(Math.max(...rows.map(row => row.orders), 0) / 5));
+    const orderPositions = positions.map(([x], index) => [x, 135 - rows[index].orders * 130 / (orderStep * 5)]);
+    const label = n => n >= 100000 ? (n / 100000).toLocaleString('en-IN') + 'L' : n >= 1000 ? (n / 1000).toLocaleString('en-IN') + 'K' : n;
+    return <div className="ops-graph" data-combined={mode === 'combined'} role="img" aria-label={mode === 'combined' ? 'Captured revenue and order count by date' : 'Captured revenue by date'}>
+        <div className="ops-graph-axis">{ticks.map(tick => <span key={tick}>{label(tick)}</span>)}</div>
+        <div className="ops-graph-plot">
+            <svg viewBox="0 0 500 136" preserveAspectRatio="none" aria-hidden="true">
+                <defs><linearGradient id={id} x2="0" y2="1"><stop stopColor="#36ba58" stopOpacity=".58" /><stop offset="100%" stopColor="#8ada99" stopOpacity=".10" /></linearGradient></defs>
+                {ticks.map((tick, index) => <path key={tick} d={'M0 ' + (5 + index * 26) + ' H500'} stroke="#e5ebed" fill="none" vectorEffect="non-scaling-stroke" />)}
+                {mode === 'bars' || mode === 'combined' ? positions.map(([x, y], index) => <rect key={index} x={Math.min(482, Math.max(0, x - 11))} y={y} width="18" height={135 - y} rx="3" fill="#38ad56">
+                    <title>{money(rows[index].total)} captured</title></rect>)
+                    : <><path d={line + ' L494,135 L6,135 Z'} fill={'url(#' + id + ')'} /><path d={line} fill="none" stroke="#078317" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+                        {positions.map(([x, y], index) => <circle key={index} cx={x} cy={y} r="3" stroke="#087d1a" strokeWidth="2" fill="#fff" vectorEffect="non-scaling-stroke">
+                            <title>{formatDate(rows[index]._id)} · {money(rows[index].total)}</title></circle>)}</>}
+                {mode === 'combined' && <><path d={smoothLine(orderPositions)} fill="none" stroke="#eb800e" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+                    {orderPositions.map(([x, y], index) => <circle key={index} cx={x} cy={y} r="3" fill="#eb800e"><title>{rows[index].orders} orders</title></circle>)}</>}
+            </svg>
+            <div className="ops-graph-dates" style={{ '--ops-date-count': rows.length }}>
+                {rows.map(row => <span key={row._id}>{formatDate(row._id)}</span>)}
+            </div>
+        </div>
+        {mode === 'combined' && <div className="ops-graph-axis ops-graph-right">{ticks.map((tick, index) => <span key={tick}>{(5 - index) * orderStep}</span>)}</div>}
+    </div>;
+}
+
+function Breakdown({ entries, total, label }) {
+    let start = 0;
+    const segments = entries.map(([, count, color]) => {
+        const previous = start;
+        start += total ? count * 100 / total : 0;
+        return color + ' ' + previous + '% ' + start + '%';
+    });
+    return <div className="ops-breakdown">
+        <div className="ops-ring" style={{ background: total ? 'conic-gradient(' + segments.join(',') + ')' : '#e6eee8' }}>
+            <div><strong>{number(total)}</strong><span>{label}</span></div>
+        </div>
+        <ul>{entries.map(([name, count, color]) => <li key={name}>
+            <i style={{ background: color }} /><span>{name}</span><div><b>{(total ? count * 100 / total : 0).toFixed(1)}%</b><small>({number(count)})</small></div>
+        </li>)}</ul>
+    </div>;
+}
+
+function PreviewThumbnail({ item }) {
+    return <span className="ops-thumb">{item.image ? <img src={productPhoto(item, 'listing')} alt="" /> : <Icon name="package" size={23} />}</span>;
+}
+
+function Impact({ data }) {
+    const weight = Object.values(data.weights).reduce((sum, value) => sum + value, 0);
+    const entries = [
+        ['recycle', data.impact?.[0] ?? weight, 'Waste Collected'],
+        ['layers', data.impact?.[1], 'Materials Recovered'],
+        ['leaf', data.impact?.[2], 'CO₂ Emissions Avoided'],
+    ];
+    return <section className="ops-impact ops-card">
+        <div className="ops-impact-title"><Icon name="leaf" size={46} /><div><h2>Recycling Impact</h2><p>(Last {data.days || 30} Days)</p></div></div>
+        {entries.map(([icon, count, label]) => <div className="ops-impact-stat" key={label}>
+            <Icon name={icon} size={37} /><div><strong>{count == null ? '—' : number(count)} {count != null && <small>kg</small>}</strong><span>{label}</span></div>
+        </div>)}
+        <img src="/images/admin/impact-globe.png" alt="" />
+    </section>;
+}
+
+function PickupSummary({ token, preview, to }) {
+    const today = dayKey(new Date());
+    const [month, setMonth] = useState(today.slice(0, 7));
+    const result = useAdminData(token, preview ? null : 'pickup-calendar?month=' + month);
+    const [year, numberOfMonth] = month.split('-').map(Number);
+    const first = new Date(Date.UTC(year, numberOfMonth - 1, 1));
+    const lastDay = new Date(Date.UTC(year, numberOfMonth, 0)).getUTCDate();
+    const exampleDays = [1, 5, 8, 12, 14, 19, 22, 25, 27];
+    const dateKeys = new Set(preview ? exampleDays.map(day => month + '-' + String(day).padStart(2, '0')) : result.data?.days.map(row => row._id));
+    const totals = preview ? { confirmed: 132, under_review: 28, completed: 26 } : result.data?.totals;
+    const total = totals && Object.values(totals).reduce((sum, count) => sum + count, 0);
+
+    function step(direction) {
+        setMonth(dayKey(new Date(Date.UTC(year, numberOfMonth - 1 + direction, 1))).slice(0, 7));
+    }
+
+    return <Card title="Pickup Calendar Summary" icon="calendar" className="ops-pickup-summary" action={
+        <div className="ops-pickup-month">
+            <button type="button" aria-label="Previous pickup month" onClick={() => step(-1)}><Icon name="left" size={15} /></button>
+            <time dateTime={month}>{formatDate(first, { month: 'short', year: 'numeric' })}</time>
+            <button type="button" aria-label="Next pickup month" onClick={() => step(1)}><Icon name="chevronRight" size={15} /></button>
+        </div>}>
+        {result.error && <p className="ops-error" role="alert">{result.error}</p>}
+        <div className="ops-pickup-body" aria-busy={result.loading}>
+            <div className="ops-pickup-grid" aria-label="Pickup dates">
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => <small key={day}>{day}</small>)}
+                {Array.from({ length: first.getUTCDay() }, (_, index) => <span key={'blank-' + index} />)}
+                {Array.from({ length: lastDay }, (_, index) => {
+                    const code = month + '-' + String(index + 1).padStart(2, '0');
+                    return <Link key={code} to={to('pickups?date=' + code)} aria-label={formatDate(code) + (dateKeys.has(code) ? ', pickups scheduled' : '')}
+                        aria-current={code === today ? 'date' : undefined} data-booked={dateKeys.has(code)}>{index + 1}</Link>;
+                })}
+            </div>
+            <ul>
+                {[
+                    ['truck', 'Total Pickups', total, 'neutral'], ['calendar', 'Scheduled', totals?.confirmed, 'blue'],
+                    ['activity', 'In Progress', totals?.under_review, 'amber'], ['checkCircle', 'Completed', totals?.completed, 'green'],
+                    ...(totals?.submitted ? [['hourglass', 'Pending', totals.submitted, 'neutral']] : []),
+                ].map(([icon, label, count, tone]) => <li key={label} data-tone={tone}>
+                    <Icon name={icon} size={16} /><span>{label}</span><b>{count == null ? '—' : number(count)}</b>
+                </li>)}
+            </ul>
+        </div>
+    </Card>;
+}
+
+function OverviewTable({ title, icon, href, rows, columns, empty, className = '' }) {
+    return <Card title={title} icon={icon} action={<CardLink to={href} />} className={className}>
+        {rows.length ? <DataTable rows={rows} columns={columns} compact /> : <EmptyState title={empty} />}
+    </Card>;
+}
+
+export default function AdminDashboard({ token, preview, to, settings, reports = false }) {
+    const [days, setDays] = useState('30');
+    const [data, setData] = useState(blank);
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(!preview);
+    const [mode, setMode] = useState('line');
+    useEffect(() => {
+        if (preview) return;
+        const controller = new AbortController();
+        setLoading(true);
+        setError('');
+        adminRequest(token, 'overview?days=' + days, { signal: controller.signal })
+            .then(result => { if (!controller.signal.aborted) setData(result); })
+            .catch(error => { if (!controller.signal.aborted) setError(error.message); })
+            .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+        return () => controller.abort();
+    }, [days, preview, token]);
+    const dashboard = preview ? previewOverview(Number(days)) : data;
+    const current = status => dashboard.orderGroups.filter(row => row._id.current && (!status || row._id.status === status)).reduce((sum, row) => sum + row.count, 0);
+    const previous = status => dashboard.orderGroups.filter(row => !row._id.current && (!status || row._id.status === status)).reduce((sum, row) => sum + row.count, 0);
+    const revenue = dashboard.revenue.find(row => row._id)?.total || 0;
+    const change = changeFrom(revenue, dashboard.revenue.find(row => !row._id)?.total);
+    const customers = dashboard.customers.find(row => row._id)?.count || 0;
+    const counts = key => dashboard.counts.find(row => row._id === key)?.count || 0;
+    const sold = unit => dashboard.soldByUnit?.find(row => row._id === unit)?.count || 0;
+    const today = dayKey(dashboard.end || new Date());
+    const ordersToday = dashboard.orderChart.find(row => row._id === today)?.count || 0;
+    const trend = graphRows(dashboard, preview);
+    const metrics = reports ? [
+        ['Total Revenue', money(revenue), change, 'rupee', 'blue', trend.map(row => row.total)],
+        ['Total Orders', number(current()), changeFrom(current(), previous()), 'cart', 'green'],
+        ['Sell Waste Requests', number(counts('valuation')), null, 'recycle', 'lime'],
+        ['B2B Enquiries', number(counts('quotation')), null, 'truck', 'purple'],
+    ] : [
+        ['Total Revenue', money(revenue), change, 'coil', 'green', trend.map(row => row.total)],
+        ['Orders Today', number(ordersToday), preview ? 12.7 : null, 'cart', 'green'],
+        ['Pickup Requests', number(counts('pickup')), dashboard.pickupChange, 'truck', 'lime'],
+        [preview ? 'Active Users' : 'New Customers', number(customers), changeFrom(customers, dashboard.customers.find(row => !row._id)?.count), 'users', 'green'],
+        ['Materials Sold', number(sold('kg')) + ' kg', preview ? 21.2 : null, 'layers', 'green'],
+        [preview ? 'Refurbished Device Sales' : 'Units Sold', number(sold('each')) + ' units', preview ? 15.9 : null, 'laptop', 'green'],
+        ['Open Support Tickets', number(dashboard.openTickets), preview ? -27.3 : null, 'headset', preview ? 'red' : 'green'],
+        preview ? ['Pending Payouts', money(dashboard.pendingPayouts), null, 'paymentCard', 'amber']
+            : ['Total Orders', number(current()), changeFrom(current(), previous()), 'paymentCard', 'amber'],
+    ];
+    const statusEntries = orderLabels.map(([key, label], index) => [label, current(key), colors[index]]);
+    const materialEntries = Object.entries(dashboard.weights).sort((a, b) => b[1] - a[1])
+        .map(([name, count], index) => [name, count, colors[index % colors.length]]);
+    const dateOptions = ranges.map(([value, label]) => [value, value === days && dashboard.start ? label + ' (' + formatDate(dashboard.start) + ' – ' + formatDate(dashboard.end, { day: 'numeric', month: 'short', year: 'numeric' }) + ')' : label]);
+    const orderColumns = adminSections.orders.columns.filter(([title]) => !['Date', 'Approval'].includes(title));
+    const download = () => exportCsv((preview ? 'recyclo-illustrative-' : 'recyclo-') + (reports ? 'report' : 'revenue'),
+        reports ? reportColumns : revenueColumns, trend);
+    const revenuePanel = <Card title={reports ? 'Revenue & Orders' : 'Revenue Trend'} icon="chart" className="ops-revenue"
+        action={reports ? <div className="ops-report-legend"><span>Revenue (₹)</span><span>Orders</span></div>
+            : <SelectField label="Revenue chart type" value={mode} onChange={setMode} options={[[ 'line', 'Revenue' ], ['bars', 'Revenue bars']]} />}>
+        <div className="ops-revenue-summary"><strong>{money(revenue)}</strong>{change != null && <span><Change value={change} /> from previous {days} days</span>}</div>
+        <RevenueChart rows={trend} mode={reports ? 'combined' : mode} />
+    </Card>;
+    return <div className={'ops-dashboard' + (reports ? ' ops-reports' : ' ops-executive')}>
+        <SectionHeader title={reports ? 'Analytics / Reports' : 'Executive Overview'}
+            description={reports ? 'Track platform performance, operations, and sustainability impact.' : 'Recyclo Admin Dashboard · E-waste Recycling & Refurbished Marketplace'}>
+            <SelectField label="Reporting period" value={days} onChange={setDays} options={dateOptions} icon="calendar" />
+            {reports && <AdminButton icon="download" kind="orange" disabled={loading} onClick={download}>Export Report</AdminButton>}
+        </SectionHeader>
+        {error && <p className="ops-error" role="alert">{error}</p>}
+        {loading && !data.start && <p className="ops-loading" role="status">Loading dashboard…</p>}
+        <Metrics metrics={metrics} preview={preview} />
+        <div className="ops-dashboard-row ops-dashboard-upper">
+            {revenuePanel}
+            <Card title={reports ? 'Materials Collected (by Weight)' : 'Order Status'} icon="layers">
+                {reports && !materialEntries.length ? <EmptyState title="No collection weight logged" />
+                    : <Breakdown entries={reports ? materialEntries.slice(0, 6) : statusEntries}
+                        total={reports ? materialEntries.slice(0, 6).reduce((sum, entry) => sum + entry[1], 0) : current()}
+                        label={reports ? 'Kilograms' : 'Total Orders'} />}
+            </Card>
+            {!reports && <PickupSummary token={token} preview={preview} to={to} />}
+        </div>
+        {!reports && <>
+            <div className="ops-dashboard-row ops-executive-pair">
+                <Card title="Quick Actions" icon="bolt" className="ops-quick">
+                    <div>
+                        <AdminButton kind="quick" icon="plus" to={to('products/new')}><span>Add Product<small>List a new material or device</small></span></AdminButton>
+                        <AdminButton kind="quick" icon="truck" to={to('pickups/assignments')}><span>Assign Pickup<small>Allocate a pickup request</small></span></AdminButton>
+                        <AdminButton kind="quick" icon="users" to={to('customers/roles')}><span>Manage Users<small>Review accounts and roles</small></span></AdminButton>
+                        <AdminButton kind="quick" icon="download" disabled={loading || !trend.length} onClick={download}><span>Export Report<small>Download revenue figures</small></span></AdminButton>
+                    </div>
+                </Card>
+                <Card title="Notifications" icon="bell" action={<CardLink to={to('activity')} />}>
+                    {dashboard.activity.length ? <ul className="ops-timeline">{dashboard.activity.map(item => <li key={item.reference}>
+                        <Icon name={({ order: 'cart', product: 'alert', quotation: 'truck', valuation: 'recycle', pickup: 'truck', contact: 'headset' })[item.type] || 'bell'} size={18} />
+                        <div><strong>{item.text || [activityTypes[item.type], item.reference, statuses[item.status]?.[0]].filter(Boolean).join(' · ')}</strong>
+                            <small>{item.ago || formatDate(item.updatedAt, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</small></div>
+                    </li>)}</ul> : <EmptyState title="No recent activity" />}
+                </Card>
+            </div>
+            <div className="ops-dashboard-row ops-executive-pair ops-executive-recent">
+                <OverviewTable title="Recent Orders" icon="cart" href={to('orders')} rows={dashboard.latest} columns={orderColumns} empty="No orders in this period" />
+                <OverviewTable title="Recent Bulk Collection Requests" icon="truck" href={to('bulk')} rows={dashboard.latestBulk || []} columns={bulkColumns} empty="No bulk requests in this period" />
+            </div>
+            <div className="ops-dashboard-row ops-executive-tables" data-stock={settings.stock}>
+                {settings.stock && <OverviewTable title="Low Inventory Alerts" icon="alert" href={to('inventory?stock=low')} rows={dashboard.stock} columns={stockColumns} empty="Stock levels look good" />}
+                <OverviewTable title="Top Selling Recycled Materials" icon="leaf" href={to('products')} rows={dashboard.top.filter(item => item.unit === 'kg').slice(0, 4)} columns={salesColumns} empty="No material sales yet" />
+                <OverviewTable title="Top Refurbished Products" icon="laptop" href={to('products')} rows={dashboard.top.filter(item => item.department === 'refurbished').slice(0, 4)} columns={salesColumns} empty="No refurbished sales yet" />
+                <OverviewTable title="Recent Payments" icon="paymentCard" href={to('payments')} rows={dashboard.latestPayments || []} columns={paymentColumns} empty="No payments captured" />
+            </div>
+        </>}
+        {reports && settings.impact && <Impact data={dashboard} />}
+    </div>;
+}
+

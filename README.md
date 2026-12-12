@@ -4,7 +4,7 @@ A recycling and recovered-materials marketplace with a React storefront and an E
 
 ## Project structure
 
-- `client/` contains the Vite app and its public images. React Router pages live in `client/src/pages`, route definitions in `routes`, and shared state in `context`. Components are grouped under `common`, `layout`, `marketplace` and `home`.
+- `client/` contains the Vite app and its public images. `client/src/App.jsx` sets up providers and declares the routes. Pages live in `client/src/pages`, shared state in `context`, and cart, catalogue and authentication logic in `features`. Components are grouped under `common`, `layout`, `marketplace` and `home`.
 - Keep source images in `client/public/images`. Vite serves them during development and copies them into `client/dist` when it creates a standalone deployment bundle. Git ignores that generated folder.
 - `server/` contains the Express API, with endpoint wiring in `routes`, request handlers in `controllers`, and MongoDB schemas in `models`. `app.js` configures Express, and `server.js` connects to MongoDB and starts the listener.
 - The root npm workspace manages both packages with one lockfile. Directories for dashboards and future features are reserved for when those workflows are implemented.
@@ -23,7 +23,7 @@ A recycling and recovered-materials marketplace with a React storefront and an E
 ## Local setup
 
 1. Run `npm install`.
-2. Copy the root `.env.example` to `server/.env`.
+2. For a fresh checkout, use the root `.env.example` as the template for `server/.env`. Keep your local credentials in `server/.env`.
 3. Set `MONGO_URI` and a strong `JWT_SECRET` in `server/.env`. For Atlas, use the connection string from **Connect > Drivers** with `/recyclo` as the database name.
 4. Run `npm run dev:full`.
 5. Open `http://localhost:5173`. The API runs at `http://localhost:5000`.
@@ -34,9 +34,19 @@ Email and mobile-number sign-in with a password use MongoDB. To enable Google si
 
 The Express server imports the catalogue into MongoDB on startup. Existing products retain their prices, stock, publication status and identifiers. To run the import manually, use `npm run catalogue:import --workspace server`.
 
-## Catalogue administration
+## Admin portal
 
-Register the Recyclo account that will manage the shop. From a trusted terminal with the server environment configured, run `npm run admin:grant --workspace server -- admin@example.com` with that account's email. Sign in and open `/admin` to manage products, pricing, stock, bulk rates, descriptions, specifications and photos. Use the publication checkbox to show or hide a product.
+Open `http://localhost:5173/admin/login` after starting `npm run dev:full`. For temporary local access, set `ADMIN_DEV_LOGIN=true`, `ADMIN_DEV_EMAIL`, and `ADMIN_DEV_PASSWORD` in `server/.env` and restart the backend. Use the configured email and password to sign in. Set `ADMIN_DEV_LOGIN=false` and restart the backend when you are done with the demo.
+
+To create or update a permanent administrator, enter `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env` and run `npm run admin:credentials --workspace server` from the project root. Use a password with at least 12 characters, including a letter and a number. Remove `ADMIN_PASSWORD` from the file after the command succeeds. The password is stored as a bcrypt hash in MongoDB.
+
+To change the password again, rerun the command with the same `ADMIN_EMAIL` and a new `ADMIN_PASSWORD`. To change the email, set `ADMIN_CURRENT_EMAIL` to the old address and `ADMIN_EMAIL` to the new one. Both changes invalidate existing admin sessions. For an existing customer account, grant administrator access explicitly with `npm run admin:grant --workspace server -- admin@example.com`.
+
+The admin dashboard uses catalogue and request data by default. Choose **Preview with sample data** from the admin account menu to review the layout with fictional records. Live product creation, order updates, and other record changes are available in the live view. Workspace display preferences are saved for each administrator in their browser.
+
+The sidebar opens the full-page views for orders, products, inventory, collections, users, waste submissions, bulk enquiries, payments, reports, marketing, content, support, and settings. Use a row’s action menu to open its dedicated record page. Collections includes a calendar, a pickup list, and routes and assignments.
+
+Under **Marketing**, product promotions update catalogue prices for future orders. Newsletter subscribers can be searched and exported. **Content (CMS)** manages storefront announcements by page. Save a draft to keep it private, publish to display it on the storefront, or unpublish to remove the notice while retaining the draft.
 
 The admin editor links to a labelled review preview for each published product. You can also open any product URL with `?reviewPreview=1`. Actual customer feedback and review photos use MongoDB.
 
@@ -59,6 +69,11 @@ The admin editor links to a labelled review preview for each published product. 
 - `POST /api/requests/bulk-quote`
 - `POST /api/requests/electronics`
 - `POST /api/requests/contact`
+- `POST /api/requests/order`
+- `POST /api/payments/start`
+- `POST /api/payments/status`
+- `POST /api/payments/verify`
+- `POST /api/payments/razorpay/webhook`
 - `POST /api/requests/feedback`
 - `GET /api/tracking/:reference`
 - `POST /api/auth/register`
@@ -74,7 +89,18 @@ The homepage uses scroll-driven photo layers and section reveals. The motion fol
 
 ## Store data
 
-MongoDB supplies catalogue data, product photo uploads and customer reviews. Valuation, pickup and contact requests are saved in MongoDB and can be tracked by reference. Accounts use bcrypt password hashing and JWT sessions. Cart and wishlist are saved in the browser, and cart prices are read from the current catalogue.
+MongoDB supplies catalogue data, product photo uploads and customer reviews. Valuation, pickup and contact requests are saved in MongoDB and can be tracked by reference. Accounts use bcrypt password hashing and JWT sessions. The browser saves separate cart and wishlist lists for each account and for signed-out browsing. Cart prices come from the current catalogue.
+
+Checkout at `/checkout` places Cash on Delivery orders immediately. Online checkout saves a payment session, recalculates the total from the catalogue, and creates the order and tracking reference after Razorpay captures the matching payment. Customers enter card details in Razorpay Checkout.
+
+### Razorpay setup
+
+1. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `server/.env`. Restart the API after changing them. Start with test credentials and use Razorpay's test card, UPI, or Net Banking flow.
+2. Enable automatic capture and the payment methods you offer in the Razorpay Dashboard.
+3. Register `https://YOUR-DOMAIN/api/payments/razorpay/webhook` with the `payment.captured` and `qr_code.credited` events. Set the matching `RAZORPAY_WEBHOOK_SECRET` in `server/.env`. Use a public HTTPS URL so Razorpay can confirm orders even after shoppers leave checkout.
+4. To show a scannable QR directly on the payment step, activate the Razorpay QR Code API for your live account and set `RAZORPAY_UPI_QR_ENABLED=true` with live keys. With test keys or without inline QR enabled, UPI opens in Razorpay Checkout.
+
+Older confirmed UPI orders can still use their existing tracking QR with the optional `UPI_MERCHANT_*` settings. Record verified receipts for those orders in `order.upiPaidAt`.
 
 Newsletter signups are stored in MongoDB. Sending campaigns requires an email delivery service.
 

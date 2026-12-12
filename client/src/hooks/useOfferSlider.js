@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const motionPreference = '(prefers-reduced-motion: reduce)';
 
-export default function useOfferSlider({ count, rotationDelay, slideDuration, initialIndex = 0 }) {
+export default function useOfferSlider({ count, rotationDelay, slideDuration, initialIndex = 0, pauseOnFocus = false }) {
     const [slide, setSlide] = useState({ position: initialIndex + 1, instant: true });
     const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(motionPreference).matches);
     const [focusWithin, setFocusWithin] = useState(false);
@@ -66,7 +66,7 @@ export default function useOfferSlider({ count, rotationDelay, slideDuration, in
             event.preventDefault();
             step(event.key === 'ArrowRight' ? 1 : -1);
         },
-        onFocusCapture: event => setFocusWithin(event.target.matches(':focus-visible')),
+        onFocusCapture: event => setFocusWithin(pauseOnFocus || event.target.matches(':focus-visible')),
         onBlurCapture: event => {
             if (!event.currentTarget.contains(event.relatedTarget)) setFocusWithin(false);
         },
@@ -93,6 +93,7 @@ export default function useOfferSlider({ count, rotationDelay, slideDuration, in
     return {
         activeIndex,
         position,
+        reducedMotion,
         sectionProps,
         trackProps,
         railProps: {

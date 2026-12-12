@@ -11,6 +11,13 @@
     min-height: 0;
 }
 
+.order-layout-empty {
+    height: 100dvh;
+    min-height: 0;
+}
+
+.order-layout-empty > :is(.site-header, .site-navigation) { flex-shrink: 0; }
+
 .order-layout .site-utility {
     display: none;
 }
@@ -21,34 +28,6 @@
 
 .order-layout .site-nav-links {
     min-height: 2.8rem;
-}
-
-.order-layout .site-footer {
-    flex: 0 0 auto;
-    padding-top: .35rem;
-}
-
-.order-layout .footer-compact-links ul {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0 .65rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-}
-
-.order-layout .footer-compact-links a {
-    display: inline-block;
-    padding-block: .1rem;
-    font-size: .66rem;
-    white-space: nowrap;
-}
-
-.order-layout .footer-bottom {
-    margin-top: .2rem;
-    padding-block: .3rem;
-    font-size: .65rem;
 }
 
 .orders-page {
@@ -205,8 +184,9 @@
 
 .orders-empty-art {
     display: block;
-    width: min(20rem, 34vh, 56vw);
-    max-height: 40vh;
+    width: min(24rem, 70vw);
+    height: min(21rem, 34dvh);
+    min-height: 0;
     object-fit: contain;
 }
 
@@ -229,7 +209,7 @@
 
 .orders-shop-button {
     display: inline-flex;
-    width: min(26rem, 100%);
+    width: min(30rem, 100%);
     min-height: 3.05rem;
     align-items: center;
     justify-content: center;
@@ -237,7 +217,7 @@
     margin-top: 1.1rem;
     padding: .7rem 1.2rem;
     border-radius: .85rem;
-    background: #258f1d;
+    background: #237d27;
     color: #fff;
     font-size: 1.1rem;
     font-weight: 740;
@@ -336,10 +316,25 @@
     margin-top: .3rem;
 }
 
-.order-tracking-result p {
-    margin-top: .25rem;
-    color: var(--muted);
+.order-upi {
+    display: grid;
+    justify-items: center;
+    gap: .65rem;
+    margin-top: .85rem;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--line);
+    border-radius: .65rem;
+    background: var(--theme-surface);
+    text-align: center;
 }
+
+.order-upi h3 { font-size: 1.22rem; }
+.order-upi img { max-width: 100%; height: auto; border: 1px solid #d7e4dc; border-radius: .6rem; background: #fff; }
+.order-upi strong { font-size: 1.25rem; }
+.order-upi p, .order-upi small, .order-upi-status { color: var(--muted); }
+.order-upi a { display: inline-flex; align-items: center; gap: .45rem; padding: .6rem .85rem; border-radius: .5rem; background: #17663b; color: #fff; font-weight: 700; }
+.order-upi-status { margin-top: .8rem; }
+.order-upi-status a { text-decoration: underline; text-underline-offset: .16em; }
 
 @media (max-width: 680px) {
     .orders-toolbar {
@@ -381,14 +376,6 @@
 
     .order-layout .site-search {
         display: none;
-    }
-}
-
-@media (max-width: 38rem) {
-    .order-layout .footer-bottom {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: .25rem;
     }
 }
 

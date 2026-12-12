@@ -42,16 +42,14 @@ const brandRows = [
 
 export default function TrustedBrands() {
     return <section className="trusted-brands" aria-labelledby="trusted-brands-title">
-        <div className="shell">
-            <h2 id="trusted-brands-title" className="home-section-title">Our Trusted Brands</h2>
-        </div>
+        <h2 id="trusted-brands-title" className="home-section-title">Trusted by Leading Brands</h2>
         <div className="trusted-brands-rows">
-            {brandRows.map(brands => <div className="trusted-brands-row" key={brands[0][0]}>
+            {brandRows.map((brands, index) => <div className="trusted-brands-row" key={brands[0][0]}
+                role="group" aria-label={index === 0 ? 'Leading brands, first row' : 'Leading brands, second row'} tabIndex={0}>
                 <div className="trusted-brands-track">
                     {[0, 1].map(copy => <ul className="trusted-brands-list" key={copy} aria-hidden={copy === 1 || undefined}>
                         {brands.map(([name, logo]) => <li className="trusted-brand-card" key={name}>
-                            <img className="trusted-brand-mark" src={`/images/brands/${logo}`} alt="" loading="lazy" decoding="async" />
-                            <span className="trusted-brand-name">{name}</span>
+                            <img className="trusted-brand-mark" src={'/images/brands/' + logo} alt={name} decoding="async" />
                         </li>)}
                     </ul>)}
                 </div>

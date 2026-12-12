@@ -69,16 +69,49 @@
 .pd-review-empty { display: grid; gap: .35rem; justify-items: start; padding: clamp(.9rem, 3vw, 1.7rem); border: 1px solid var(--pd-line); border-radius: .55rem; background: var(--pd-soft); }
 .pd-review-empty > svg { color: var(--pd-green); }
 .pd-review-error { display: flex; align-items: center; gap: .5rem; margin-bottom: .7rem; }
-.pd-review-form { display: grid; max-width: 36rem; gap: .45rem; margin-bottom: .9rem; padding: .82rem; border: 1px solid var(--pd-line); border-radius: .55rem; background: var(--pd-soft); }
-.pd-review-form:not(:has(form)) button { justify-self: start; }
-.pd-review-form form, .pd-review-form label { display: grid; align-items: start; gap: .4rem; }
-.pd-review-form form { gap: .6rem; }
+.pd-review-form {
+    width: min(32rem, calc(100% - 1.5rem));
+    max-height: calc(100dvh - 1.5rem);
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--pd-line);
+    border-radius: 1.15rem;
+    background: var(--pd-panel);
+    color: var(--pd-ink);
+    box-shadow: 0 24px 72px #03201542;
+}
+.pd-review-form[open] { animation: pd-review-enter 230ms cubic-bezier(.2,.72,.31,1) both; }
+.pd-review-form::backdrop { background: #051d17a6; backdrop-filter: blur(3px); animation: pd-review-backdrop 230ms ease both; }
+@keyframes pd-review-enter { from { opacity: 0; transform: translateY(14px) scale(.975); } }
+@keyframes pd-review-backdrop { from { opacity: 0; } }
+.pd-review-panel { display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 1.65rem); }
+.pd-review-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+.pd-review-dialog-head h3 { font-size: 1.4rem; margin-bottom: .22rem; }
+.pd-review-dialog-head p { color: var(--pd-muted); }
+.pd-review-dialog-head .pd-round { flex: 0 0 2.15rem; }
+.pd-review-form form, .pd-review-form form > label { display: grid; align-items: start; gap: .4rem; }
+.pd-review-form form { gap: .85rem; }
 .pd-review-form label { font-size: .8rem; font-weight: 680; }
-.pd-review-form :is(input, textarea, select) { width: 100%; min-width: 0; padding: .38rem .48rem; border: 1px solid var(--pd-line); border-radius: .36rem; background: var(--pd-panel); color: var(--pd-ink); font-size: .86rem; font-weight: 450; }
+.pd-review-form :is(input:not([type="radio"]), textarea) { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid var(--pd-line); border-radius: .45rem; background: var(--pd-panel); color: var(--pd-ink); font-size: .9rem; font-weight: 450; }
+.pd-review-form .star-rating {
+    --star-border: var(--pd-line);
+    --star-surface: var(--pd-panel);
+    --star-idle: var(--pd-muted);
+    --star-selected: #ab7100;
+    --star-selected-border: #e4bd54;
+    --star-selected-background: #ffedac;
+    --star-focus: var(--pd-green);
+}
+.pd-review-notice:empty { display: none; }
+.pd-review-notice { color: var(--pd-green); font-size: .84rem; }
 .pd-review-form textarea { resize: vertical; }
 .pd-photo-input::file-selector-button { margin-inline-end: .5rem; padding: .3rem .45rem; border: 0; border-radius: .26rem; background: var(--pd-tint); color: var(--pd-green); font: inherit; cursor: pointer; }
 .pd-review-form form > button { justify-self: start; }
 .pd-review-form .pd-form-error { color: var(--theme-error, #a12936); }
+
+@media (prefers-reduced-motion: reduce) {
+    .pd-review-form[open], .pd-review-form::backdrop { animation: none; }
+}
 
 @media (width > 48rem) and (min-height: 30rem) {
     .pd-review-sidebar {

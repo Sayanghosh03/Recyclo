@@ -24,7 +24,6 @@
     --theme-action-ink: #fffdf9;
     --theme-focus: #385d83;
     --theme-toggle-icon: #875138;
-    --theme-offer-tint: 25%;
     --theme-rating: #825122;
     --theme-rating-line: #ba8b62;
     --theme-rating-fill: #f6e3d1;
@@ -57,7 +56,6 @@
     --theme-action-ink: var(--copper-ink);
     --theme-focus: #f4d0a5;
     --theme-toggle-icon: var(--copper);
-    --theme-offer-tint: 38%;
     --theme-rating: #efc69b;
     --theme-rating-line: #a87b53;
     --theme-rating-fill: #483225;
@@ -96,11 +94,11 @@
     content: "";
 }
 
-:is(.home-hero, .page-hero, .process-hero) {
+:is(.page-hero, .process-hero) {
     --heading-mark: #8cc6a4;
 }
 
-:is(.home-disposal-heading, .home-recovery, .process-intro) h2::after {
+.process-intro h2::after {
     margin-inline: auto;
 }
 
