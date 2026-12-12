@@ -3,8 +3,8 @@ import useAccountSession from '../features/auth/useAccountSession';
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children }) {
-    const session = useAccountSession();
+export function AuthProvider({ children, admin = false }) {
+    const session = useAccountSession(admin);
     return <AuthContext.Provider value={session}>{children}</AuthContext.Provider>;
 }
 

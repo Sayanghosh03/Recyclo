@@ -37,14 +37,12 @@ const AdminPortal = lazy(() => import('./dashboards/admin/AdminPortal'));
 export default function App() {
     return (
         <BrowserRouter>
-            <AuthProvider>
-                <CartProvider>
-                    <Routes>
-                        <Route path="/admin/*" element={<Suspense fallback={<p role="status">Loading admin workspace…</p>}><AdminPortal /></Suspense>} />
-                        <Route path="*" element={<AppRoutes />} />
-                    </Routes>
-                </CartProvider>
-            </AuthProvider>
+            <Routes>
+                <Route path="/admin/*" element={<AuthProvider key="admin" admin>
+                    <Suspense fallback={<p role="status">Loading admin workspace…</p>}><AdminPortal /></Suspense>
+                </AuthProvider>} />
+                <Route path="*" element={<AuthProvider key="customer"><CartProvider><AppRoutes /></CartProvider></AuthProvider>} />
+            </Routes>
         </BrowserRouter>
     );
 }

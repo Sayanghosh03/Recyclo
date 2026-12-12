@@ -115,8 +115,8 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
         }
     }
 
-    function finish(result) {
-        onSignIn({ ...result, rememberMe });
+    function finish(result, persistent = rememberMe) {
+        onSignIn({ ...result, rememberMe: persistent });
     }
 
     async function exchange(providerIdentity, signal) {
@@ -142,6 +142,8 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
     function submit(event) {
         event.preventDefault();
         const fields = Object.fromEntries(new FormData(event.currentTarget));
+        const persistent = registering ? rememberMe : fields.rememberMe === 'on';
+        delete fields.rememberMe;
         if (registering && !identity &&
             (!/[a-z]/i.test(fields.password) || !/\d/.test(fields.password) || fields.password !== fields.confirmPassword)) {
             setError(fields.password === fields.confirmPassword ? 'Use a letter and a number in your password.' : 'Passwords do not match.');
@@ -152,7 +154,7 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
             const method = identity ? 'provider' : registering ? 'register' : 'login';
             if (identity) fields.idToken = identity.idToken;
             const result = await submitCredentials(method, fields, signal);
-            if (!signal.aborted) finish(result);
+            if (!signal.aborted) finish(result, persistent);
         });
     }
 
@@ -187,7 +189,7 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
                                         placeholder="Enter your email or phone number" />
                                     <Password />
                                     <div className="auth-form-options">
-                                        <label className="auth-checkbox"><input type="checkbox" checked={rememberMe}
+                                        <label className="auth-checkbox"><input type="checkbox" name="rememberMe" checked={rememberMe} disabled={pending}
                                             onChange={event => setRememberMe(event.target.checked)} /><span>Remember me</span></label>
                                         <Link to="/contact#support-contact-form" state={{ message: 'I need help recovering my Recyclo account.' }}
                                             onClick={onDismiss}>Forgot password?</Link>

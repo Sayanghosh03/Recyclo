@@ -22,7 +22,6 @@ function Brand({ name = 'Recyclo', badge = false, to = '/admin' }) {
 
 function AdminLogin({ onSignIn, checking, otherAccount }) {
     const { search } = useLocation();
-    const [remember, setRemember] = useState(false);
     const [visible, setVisible] = useState(false);
     const [pending, setPending] = useState(false);
     const [help, setHelp] = useState(false);
@@ -33,10 +32,10 @@ function AdminLogin({ onSignIn, checking, otherAccount }) {
         setPending(true);
         setError('');
         try {
-            const fields = Object.fromEntries(new FormData(event.currentTarget));
-            const session = await apiRequest('/admin/login', { method: 'POST', body: JSON.stringify(fields) });
+            const { rememberMe, ...credentials } = Object.fromEntries(new FormData(event.currentTarget));
+            const session = await apiRequest('/admin/login', { method: 'POST', body: JSON.stringify(credentials) });
             if (session.user?.role !== 'admin') throw new Error('An administrator account is required.');
-            onSignIn({ ...session, rememberMe: remember });
+            onSignIn({ ...session, rememberMe: rememberMe === 'on' });
         } catch (failure) { setError(failure.message); }
         finally { setPending(false); }
     }
@@ -90,7 +89,7 @@ function AdminLogin({ onSignIn, checking, otherAccount }) {
                             </div>
                         </div>
                         <div className="ops-login-options">
-                            <label><input type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} /> Remember me</label>
+                            <label><input type="checkbox" name="rememberMe" disabled={pending} /> Remember me</label>
                             <button type="button" onClick={() => setHelp(true)}>Forgot password?</button>
                         </div>
                         {otherAccount && !error && <p className="ops-login-message">Sign in with an administrator account to continue.</p>}
