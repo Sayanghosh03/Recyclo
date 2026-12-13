@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { availableToOrder, productBadge, productDiscount, productPhoto } from '../../features/products/shopCatalogue';
+import { availableToOrder, productBadge, productDiscount, productPhoto, productUrl } from '../../features/products/shopCatalogue';
 import { displayRating } from '../../features/products/reviewPreview';
 import Icon from '../common/Icon';
 import './shop-product-card.css';
@@ -12,7 +12,7 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
     const isDevice = item.category === 'Refurbished';
     const inStock = availableToOrder(item);
     const merchandising = Boolean(photoView);
-    const productPath = `/products/${encodeURIComponent(id)}`;
+    const productPath = productUrl(item);
     const badge = productBadge(item);
     const discount = merchandising ? productDiscount(item) : 0;
     const summary = displayRating(item);

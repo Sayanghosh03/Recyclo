@@ -81,6 +81,10 @@ export function productPhoto(item, view) {
     return productImageUrl(path);
 }
 
+export function productUrl(item) {
+    return `/products/${encodeURIComponent(item.id ?? item._id)}`;
+}
+
 export function matchesShopCategory(item, category) {
     if (!category || category === shopDepartment(item)) return true;
     return matchesMaterialCategory(item.category, category) ||

@@ -1,0 +1,221 @@
+.sell-guide {
+    --guide-radius: clamp(.85rem, 1.55vw, 1.45rem);
+    --guide-pad: clamp(1.15rem, 3.6vw, 3.4rem);
+    max-width: 90rem;
+}
+
+.sell-guide-hero,
+.sell-guide-preparation {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--guide-radius);
+    background: linear-gradient(130deg, var(--theme-tint), var(--theme-raised));
+}
+
+.sell-guide-hero-copy,
+.sell-guide-preparation-copy {
+    align-self: center;
+    padding: var(--guide-pad);
+}
+
+.sell-guide-hero h1 {
+    max-width: 13ch;
+    margin-block: .8rem .75rem;
+    font-size: clamp(2.45rem, 4.8vw, 4.65rem);
+    font-weight: 820;
+    line-height: 1.02;
+    text-wrap: balance;
+}
+
+.sell-guide-hero h1 em { color: var(--accent); font-style: normal; }
+.sell-guide-hero p { max-width: 48ch; margin-bottom: 1.2rem; font-size: clamp(.95rem, 1.2vw, 1.09rem); }
+.sell-guide-hero img, .sell-guide-preparation > img { width: 100%; height: 100%; object-fit: cover; }
+.sell-guide-hero .sell-button { border-radius: 2rem; }
+
+.sell-guide-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 2rem;
+    color: var(--accent);
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.sell-guide-back:hover { text-decoration: underline; }
+
+.sell-guide-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.65rem, 1.5vw, 1.1rem);
+}
+
+.sell-guide-options article {
+    display: grid;
+    grid-template-columns: minmax(0, .75fr) minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--guide-radius);
+    background: var(--theme-raised);
+}
+
+.sell-guide-options article > img { width: 100%; height: 100%; min-height: 11.25rem; object-fit: cover; }
+.sell-guide-option-copy { display: grid; align-content: center; gap: .55rem; padding: clamp(.95rem, 2.1vw, 1.65rem); }
+.sell-guide-option-copy h3 { display: flex; align-items: center; gap: .5rem; font-size: clamp(1.12rem, 1.65vw, 1.5rem); }
+.sell-guide-option-copy h3 svg { flex: none; color: var(--accent); }
+.sell-guide-option-copy p { font-size: .91rem; }
+.sell-guide-option-copy a, .sell-comparison-choice a {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    width: fit-content;
+    color: var(--accent);
+    font-size: .86rem;
+    font-weight: 730;
+}
+.sell-guide-option-copy a:hover, .sell-comparison-choice a:hover { text-decoration: underline; text-underline-offset: .18em; }
+
+.sell-guide-jump { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .9rem; }
+.sell-guide-jump a {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    min-height: 2.5rem;
+    padding: .35rem .72rem;
+    border: 1px solid var(--line);
+    border-radius: 2rem;
+    background: var(--theme-raised);
+    color: var(--accent);
+    font-size: .84rem;
+    font-weight: 720;
+}
+.sell-guide-jump a:hover { background: var(--theme-hover); }
+
+.sell-comparison-table {
+    width: 100%;
+    table-layout: fixed;
+    border: 1px solid var(--line);
+    border-spacing: 0;
+    border-radius: var(--guide-radius);
+    background: var(--theme-raised);
+    color: var(--muted);
+}
+
+.sell-comparison-table :is(th, td) {
+    padding: .7rem clamp(.65rem, 1.65vw, 1.35rem);
+    vertical-align: middle;
+    text-align: start;
+    font-size: clamp(.86rem, 1.1vw, .98rem);
+    line-height: 1.42;
+    overflow-wrap: anywhere;
+}
+
+.sell-comparison-table th { color: var(--ink); }
+.sell-comparison-table thead th {
+    position: sticky;
+    z-index: 1;
+    top: var(--site-nav-height);
+    padding-block: .78rem;
+    background: var(--theme-tint);
+    box-shadow: inset 0 -1px var(--line);
+    font-size: 1rem;
+}
+.sell-comparison-table thead th:first-child { width: 34%; border-top-left-radius: var(--guide-radius); }
+.sell-comparison-table thead th:last-child { border-top-right-radius: var(--guide-radius); }
+.sell-comparison-table tbody :is(th, td) { border-top: 1px solid var(--line); }
+.sell-comparison-table tbody tr:nth-child(odd):not(.sell-comparison-group) { background: color-mix(in srgb, var(--theme-tint) 30%, var(--theme-raised)); }
+.sell-comparison-table :is(th, td) + :is(th, td) { border-inline-start: 1px solid var(--line); }
+.sell-comparison-table .sell-comparison-group th {
+    padding-block: .5rem;
+    scroll-margin-top: 4rem;
+    background: var(--theme-surface);
+    color: var(--accent);
+    font-size: .85rem;
+}
+.sell-comparison-item, .sell-comparison-choice { display: flex; align-items: center; gap: .65rem; }
+.sell-comparison-item svg { flex: none; color: var(--accent); }
+.sell-comparison-item img {
+    flex: none;
+    width: clamp(2.75rem, 5vw, 4.1rem);
+    height: auto;
+    aspect-ratio: 5 / 4;
+    border-radius: .45rem;
+    background: var(--theme-tint);
+    object-fit: cover;
+}
+.sell-comparison-item small { display: block; margin-top: .15rem; color: var(--muted); font-size: .82em; font-weight: 480; }
+.sell-comparison-choice { align-items: flex-start; }
+.sell-comparison-status {
+    display: grid;
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: .04rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--theme-tint);
+    color: var(--accent);
+}
+.sell-comparison-status[data-review] { background: var(--theme-warm); color: var(--ink); }
+.sell-comparison-choice a { display: flex; margin-top: .15rem; }
+.sell-comparison-na {
+    display: inline-block;
+    padding: .15rem .4rem;
+    border: 1px solid var(--line);
+    border-radius: .35rem;
+    background: var(--theme-surface);
+    font-size: .78rem;
+    font-weight: 650;
+    text-decoration: none;
+}
+.sell-comparison-label { display: none; }
+
+.sell-guide-preparation { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+.sell-guide-preparation ul { display: grid; gap: .85rem; margin-block: 1rem; }
+.sell-guide-preparation li { display: flex; align-items: flex-start; gap: .65rem; }
+.sell-guide-preparation li > span {
+    display: grid;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: .6rem;
+    background: var(--theme-hover);
+    color: var(--accent);
+}
+.sell-guide-preparation h3 { font-size: 1rem; }
+.sell-guide-preparation li p { margin-top: .16rem; font-size: .89rem; }
+
+@media (max-width: 52rem) {
+    .sell-guide-options article { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+    .sell-guide-options article > img { height: auto; min-height: 0; aspect-ratio: 2.4; }
+    .sell-comparison-table thead th { position: static; }
+    .sell-comparison-table .sell-comparison-group th { scroll-margin-top: .25rem; }
+}
+
+@media (max-width: 39rem) {
+    .sell-guide-hero, .sell-guide-preparation { grid-template-columns: minmax(0, 1fr); }
+    .sell-guide-hero img, .sell-guide-preparation > img { height: auto; aspect-ratio: 2.05; }
+    .sell-guide-options { grid-template-columns: minmax(0, 1fr); }
+    .sell-comparison-table { display: block; background: transparent; border: 0; }
+    .sell-comparison-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+    .sell-comparison-table tbody { display: grid; gap: .5rem; margin-bottom: .85rem; }
+    .sell-comparison-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: .65rem;
+        background: var(--theme-raised);
+    }
+    .sell-comparison-table tbody th { grid-column: 1 / -1; border-top: 0; }
+    .sell-comparison-table tbody td:first-of-type { border-inline-start: 0; }
+    .sell-comparison-table :is(th, td) { padding: .58rem; }
+    .sell-comparison-label { display: block; margin-bottom: .3rem; color: var(--ink); font-weight: 720; }
+    .sell-comparison-choice { gap: .3rem; }
+    .sell-comparison-status { width: 1rem; height: 1rem; }
+    .sell-comparison-status svg { width: .65rem; height: .65rem; }
+    .sell-guide-preparation .sell-actions > a { flex: 1 1 10rem; }
+}

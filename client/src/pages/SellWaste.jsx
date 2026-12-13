@@ -57,8 +57,8 @@ const sellBenefits = [
 
 const sellFaqs = [
     {
-        question: 'Which electronic items can I sell?',
-        answer: 'You can submit computers and laptops, mobile devices, electronic components, printers, televisions, and other electronic appliances.',
+        question: 'Which items and materials can I submit?',
+        answer: 'You can submit electronics, paper and cardboard, glass, plastics, metals, textiles, wood and rubber for assessment. Choose the closest category and list exactly what you have.',
     },
     {
         question: 'Can I sell damaged or non-working electronics?',
@@ -91,7 +91,7 @@ function SellWasteHero() {
         <div className="sell-waste-hero-copy">
             <span className="sell-waste-eyebrow" data-home-reveal>Sell waste with Recyclo</span>
             <h1 id="sell-waste-title" data-home-reveal style={{ '--reveal-delay': '.06s' }}>Sell Waste &amp; Scrap</h1>
-            <p data-home-reveal style={{ '--reveal-delay': '.12s' }}>Request a valuation for damaged electronics, metals, plastics or other recoverable scrap.</p>
+            <p data-home-reveal style={{ '--reveal-delay': '.12s' }}>Request a valuation for damaged electronics, paper, glass, plastics, metals and other recoverable materials.</p>
             <div className="sell-waste-hero-actions" data-home-reveal style={{ '--reveal-delay': '.18s' }}>
                 <a className="sell-waste-action sell-waste-action-primary" href="#sell-waste-form">Get Scrap Valuation</a>
                 <a className="sell-waste-action sell-waste-action-secondary" href="#accepted-items">Explore Accepted Items</a>
@@ -104,6 +104,7 @@ function AcceptedItems() {
     return <section className="shell page-section sell-waste-accepted" id="accepted-items"
         aria-labelledby="accepted-items-title">
         <h2 id="accepted-items-title">What E-Waste Can You Sell?</h2>
+        <p>For paper, glass, plastics, metals, textiles, wood or rubber, choose the matching category in the <a className="text-button" href="#sell-waste-form">valuation form</a>.</p>
         <div className="sell-waste-category-grid">
             {acceptedItems.map(item => (
                 <article className="sell-waste-category" key={item.title}>

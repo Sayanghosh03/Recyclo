@@ -27,6 +27,7 @@ import Policy from './pages/Policy';
 import Process from './pages/Process';
 import ProductDetails from './pages/ProductDetails';
 import Sell from './pages/Sell';
+import SellGuide from './pages/SellGuide';
 import SellWaste from './pages/SellWaste';
 import SellElectronics from './pages/SellElectronics';
 import Shop from './pages/Shop';
@@ -86,6 +87,7 @@ function AppRoutes() {
     };
 
     return <MainLayout cartCount={cartCount} cartEntries={cartEntries} cartStatus={cartStatus} cartOpen={cartOpen}
+        searchProducts={availableProducts} searchLoading={loadingProducts} searchError={catalogueError}
         onChangeQuantity={changeQuantity} onCartToggle={toggleCart} onCartClose={closeCart}>
         {contentPage && <StorefrontNotice key={contentPage} page={contentPage} />}
         {catalogueError && (pathname === '/' || /^\/(shop|products)(\/|$)/.test(pathname)) &&
@@ -97,6 +99,7 @@ function AppRoutes() {
             <Route path="/products/:id" element={<ProductDetails products={availableProducts} loading={loadingProducts}
                 bulkMaterials={bulkMaterials} {...catalogueActions} />} />
             <Route path="/sell" element={<Sell />} />
+            <Route path="/sell/what-belongs-where" element={<SellGuide />} />
             <Route path="/sell-waste" element={<SellWaste />} />
             <Route path="/sell-electronics" element={<SellElectronics />} />
             <Route path="/businesses" element={<Business materials={bulkMaterials} />} />

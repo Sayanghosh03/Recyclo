@@ -16,7 +16,7 @@ function ThemeToggle({ dark, onToggle }) {
 }
 
 export default function Navbar({ onSearch, user, checkingSession, onLogin, onSignOut, cartCount, onCartToggle,
-    cartOpen, headerRef, cartTriggerRef }) {
+    cartOpen, headerRef, cartTriggerRef, searchProducts, searchLoading, searchError }) {
     const { key, pathname, search } = useLocation();
     const query = pathname === '/' || pathname.startsWith('/shop') ? new URLSearchParams(search).get('q') : '';
     const onValuationPage = pathname === '/sell-waste' || pathname === '/sell-electronics';
@@ -61,7 +61,8 @@ export default function Navbar({ onSearch, user, checkingSession, onLogin, onSig
             </div>
             <div className="site-header-inner shell">
                 <Logo />
-                <SearchBar key={pathname + search} query={query ?? ''}
+                <SearchBar key={pathname + search} query={query ?? ''} products={searchProducts}
+                    loading={searchLoading} error={searchError} onSelect={closeMenu}
                     onSearch={value => { closeMenu(); onSearch(value); }} />
                 <div className="site-shortcuts">
                     {checkingSession ? (

@@ -1,0 +1,61 @@
+// Recycling guidance can link to support when an item needs a handling check.
+export const sellGuideGroups = [
+    {
+        id: 'personal-electronics',
+        title: 'Personal Electronics',
+        icon: 'laptop',
+        items: [
+            ['device-laptop', 'Laptops & Computers', 'Laptops, desktops and all-in-ones', 'Working or repairable, even with missing accessories.', 'Beyond repair or missing major internal parts.'],
+            ['device-smartphone', 'Phones & Tablets', 'Smartphones, tablets and e-readers', 'Working or repairable. Mention any screen, charging or battery issues.', 'Beyond repair. Tell us if the device has a damaged battery.'],
+            ['device-television', 'TVs & Monitors', 'Televisions and desktop displays', 'Powering on or otherwise suitable for repair.', 'The screen or a major part is unusable and the item is beyond repair.'],
+            ['device-camera', 'Cameras & Drones', 'Digital cameras, action cameras and compact drones', 'Working or repairable. List the lens, controller or other accessories included.', 'Damaged beyond repair or suitable only for parts recovery.'],
+            ['device-console', 'Gaming Consoles', 'Consoles, controllers and handheld systems', 'Working or repairable. Mention any missing parts.', 'Beyond repair or only useful as scrap.'],
+            ['device-audio', 'Audio & Video Equipment', 'Speakers, amplifiers, headphones and media players', 'Working or repairable. Describe any sound or power faults.', 'Non-repairable units or loose electronic components.'],
+            ['device-watches', 'Wearables & Small Devices', 'Smartwatches, fitness trackers and electronic timers', 'Working or repairable. Include the model and charger if available.', 'Beyond repair. Mention the battery condition.'],
+        ],
+    },
+    {
+        id: 'home-office-equipment',
+        title: 'Home & Office Equipment',
+        icon: 'buildings',
+        items: [
+            ['device-printer', 'Printers & Scanners', 'Home printers, office scanners and multifunction units', 'Working or repairable. Mention paper feed or print quality problems.', 'Non-repairable or incomplete equipment. List cartridges separately.'],
+            ['device-networking', 'Networking Equipment', 'Routers, modems, switches and access points', 'Working or repairable. Include the model and power adapter if available.', 'Non-repairable hardware, boards and housings.'],
+            ['device-appliance', 'Small Home Appliances', 'Microwaves, mixer grinders and similar electrical items', 'Working or repairable. Describe the fault if you know it.', 'Beyond repair or suitable for material recovery only.'],
+            ['device-fan', 'Fans & Electrical Equipment', 'Table fans, exhaust fans and controls', 'Working or repairable as a complete item.', 'Unusable housings, wiring or motors.'],
+            ['device-lighting', 'LED Lights & Fixtures', 'LED tube lights, lamps, drivers and fixtures', 'Working or repairable LED units. Identify the type of fixture.', 'For damaged lamps or fluorescent tubes, check handling with us first.', '/contact'],
+            ['device-smps', 'Power Supplies & UPS Units', 'SMPS units, inverters and backup power equipment', 'Working or repairable. Include the model and rated capacity.', 'Non-repairable units. Identify any batteries in the request.'],
+            ['device-chargers', 'Adapters, Chargers & Peripherals', 'Power adapters, chargers, keyboards and mice', 'Working or repairable. State what the accessory fits.', 'Damaged beyond repair or useful only for material recovery.'],
+            ['device-lab', 'Tools & Lab Equipment', 'Electronic test meters, bench instruments and power tools', 'Working or repairable. Share the model and describe the condition.', 'Electronic equipment or components beyond repair.'],
+        ],
+    },
+    {
+        id: 'scrap-materials',
+        title: 'Scrap & Recyclables',
+        icon: 'recycle',
+        items: [
+            ['waste-boards', 'Boards & Components', 'Circuit boards, memory, drives and spare assemblies', 'A working or repairable assembly with an identifiable model.', 'Loose boards, drives and components for material recovery.'],
+            ['waste-wires', 'Cables & Wires', 'Power cords, data cables and insulated copper wire', '', 'Sort and describe the cables so we can assess the material.'],
+            ['waste-metals', 'Metal Scrap', 'Copper, aluminium, steel, cans and metal offcuts', '', 'List each metal type separately and estimate its weight.'],
+            ['waste-motors', 'Motors & Transformers', 'Damaged motors, coils and electrical windings', 'A working or repairable unit with known specifications.', 'Damaged units and windings for metal recovery.'],
+            ['recyclable-containers', 'Rigid Plastics', 'Clean bottles, containers, buckets and plastic housings', '', 'List the plastic type if known and keep it separate from film.'],
+            ['recyclable-film', 'Plastic Film & Packaging', 'Stretch film, bags and plastic packaging', '', 'List this separately so we can confirm what can be recovered.'],
+            ['recyclable-office-paper', 'Paper', 'Newspapers, office sheets and magazines', '', 'Keep it dry and separate it from coated or contaminated paper.'],
+            ['recyclable-cardboard', 'Cardboard', 'Shipping boxes, cartons and corrugated sheets', '', 'Flatten dry boxes and estimate the total weight.'],
+            ['recyclable-glass-bottles', 'Glass', 'Glass bottles and jars', '', 'Keep glass separate. Describe any broken or mixed glass when you enquire.'],
+            ['recyclable-textiles', 'Textiles & Fabric', 'Clothing, fabric offcuts and jute', '', 'List the material and its condition for assessment.'],
+            ['recyclable-wood', 'Wood & Timber', 'Pallets, boards and timber offcuts', '', 'Mention coatings or treatments, along with the estimated quantity.'],
+            ['recyclable-tyres', 'Rubber & Tyres', 'Vehicle tyres and rubber offcuts', '', 'Provide the type and quantity for an eligibility check.'],
+        ],
+    },
+    {
+        id: 'handling-checks',
+        title: 'Items to Check First',
+        icon: 'help',
+        items: [
+            ['waste-batteries', 'Loose or Damaged Batteries', 'Laptop packs, power banks and loose cells', '', 'Contact us with the battery type and condition to confirm handling and pickup.', '/contact'],
+            ['waste-cartridges', 'Ink & Toner Cartridges', 'Used ink cartridges and toner units', '', 'Contact us to confirm collection for your cartridge type.', '/contact'],
+            ['waste-electronics', 'Mixed Electronics & Scrap', 'Boxes containing several devices, parts or materials', 'List any complete, reusable devices individually.', 'Describe the contents so we can confirm what can be collected.', '/contact'],
+        ],
+    },
+];

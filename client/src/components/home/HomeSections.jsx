@@ -57,7 +57,7 @@ const disposalPhotos = [
 ];
 
 export function CustomerReviews() {
-    return <section className="home-customer-reviews" aria-labelledby="home-reviews-title" data-home-reveal>
+    return <section className="home-customer-reviews" aria-labelledby="home-reviews-title">
         <h2 id="home-reviews-title" className="home-section-title">Customer Success Stories</h2>
         <div className="home-story-viewport home-scroll-viewport" tabIndex={0} role="group" aria-label="Customer stories">
             <div className="home-scroll-track">

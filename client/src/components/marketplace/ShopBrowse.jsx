@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../common/Icon';
+import { searchCatalogue } from '../../features/products/catalogue';
 import { displayRating } from '../../features/products/reviewPreview';
 import { availableToOrder, matchesShopCategory, shopDepartment, shopUrl } from '../../features/products/shopCatalogue';
 import useSectionReveal from '../../hooks/useSectionReveal';
@@ -39,10 +40,8 @@ export default function ShopBrowse({ department, visibleDepartments, products, .
     const list = params.get('view') === 'list';
     const min = validPrice(params.get('min'), 0);
     const max = validPrice(params.get('max'), Infinity);
-    const keywords = query.toLowerCase();
     const inventory = department ? products.filter(item => shopDepartment(item) === department.slug) : products;
-    const matched = inventory.filter(item => matchesShopCategory(item, category) &&
-        (!keywords || `${item.name} ${item.category} ${item.description}`.toLowerCase().includes(keywords)) &&
+    const matched = searchCatalogue(inventory, query).filter(item => matchesShopCategory(item, category) &&
         item.price >= min && item.price <= max &&
         (!filters.materials.length || filters.materials.includes(item.material)) &&
         (!filters.brands.length || filters.brands.includes(item.brand)) &&

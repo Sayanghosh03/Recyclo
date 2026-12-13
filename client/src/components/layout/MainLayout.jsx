@@ -9,7 +9,7 @@ import Footer from './Footer';
 import Navbar from './Navbar';
 
 export default function MainLayout({ children, cartCount, cartEntries, cartStatus, cartOpen, onChangeQuantity,
-    onCartToggle, onCartClose }) {
+    onCartToggle, onCartClose, searchProducts, searchLoading, searchError }) {
     const { pathname, search: queryString, hash, key, state } = useLocation();
     const navigate = useNavigate();
     const { user, checking, signIn, signOut } = useAuth();
@@ -53,6 +53,7 @@ export default function MainLayout({ children, cartCount, cartEntries, cartStatu
     return <div className={isEmptyOrders ? 'order-layout order-layout-empty' : isOrderPage ? 'order-layout' : isHome ? 'home-theme' : undefined}>
         <a className="skip" href="#main">Skip to content</a>
         <Navbar headerRef={headerRef} cartTriggerRef={cartTriggerRef} onSearch={search}
+            searchProducts={searchProducts} searchLoading={searchLoading} searchError={searchError}
             user={user} checkingSession={checking} onLogin={() => setLoginOpen(true)} onSignOut={signOut}
             cartCount={cartCount} cartOpen={cartOpen} onCartToggle={onCartToggle} />
         <main id="main" className={isHome ? undefined : 'page-main'} ref={contentRef}>{children}</main>
