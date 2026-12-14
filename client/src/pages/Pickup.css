@@ -89,8 +89,7 @@
 .bulk-pickup-form-heading,
 .bulk-pickup-full,
 .bulk-pickup-form > .demo-note,
-.bulk-pickup-form > .lime,
-.bulk-pickup-talk {
+.bulk-pickup-form > .request-submit-actions {
     grid-column: 1 / -1;
 }
 
@@ -198,9 +197,14 @@
     font-size: .76rem;
 }
 
-.bulk-pickup-form.site-form > .lime {
-    grid-column: 1;
-    justify-self: start;
+.bulk-pickup-form.site-form > .request-submit-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .65rem;
+}
+
+.bulk-pickup-form.site-form > .request-submit-actions > .lime {
     min-height: 2.55rem;
     padding-inline: 1.25rem;
     border-radius: .42rem;
@@ -209,17 +213,20 @@
     font-size: .82rem;
 }
 
+.bulk-pickup-form.site-form > .request-submit-actions > .lime::after {
+    content: "→";
+    font-size: 1rem;
+    line-height: 1;
+}
+
 .bulk-pickup-talk {
     display: inline-flex;
     width: fit-content;
-    grid-column: 2;
-    justify-self: start;
     min-height: 2.55rem;
     align-items: center;
     justify-content: center;
     gap: .45rem;
-    margin-top: -3.25rem;
-
+    margin: 0;
     padding: .5rem 1rem;
     border: 1px solid #bfcfc5;
     border-radius: .42rem;
@@ -452,7 +459,4 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .bulk-pickup-talk {
-        margin: 0;
-    }
 }

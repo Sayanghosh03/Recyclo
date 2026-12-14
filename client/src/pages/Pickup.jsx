@@ -70,6 +70,7 @@ export default function Pickup() {
         return <RequestPage key="bulk-pickup" eyebrow="Bulk collection" title="Request a bulk collection"
             description="Schedule pickup for e-waste, office equipment, and reusable materials with Recyclo."
             endpoint="pickup" submitLabel="Submit request"
+            submitAccessory={<a className="bulk-pickup-talk" href="/contact"><Icon name="headset" size={18} />Talk to our team</a>}
             hero={<BulkCollectionHero />} aside={<BulkCollectionAside />}
             sectionClassName="bulk-pickup-section" layoutClassName="bulk-pickup-layout"
             formClassName="bulk-pickup-form">
@@ -126,7 +127,6 @@ export default function Pickup() {
                 <span>Additional notes</span>
                 <span className="bulk-pickup-control"><Icon name="file" size={17} /><textarea name="message" rows={2} placeholder="Share any special instructions, item details, or other notes (optional)" maxLength={1200} /></span>
             </label>
-            <a className="bulk-pickup-talk" href="/contact"><Icon name="headset" size={18} />Talk to our team</a>
         </RequestPage>;
     }
 

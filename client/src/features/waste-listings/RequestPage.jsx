@@ -16,6 +16,7 @@ export default function RequestPage({
     layoutClassName,
     formClassName,
     submitLabel = 'Submit request',
+    submitAccessory,
     submitDisabled = false,
     serializeValues = values => values,
     onSubmitted,
@@ -46,6 +47,9 @@ export default function RequestPage({
 
     const sectionClasses = ['shell', 'page-section', sectionClassName].filter(Boolean).join(' ');
     const formClasses = ['site-form', formClassName].filter(Boolean).join(' ');
+    const submitButton = <button className="lime" type="submit" disabled={pending || submitDisabled}>
+        {pending ? 'Sending…' : submitLabel}
+    </button>;
     const requestContent = reference ? (
         <div className="success-card" role="status">
             <h2>Request received</h2>
@@ -57,9 +61,7 @@ export default function RequestPage({
         <form className={formClasses} onSubmit={submit} aria-busy={pending || submitDisabled}>
             {children}
             {error && <p className="demo-note" role="alert">{error}</p>}
-            <button className="lime" type="submit" disabled={pending || submitDisabled}>
-                {pending ? 'Sending…' : submitLabel}
-            </button>
+            {submitAccessory ? <div className="request-submit-actions">{submitButton}{submitAccessory}</div> : submitButton}
         </form>
     );
 
