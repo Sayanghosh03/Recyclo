@@ -97,7 +97,7 @@
     cursor: pointer;
 }
 .shop-filter-choice input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--theme-action); cursor: pointer; }
-.shop-rating-star { color: #ce7912; }
+.shop-rating-star { color: var(--theme-rating); }
 
 .shop-price-filter {
     display: grid;

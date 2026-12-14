@@ -14,7 +14,7 @@ const dateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZ
 
 export function ReviewStars({ value }) {
     return <span className="pd-stars" role="img" aria-label={`${value.toFixed(1)} out of 5 stars`}>
-        <span aria-hidden="true">★★★★★</span><span aria-hidden="true" style={{ width: `${value / 5 * 100}%` }}>★★★★★</span>
+        <span aria-hidden="true">☆☆☆☆☆</span><span aria-hidden="true" style={{ width: `${value / 5 * 100}%` }}>★★★★★</span>
     </span>;
 }
 

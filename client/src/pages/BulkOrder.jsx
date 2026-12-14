@@ -74,7 +74,7 @@ export default function BulkOrder({ materials, loading }) {
 
     return <RequestPage key={materialId} eyebrow="Business supply" title="Request a bulk material quote"
         description="Tell us which recovered raw material you need and how much. Our team will confirm availability and pricing."
-        endpoint="bulk-quote" submitLabel="Request Quote"
+        endpoint="bulk-quote" submitLabel="Request Quote" submitIcon={<Icon name="arrow" size={19} />}
         hero={<BulkQuoteHero />}
         intro={<BulkQuoteFeatures />}
         aside={<BulkOrderAside />}

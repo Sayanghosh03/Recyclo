@@ -115,18 +115,14 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
         }
     }
 
-    function finish(result, persistent = rememberMe) {
-        onSignIn({ ...result, rememberMe: persistent });
-    }
-
     async function exchange(providerIdentity, signal) {
-        const result = await submitCredentials('provider', { idToken: providerIdentity.idToken }, signal);
+        const result = await submitCredentials('provider', { idToken: providerIdentity.idToken, rememberMe }, signal);
         if (signal.aborted) return;
         if (result.needsProfile) {
             setIdentity(providerIdentity);
             setMode('register');
         } else {
-            finish(result);
+            onSignIn(result);
         }
     }
 
@@ -142,8 +138,7 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
     function submit(event) {
         event.preventDefault();
         const fields = Object.fromEntries(new FormData(event.currentTarget));
-        const persistent = registering ? rememberMe : fields.rememberMe === 'on';
-        delete fields.rememberMe;
+        fields.rememberMe = fields.rememberMe === 'on';
         if (registering && !identity &&
             (!/[a-z]/i.test(fields.password) || !/\d/.test(fields.password) || fields.password !== fields.confirmPassword)) {
             setError(fields.password === fields.confirmPassword ? 'Use a letter and a number in your password.' : 'Passwords do not match.');
@@ -154,9 +149,15 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
             const method = identity ? 'provider' : registering ? 'register' : 'login';
             if (identity) fields.idToken = identity.idToken;
             const result = await submitCredentials(method, fields, signal);
-            if (!signal.aborted) finish(result, persistent);
+            if (!signal.aborted) onSignIn(result);
         });
     }
+
+    const rememberOption = <label className="auth-checkbox">
+        <input type="checkbox" name="rememberMe" checked={rememberMe} disabled={pending}
+            onChange={event => setRememberMe(event.target.checked)} />
+        <span>Remember me</span>
+    </label>;
 
     return <dialog ref={dialogRef} className="auth-dialog" aria-labelledby="auth-title"
         onCancel={event => { event.preventDefault(); onDismiss(); }}
@@ -182,15 +183,17 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
                 <div className="auth-form-scroll" ref={formScrollRef}>
                     <div className="auth-main" key={mode}>
                         <form className="auth-form" onSubmit={submit}>
-                            {registering ? <RegistrationFields accountType={accountType} setAccountType={setAccountType} identity={identity} />
+                            {registering ? <>
+                                <RegistrationFields accountType={accountType} setAccountType={setAccountType} identity={identity} />
+                                {rememberOption}
+                            </>
                                 : <>
                                     <Field label="Email or phone number" name="identifier" icon="mail" type="text"
                                         autoComplete="username" autoCapitalize="none" spellCheck={false}
                                         placeholder="Enter your email or phone number" />
                                     <Password />
                                     <div className="auth-form-options">
-                                        <label className="auth-checkbox"><input type="checkbox" name="rememberMe" checked={rememberMe} disabled={pending}
-                                            onChange={event => setRememberMe(event.target.checked)} /><span>Remember me</span></label>
+                                        {rememberOption}
                                         <Link to="/contact#support-contact-form" state={{ message: 'I need help recovering my Recyclo account.' }}
                                             onClick={onDismiss}>Forgot password?</Link>
                                     </div>

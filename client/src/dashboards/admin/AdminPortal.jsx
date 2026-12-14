@@ -4,6 +4,7 @@ import Icon from '../../components/common/Icon';
 import BrandMark from '../../components/layout/BrandMark';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api';
+import { submitAdminCredentials } from '../../services/authService';
 import { storefrontPages } from '../../../../shared/storefrontPages.mjs';
 import { adminNav, adminRequest, adminSections, loadPreferences } from './adminData';
 import { previewOverview, previewProducts, previewRows } from './adminPreview';
@@ -29,13 +30,13 @@ function AdminLogin({ onSignIn, checking, otherAccount }) {
     async function login(event) {
         event.preventDefault();
         if (pending) return;
+        const { rememberMe, ...credentials } = Object.fromEntries(new FormData(event.currentTarget));
         setPending(true);
         setError('');
         try {
-            const { rememberMe, ...credentials } = Object.fromEntries(new FormData(event.currentTarget));
-            const session = await apiRequest('/admin/login', { method: 'POST', body: JSON.stringify(credentials) });
+            const session = await submitAdminCredentials({ ...credentials, rememberMe: rememberMe === 'on' });
             if (session.user?.role !== 'admin') throw new Error('An administrator account is required.');
-            onSignIn({ ...session, rememberMe: rememberMe === 'on' });
+            onSignIn(session);
         } catch (failure) { setError(failure.message); }
         finally { setPending(false); }
     }

@@ -96,10 +96,6 @@
 .pd-review-form .star-rating {
     --star-border: var(--pd-line);
     --star-surface: var(--pd-panel);
-    --star-idle: var(--pd-muted);
-    --star-selected: #ab7100;
-    --star-selected-border: #e4bd54;
-    --star-selected-background: #ffedac;
     --star-focus: var(--pd-green);
 }
 .pd-review-notice:empty { display: none; }

@@ -16,6 +16,13 @@
     height: 48px
 }
 
+:root[data-theme="dark"] .site-header .brand .brand-mark,
+.site-footer .brand .brand-mark {
+    padding: clamp(.23rem, .32vw, .37rem);
+    border-radius: 50%;
+    background: #edf6e7;
+}
+
 .brand small {
     display: block;
     font-size: 10px;

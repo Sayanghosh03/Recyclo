@@ -102,7 +102,7 @@ function AppRoutes() {
             <Route path="/sell/what-belongs-where" element={<SellGuide />} />
             <Route path="/sell-waste" element={<SellWaste />} />
             <Route path="/sell-electronics" element={<SellElectronics />} />
-            <Route path="/businesses" element={<Business materials={bulkMaterials} />} />
+            <Route path="/businesses" element={<Business />} />
             <Route path="/businesses/bulk-order" element={<BulkOrder materials={bulkMaterials} loading={loadingProducts} />} />
             <Route path="/process" element={<Process />} />
             <Route path="/about" element={<About />} />

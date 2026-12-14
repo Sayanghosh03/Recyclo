@@ -1,5 +1,5 @@
-export default function BrandMark() {
-    return <svg className="brand-mark" viewBox="0 0 144 144" aria-hidden="true">
-        <use href="/logo.svg#mark" />
+export default function BrandMark({ standalone = false }) {
+    return <svg className="brand-mark" viewBox={standalone ? '0 0 128 128' : '0 0 144 144'} aria-hidden="true">
+        <use href={standalone ? '/logo.svg#monogram' : '/logo.svg#mark'} />
     </svg>;
 }

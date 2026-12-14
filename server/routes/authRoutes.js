@@ -1,10 +1,12 @@
 import { Router } from 'express';
-import { login, providerLogin, register } from '../controllers/authController.js';
+import { forgetRememberedSession, login, providerLogin, register, restoreRememberedSession } from '../controllers/authController.js';
 
 const router = Router();
 
 router.post('/register', register);
 router.post('/login', login);
 router.post('/provider', providerLogin);
+router.post('/session/:scope', restoreRememberedSession);
+router.delete('/session/:scope', forgetRememberedSession);
 
 export default router;

@@ -1,0 +1,11 @@
+.horizontal-rail { --rail-gap: clamp(.6rem, 1.15vw, 1.15rem); min-width: 0; }
+.horizontal-rail-header { margin-bottom: .6rem; }
+.horizontal-rail-viewport { min-width: 0; overflow-x: auto; scrollbar-width: none; scroll-behavior: auto; overscroll-behavior-inline: contain; }
+.horizontal-rail-viewport::-webkit-scrollbar { display: none; }
+.horizontal-rail-viewport:focus-visible { outline: 2px solid var(--theme-focus); outline-offset: -2px; border-radius: .4rem; }
+.horizontal-rail-track { display: flex; align-items: stretch; width: max-content; gap: var(--rail-gap); padding-block: .18rem .55rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    .horizontal-rail-track > [aria-hidden="true"] { display: none; }
+    .horizontal-rail-viewport { scrollbar-width: thin; }
+}

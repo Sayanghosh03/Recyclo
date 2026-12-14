@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchProfile, updateAddress } from '../../services/authService';
+import { fetchProfile, forgetRememberedSession, restoreRememberedSession, updateAddress } from '../../services/authService';
 
 const customerKey = 'recyclo-customer-token';
 const adminKey = 'recyclo-admin-token';
@@ -56,16 +56,35 @@ function readLegacyToken(admin) {
     }
 }
 
-function sessionFrom(saved = null) {
-    return { ...saved, token: saved?.token ?? null, user: null, checking: Boolean(saved) };
+function sessionFrom(saved = null, checking = Boolean(saved)) {
+    return { ...saved, token: saved?.token ?? null, user: null, checking };
+}
+
+function canRestore(signedOutKey) {
+    return accessStorage('localStorage', store => store.getItem(signedOutKey)) !== '1';
 }
 
 export default function useAccountSession(admin) {
     const key = admin ? adminKey : customerKey;
-    const [session, setSession] = useState(() => sessionFrom(storedToken(key) || readLegacyToken(admin)));
+    const signedOutKey = key + '-signed-out';
+    const [session, setSession] = useState(() => {
+        const saved = storedToken(key) || readLegacyToken(admin);
+        return sessionFrom(saved, Boolean(saved) || canRestore(signedOutKey));
+    });
 
     useEffect(() => {
         function syncSession(event) {
+            if (event.key === signedOutKey || event.key === null) {
+                if (!canRestore(signedOutKey)) {
+                    clearStoredToken(key);
+                    setSession(sessionFrom());
+                    return;
+                }
+                if (event.key === signedOutKey) {
+                    setSession(current => current.token || current.checking ? current : sessionFrom(null, true));
+                    return;
+                }
+            }
             if (event.key !== key && event.key !== null) return;
             const saved = sessionFrom(storedToken(key));
             setSession(current => saved.token === current.token ? current : saved);
@@ -84,7 +103,7 @@ export default function useAccountSession(admin) {
             window.removeEventListener('online', retrySession);
             window.removeEventListener('focus', retrySession);
         };
-    }, [key]);
+    }, [key, signedOutKey]);
 
     useEffect(() => {
         if (!session.checking) return;
@@ -93,16 +112,31 @@ export default function useAccountSession(admin) {
         let retryTimer;
 
         function finish(next) {
-            setSession(current => current === session ? { ...next, checking: false } : current);
+            setSession(current => current === session ? next : current);
+        }
+
+        function clearInvalidToken() {
+            if (session.token) clearStoredToken(session.key, session.token);
+            finish(sessionFrom(null, Boolean(session.token) && canRestore(signedOutKey)));
         }
 
         async function restore(attempt = 0) {
             try {
+                if (!session.token) {
+                    const { token, user } = await restoreRememberedSession(admin, controller.signal);
+                    if (controller.signal.aborted) return;
+                    if (!token || !user?.id || (admin && user.role !== 'admin') || !canRestore(signedOutKey)) {
+                        finish(sessionFrom());
+                        return;
+                    }
+                    finish({ ...saveToken(key, token, false), user, checking: false });
+                    return;
+                }
+
                 const { user } = await fetchProfile(session.token, controller.signal);
                 if (controller.signal.aborted) return;
                 if (!user?.id || (admin && user.role !== 'admin')) {
-                    if (session.key === key) clearStoredToken(key, session.token);
-                    finish(sessionFrom());
+                    clearInvalidToken();
                     return;
                 }
 
@@ -119,17 +153,16 @@ export default function useAccountSession(admin) {
                         saved = migrated;
                     }
                 }
-                finish({ ...saved, user });
+                finish({ ...saved, user, checking: false });
             } catch (error) {
                 if (controller.signal.aborted) return;
                 if ([401, 403, 404].includes(error.status)) {
-                    clearStoredToken(session.key, session.token);
-                    finish(sessionFrom());
+                    clearInvalidToken();
                 } else if (attempt < retryDelays.length) {
                     retryTimer = window.setTimeout(() => restore(attempt + 1), retryDelays[attempt]);
                 } else {
                     // Retain the saved session through temporary server or connection failures.
-                    finish(session);
+                    finish({ ...session, checking: false });
                 }
             }
         }
@@ -139,18 +172,23 @@ export default function useAccountSession(admin) {
             controller.abort();
             window.clearTimeout(retryTimer);
         };
-    }, [admin, key, session]);
+    }, [admin, key, session, signedOutKey]);
 
-    function signIn({ token, user, rememberMe = false }) {
+    function signIn({ token, user }) {
         if (session.key === legacyKey) clearStoredToken(legacyKey, session.token);
-        const saved = saveToken(key, token, rememberMe);
+        const saved = saveToken(key, token, false);
+        accessStorage('localStorage', store => store.setItem(signedOutKey, '0'));
         setSession({ ...saved, user, checking: false });
     }
 
     function signOut() {
+        accessStorage('localStorage', store => store.setItem(signedOutKey, '1'));
         clearStoredToken(key);
         if (session.key === legacyKey) clearStoredToken(legacyKey, session.token);
         setSession(sessionFrom());
+        void forgetRememberedSession(admin).catch(() => {
+            // Keep the browser signed out even if it could not contact the server.
+        });
     }
 
     async function saveAddress(details) {

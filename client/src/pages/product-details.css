@@ -175,11 +175,11 @@ button.pd-round:hover { background: #e8f4e6; }
 }
 
 .pd-rating-link strong { font-weight: 720; }
-.pd-rating-star { color: #cf8b08; font-size: 1.05rem; line-height: 1; }
+.pd-rating-star { color: var(--theme-rating); font-size: 1.05rem; line-height: 1; }
 .pd-rating-count { margin-inline-start: .1rem; padding-inline-start: .4rem; border-inline-start: 1px solid var(--pd-line); color: var(--pd-muted); }
 .pd-rating-link:hover { background: var(--pd-tint); }
-.pd-stars { position: relative; display: inline-block; flex-shrink: 0; color: #929b96; font-size: 1.1rem; letter-spacing: .06em; line-height: 1; }
-.pd-stars > span + span { position: absolute; inset: 0 auto 0 0; overflow: hidden; color: #d58800; }
+.pd-stars { position: relative; display: inline-block; flex-shrink: 0; color: var(--theme-rating); font-size: 1.1rem; letter-spacing: .06em; line-height: 1; }
+.pd-stars > span + span { position: absolute; inset: 0 auto 0 0; overflow: hidden; }
 .pd-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: .28rem .88rem; }
 .pd-price > strong {
     font-family: Inter, system-ui, sans-serif;

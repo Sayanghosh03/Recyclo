@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
+import HorizontalRail from '../components/common/HorizontalRail';
 import Icon from '../components/common/Icon';
-import BrandMark from '../components/layout/BrandMark';
-import { shopUrl } from '../features/products/shopCatalogue';
+import { businessCustomerReviews } from '../data/customerReviews';
 import useSectionReveal from '../hooks/useSectionReveal';
+import BusinessHero from './BusinessHero';
 import './business.css';
 
 const images = '/images/business/';
@@ -14,59 +15,57 @@ const pickup = '/pickup?type=bulk';
 
 const ways = [
     {
-        title: 'Bulk Collection', icon: 'recycle', image: 'bulk-collection.webp',
+        title: 'Bulk Collection', icon: 'recycle', image: 'collection-equipment.webp',
         alt: 'Used desktop computers and office electronics grouped for collection',
-        text: 'Schedule pickup for e-waste or recyclable materials at one site or across multiple locations.',
-        checks: ['Office, plant or warehouse pickup', 'One-time or scheduled collection', 'Collection records for your team'],
-        action: 'Request Collection', to: pickup, secondary: 'Agreement', next: '#business-agreement',
+        text: 'Schedule one-time or recurring pickups from offices, plants, warehouses or multiple sites.',
+        action: 'Request Collection', to: pickup,
     },
     {
-        title: 'Bulk Ordering', icon: 'layers', image: 'bulk-ordering.webp',
+        title: 'Bulk Ordering', icon: 'boxes', image: 'bulk-materials.webp',
         alt: 'Recovered metals and plastics sorted for bulk supply',
-        text: 'Source recycled copper, plastic, aluminium and other recovered materials for your production needs.',
-        checks: ['Specify material grade and volume', 'Discuss packaging and delivery', 'Arrange single or recurring orders'],
-        action: 'Order in Bulk', to: bulkOrder, secondary: 'View Materials', next: '#business-materials',
+        text: 'Source recovered materials in the grades, quantities and timelines your business needs.',
+        action: 'Order in Bulk', to: bulkOrder,
     },
-];
-
-const sectors = [
-    ['manufacturing', 'warehouse', 'Manufacturing & Industrial Units'],
-    ['corporate', 'buildings', 'Corporates & Office Parks'],
-    ['education', 'file', 'Educational Institutions'],
-    ['healthcare', 'plus', 'Hospitals & Healthcare'],
-    ['retail', 'cart', 'Retail & E-commerce'],
-    ['public-sector', 'grid', 'Government & Public Sector'],
 ];
 
 const capabilities = [
-    ['recycle', 'Recovered Raw Materials', 'Request recycled metals, plastics, paper and other materials in bulk.', '../shop/products/pp-pellets.webp', bulkOrder],
-    ['laptop', 'Refurbished Electronics', 'Browse devices prepared for reuse and ask about larger quantities.', '../shop/products/business-laptop.webp', '/shop/refurbished'],
-    ['truck', 'Institutional Waste Collection', 'Book collection for your office, campus or multiple sites.', '../home/bulk-collection-truck.webp', pickup],
+    ['recycle', 'Recovered Raw Materials', 'Source recycled plastics, metals and paper for manufacturing and production.', images + 'capability-recovered-materials.webp', bulkOrder],
+    ['laptop', 'Refurbished Electronics', 'Browse equipment prepared for reuse and enquire about larger quantities.', images + 'capability-refurbished-electronics.webp', '/shop/refurbished'],
+    ['truck', 'Institutional Waste Collection', 'Arrange one-time or scheduled pickup for offices, campuses and larger facilities.', images + 'capability-institutional-collection.webp', pickup],
+    ['boxes', 'Recycled Product Supply', 'Source finished products made from recycled materials, including planters and storage items.',
+        images + 'capability-recycled-products.webp', enquiry, { message: 'I’d like to enquire about recycled product supply for my business.' }],
+];
+
+const bulkMaterials = [
+    ['Copper Granules', '/images/sell/guide/waste-copper.webp'],
+    ['Recycled Plastic (Pellets)', '/images/shop/products/plastic-listing.webp'],
+    ['Aluminium Scrap', '/images/sell/guide/waste-aluminium.webp'],
+    ['Yellow Brass Scrap', '/images/shop/products/brass-scrap.webp'],
+    ['Stainless Steel Scrap', '/images/shop/products/stainless-scrap.webp'],
+    ['Cast Aluminium', '/images/shop/products/cast-aluminium.webp'],
+    ['Other Recovered Materials', '/images/shop/products/boards-listing.webp'],
 ];
 
 const accepted = [
-    ['bottle', 'Plastics', 'PET, HDPE, PP'],
-    ['package', 'Paper & Cardboard', 'Office paper, cartons'],
-    ['metal', 'Metals', 'Aluminium, steel, copper'],
-    ['laptop', 'E-Waste', 'IT, mobile, electronics'],
-    ['leaf', 'Textiles & Fabrics', 'Clothing, offcuts'],
-    ['recycle', 'Other Recyclables', 'Glass, wood and more'],
+    ['plastics', 'Plastics', 'PET, HDPE, PP'],
+    ['guide/recyclable-cardboard', 'Paper & Cardboard', 'Office paper, cartons'],
+    ['metals', 'Metals', 'Aluminium, steel, copper'],
+    ['guide/waste-electronics', 'E-Waste', 'IT, mobile, electronics'],
+    ['guide/recyclable-textiles', 'Textiles & Fabrics', 'Clothing, offcuts'],
+    ['guide/recyclable-glass-bottles', 'Glass', 'Bottles and jars'],
+    ['guide/recyclable-wood', 'Wood & Pallets', 'Crates, pallets and offcuts'],
+    ['guide/recyclable-tyres', 'Rubber', 'Tyres and rubber offcuts'],
+    ['guide/recyclable-film', 'Packaging Films', 'Stretch wrap and flexible plastics'],
+    ['guide/waste-wires', 'Cables & Wires', 'Power cords and copper wiring'],
+    ['guide/waste-boards', 'Circuit Boards', 'PCBs and electronic components'],
+    ['guide/waste-motors', 'Electric Motors', 'Motors and assemblies'],
 ];
 
 const procurement = [
-    ['layers', 'Bulk & Recurring Orders', 'Plan order quantities and deliveries around your production schedule.'],
-    ['shieldCheck', 'Quality & Traceability', 'Ask about material grade, availability and supporting records.'],
-    ['settings', 'Customized Solutions', 'Discuss material, collection, packaging and reporting needs.'],
-    ['rupee', 'Volume-Based Pricing', 'Get a quote based on material, quantity and delivery requirements.'],
-];
-
-const materialCards = [
-    ['Recovered Copper', 'Wire, granules and offcuts', 'copper-listing', 'Copper', '1'],
-    ['Recycled Plastic', 'Pellets and flakes', 'pp-pellets', 'Plastic', '2'],
-    ['Recovered Aluminium', 'Sheets and offcuts', 'aluminium-listing', 'Aluminium', '3'],
-    ['Yellow Brass Scrap', 'Fittings and offcuts', 'brass-scrap', 'Other Metals', 'raw-materials-brass-scrap'],
-    ['Circuit Boards', 'PCBs and components', 'boards-listing', 'E-Waste'],
-    ['Other E-Waste', 'Drives, cables and electronics', null, 'E-Waste'],
+    ['layers', 'Bulk & Recurring Orders', 'Plan quantities and deliveries for recurring or on-call supply.'],
+    ['shieldCheck', 'Quality & Traceability', 'Confirm material grades and ask about batch records for your order.'],
+    ['settings', 'Customized Solutions', 'Discuss material specs, grading, packaging and delivery requirements.'],
+    ['coil', 'Volume-Based Pricing', 'Request pricing based on quantity and supply frequency.'],
 ];
 
 const advantages = [
@@ -78,19 +77,22 @@ const advantages = [
 ];
 
 const steps = [
-    ['file', 'Get in Touch', 'Choose bulk collection or bulk ordering.'],
-    ['calendar', 'Discuss & Plan', 'Share your requirements and preferred schedule.'],
-    ['truck', 'Collection or Order', 'Arrange pickup or confirm the material order.'],
-    ['recycle', 'Recovery & Processing', 'Assess items for reuse and recover suitable materials.'],
-    ['chart', 'Reports & Closure', 'Confirm the outcome and any agreed records.'],
+    ['file', 'Enquire', 'Tell us what you need to collect or purchase.'],
+    ['search', 'Assessment', 'We review the items, quantities and service requirements.'],
+    ['truck', 'Collection or Order', 'We schedule your pickup or confirm your bulk order.'],
+    ['settings', 'Processing', 'Items are repaired, refurbished or processed for material recovery.'],
+    ['file', 'Reporting', 'Receive a summary and any agreed documentation.'],
 ];
 
 const standards = [
-    ['recycle', 'R2', 'Responsible recycling'],
-    ['leaf', 'ISO 14001', 'Environmental management'],
-    ['shieldCheck', 'ISO 45001', 'Workplace health and safety'],
-    ['laptop', 'WEEE', 'Electrical and electronic waste'],
-    ['file', 'CPCB', 'E-waste handler authorisation'],
+    { logo: 'r2-standard.png', title: 'R2v3 Standard', text: 'Responsible electronics reuse and recycling' },
+    { icon: 'leaf', title: 'ISO 14001:2026', text: 'Environmental management systems' },
+    { icon: 'shieldCheck', title: 'ISO 45001:2018', text: 'Occupational health and safety' },
+    { logo: 'weee-symbol.svg', title: 'WEEE', text: 'Separate collection of electronic waste' },
+    { logo: 'cpcb-logo.png', title: 'CPCB', text: 'E-waste registration and oversight in India' },
+    { icon: 'checkCircle', title: 'ISO 9001:2026', text: 'Quality management systems' },
+    { icon: 'lock', title: 'ISO/IEC 27001:2022', text: 'Information security management' },
+    { icon: 'recycle', title: 'E-Waste EPR', text: 'Extended producer responsibility in India' },
 ];
 
 const faqs = [
@@ -101,69 +103,53 @@ const faqs = [
     ['How is pricing determined for bulk collection or orders?', 'Quotes depend on material type, condition, grade, quantity and the pickup or delivery location. Share these details to get a quote for your request.'],
 ];
 
-function BusinessLink({ to, children, icon, variant = 'primary', state }) {
+function BusinessLink({ to, children, icon, variant = 'primary', state, actionIcon = 'arrow' }) {
     return <Link to={to} state={state} className={`b2b-button b2b-button-${variant}`}>
-        {icon && <Icon name={icon} size={19} />}{children}<Icon name="arrow" size={17} />
+        {icon && <Icon name={icon} size={19} />}{children}{actionIcon && <Icon name={actionIcon} size={17} />}
     </Link>;
-}
-
-function BusinessHero() {
-    return <section className="b2b-hero" aria-labelledby="business-title">
-        <img src={images + 'enquiry-hero.webp'} alt="A team preparing a pallet of used electronics for collection at an industrial loading bay"
-            width="1920" height="640" fetchPriority="high" />
-        <div className="b2b-hero-truck-brand" aria-hidden="true"><BrandMark /><span>Recyclo<small>WASTE TO RESOURCES</small></span></div>
-        <div className="shell b2b-hero-inner">
-            <div className="b2b-hero-copy">
-                <p className="b2b-eyebrow">For Businesses &amp; Institutions</p>
-                <h1 id="business-title">B2B Enquiry</h1>
-                <p>Arrange e-waste collection for your sites or source recovered materials in bulk. Recyclo helps you plan collection, processing and supply around your operations.</p>
-                <div className="b2b-actions">
-                    <BusinessLink to={enquiry} variant="lime" icon="bag">B2B Enquiry</BusinessLink>
-                    <BusinessLink to="#business-agreement" variant="light-outline" icon="file">Agreement</BusinessLink>
-                </div>
-            </div>
-            <ul className="b2b-hero-benefits">
-                {[
-                    ['recycle', 'Circular & Responsible Recycling'],
-                    ['shieldCheck', 'Documented Handling'],
-                    ['sprout', 'Reliable Pickup & Supply'],
-                    ['truck', 'Pan-India Enquiries'],
-                ].map(([icon, label]) => <li key={label}><Icon name={icon} size={26} />{label}</li>)}
-            </ul>
-        </div>
-    </section>;
 }
 
 function WaysToWork() {
     return <section id="business-collection" aria-labelledby="business-ways-title">
-        <h2 id="business-ways-title">Two Ways to Work with <em>Recyclo</em></h2>
+        <header className="b2b-ways-heading">
+            <h2 id="business-ways-title">Your Business <em>Recycling Partner</em></h2>
+            <p>A recycling and material recovery service for businesses, from collection to bulk supply.</p>
+        </header>
         <div className="b2b-ways">
-            {ways.map(({ title, icon, image, alt, text, checks, action, to, secondary, next }) => (
+            {ways.map(({ title, icon, image, alt, text, action, to }) => (
                 <article className="b2b-way b2b-card" key={title} data-home-reveal>
-                    <img src={images + image} alt={alt} loading="lazy" />
                     <div className="b2b-way-copy">
-                        <h3><span className="b2b-icon"><Icon name={icon} size={20} /></span>{title}</h3>
-                        <p>{text}</p>
-                        <ul className="b2b-checks">{checks.map(check => <li key={check}><Icon name="checkCircle" size={15} />{check}</li>)}</ul>
-                        <div className="b2b-actions"><BusinessLink to={to}>{action}</BusinessLink><BusinessLink to={next} variant="outline">{secondary}</BusinessLink></div>
+                        <Icon name={icon} size={28} />
+                        <div>
+                            <h3>{title}</h3>
+                            <p>{text}</p>
+                            <BusinessLink to={to}>{action}</BusinessLink>
+                        </div>
                     </div>
+                    <img src={images + image} alt={alt} loading="lazy" />
                 </article>
             ))}
+            <Partnership />
         </div>
     </section>;
 }
 
 function Partnership() {
     const dialogRef = useRef(null);
-    return <section id="business-agreement" aria-labelledby="b2b-agreement-title">
-        <div className="b2b-agreement">
-            <span className="b2b-agreement-icon"><Icon name="file" size={44} /></span>
-            <div><h2 id="b2b-agreement-title">Agreement &amp; Partnership</h2>
-                <p>Set up recurring collection, material supply or a longer-term recycling partnership.</p></div>
-            <button type="button" className="b2b-button b2b-button-soft" aria-haspopup="dialog"
-                onClick={() => dialogRef.current?.showModal()}>View Agreement <Icon name="arrow" size={17} /></button>
-        </div>
-        <dialog ref={dialogRef} className="b2b-dialog" aria-labelledby="b2b-dialog-title"
+    return <>
+        <article className="b2b-way b2b-way-agreement b2b-card" id="business-agreement" aria-labelledby="b2b-agreement-title" data-home-reveal>
+            <div className="b2b-way-copy">
+                <Icon name="file" size={28} />
+                <div>
+                    <h3 id="b2b-agreement-title">Agreement &amp; Partnership</h3>
+                    <p>Set up recurring collections, material supply or a longer-term partnership.</p>
+                    <button type="button" className="b2b-button b2b-agreement-button" aria-haspopup="dialog" aria-controls="b2b-agreement-dialog"
+                        onClick={() => dialogRef.current?.showModal()}>View Agreement <Icon name="arrow" size={17} /></button>
+                </div>
+            </div>
+            <img src={images + 'business-handshake.webp'} alt="" width="1400" height="933" loading="lazy" />
+        </article>
+        <dialog ref={dialogRef} id="b2b-agreement-dialog" className="b2b-dialog" aria-labelledby="b2b-dialog-title"
             onClick={event => { if (event.target === event.currentTarget) dialogRef.current?.close(); }}>
             <div className="b2b-dialog-inner">
                 <button className="b2b-dialog-close" type="button" aria-label="Close agreement" onClick={() => dialogRef.current?.close()}>
@@ -178,86 +164,104 @@ function Partnership() {
                 <BusinessLink to={agreement}>Discuss an Agreement</BusinessLink>
             </div>
         </dialog>
-    </section>;
+    </>;
 }
 
-function BusinessSectors() {
-    return <section aria-labelledby="b2b-sectors-title">
-        <div className="b2b-section-heading b2b-sectors-heading">
-            <div><p className="b2b-eyebrow">For Businesses &amp; Institutions</p><h2 id="b2b-sectors-title">Business Categories We Serve</h2></div>
-            <p>Recycling and procurement services for a range of industries and institutions.</p>
-        </div>
-        <ul className="b2b-sectors">
-            {sectors.map(([photo, icon, title]) => <li key={photo} className="b2b-card" data-home-reveal>
-                <Link to={enquiry} state={{ message: `I’d like to enquire about services for ${title.toLowerCase()}.` }}>
-                    <img src={`${images}sector-${photo}.webp`} alt="" loading="lazy" />
-                    <span className="b2b-sector-copy"><span className="b2b-icon"><Icon name={icon} size={18} /></span>
-                        <strong>{title}</strong><Icon name="arrow" size={16} /></span>
-                </Link>
+function BulkMaterialsSupply() {
+    return <section className="b2b-bulk-materials" aria-labelledby="b2b-bulk-materials-title">
+        <header className="b2b-bulk-materials-heading">
+            <h2 id="b2b-bulk-materials-title">Materials Available for Bulk Supply</h2>
+            <Link to="/shop" className="b2b-shop-link">Explore All Materials <Icon name="arrow" size={17} /></Link>
+        </header>
+        <HorizontalRail labelledBy="b2b-bulk-materials-title" listClassName="b2b-bulk-materials-list" speed={30}>
+            {bulkMaterials.map(([title, photo]) => <li key={title} className="b2b-card b2b-material-card">
+                <img src={photo} alt="" width="320" height="172" loading="lazy" decoding="async" draggable={false} />
+                <div><strong>{title}</strong></div>
             </li>)}
-        </ul>
+        </HorizontalRail>
     </section>;
 }
 
 function SupplyCapabilities() {
-    return <section className="b2b-supply" aria-label="Business supply capabilities and accepted materials">
-        <div className="b2b-supply-row b2b-capabilities">
-            <header><h2>Our <em>Supply Capabilities</em></h2><p>Plan procurement and workplace waste collection in one place.</p></header>
-            <ul>{capabilities.map(([icon, title, text, image, to]) => <li key={title} className="b2b-card" data-home-reveal>
-                <Link to={to}><span className="b2b-capability-copy"><Icon name={icon} size={26} /><strong>{title}</strong><span>{text}</span></span>
-                    <img src={images + image} alt="" loading="lazy" /></Link>
-            </li>)}</ul>
-        </div>
-        <div className="b2b-supply-row b2b-accepted">
-            <header><h2>Accepted Material Types</h2><p>Tell us the type, condition and volume so we can confirm eligibility.</p></header>
-            <ul>{accepted.map(([icon, title, text]) => <li key={title} className="b2b-card">
-                <Icon name={icon} size={24} /><strong>{title}</strong><small>{text}</small>
-            </li>)}</ul>
-        </div>
-        <div className="b2b-supply-row b2b-procurement">
-            <header><h2>Procurement Support for Your Business</h2><p>Coordinate the materials, delivery and documentation your team needs.</p></header>
-            <ul>{procurement.map(([icon, title, text]) => <li key={title} className="b2b-card">
-                <Icon name={icon} size={24} /><strong>{title}</strong><p>{text}</p>
-            </li>)}</ul>
-        </div>
-    </section>;
+    return <div className="b2b-supply">
+        <section id="business-capabilities" className="b2b-supply-panel b2b-capabilities" aria-labelledby="b2b-capabilities-title">
+            <header className="b2b-supply-heading">
+                <h2 id="b2b-capabilities-title">Our <em>Supply Capabilities</em></h2>
+                <p>Source recovered materials, recycled products and refurbished equipment, and arrange collection for your sites.</p>
+                <dl className="b2b-supply-stats">
+                    <div><Icon name="package" size={26} /><dt>Material types</dt><dd>{accepted.length}</dd></div>
+                    <div><Icon name="users" size={26} /><dt>Business services</dt><dd>{capabilities.length}</dd></div>
+                </dl>
+            </header>
+            <ul className="b2b-capabilities-list">
+                {capabilities.map(([icon, title, text, image, to, state]) => <li key={title} className="b2b-card">
+                    <Link to={to} state={state}>
+                        <img src={image} alt="" loading="lazy" decoding="async" />
+                        <div className="b2b-capability-copy">
+                            <h3><Icon name={icon} size={21} />{title}</h3>
+                            <p>{text}</p>
+                        </div>
+                    </Link>
+                </li>)}
+            </ul>
+        </section>
+        <BulkMaterialsSupply />
+        <section aria-labelledby="b2b-accepted-title">
+            <HorizontalRail labelledBy="b2b-accepted-title" listClassName="b2b-accepted-list" speed={30}
+                heading={<h2 id="b2b-accepted-title">Material for <em>collection</em></h2>}>
+                {accepted.map(([photo, title, text]) => <li key={title} className="b2b-card b2b-material-card">
+                    <img src={`/images/sell/${photo}.webp`} alt="" width="320" height="150" loading="lazy" decoding="async" draggable={false} />
+                    <div><strong>{title}</strong><small>{text}</small></div>
+                </li>)}
+            </HorizontalRail>
+        </section>
+        <ProcurementSupport />
+    </div>;
 }
 
-function RecoveredMaterials({ materials }) {
-    return <section id="business-materials" aria-labelledby="b2b-materials-title">
-        <div className="b2b-section-heading">
-            <div><h2 id="b2b-materials-title">Recovered Materials for <em>Business Supply</em></h2>
-                <p>Explore commonly requested materials and check specifications or request a bulk quote.</p></div>
-            <Link className="b2b-text-link" to={shopUrl('raw-materials')}>View All Materials <Icon name="arrow" size={17} /></Link>
+function ProcurementSupport() {
+    return <section className="b2b-supply-panel b2b-procurement" aria-labelledby="b2b-procurement-title">
+        <header className="b2b-supply-heading">
+            <h2 id="b2b-procurement-title">Procurement Support <span>for Your Business</span></h2>
+            <p>Source recovered materials, set delivery schedules and organise the records your team needs.</p>
+            <img className="b2b-procurement-photo" src="/images/sell/guide/scrap-recovery-facility.webp" alt="" loading="lazy" decoding="async" />
+        </header>
+        <div className="b2b-procurement-details">
+            <ul className="b2b-procurement-list">
+                {procurement.map(([icon, title, text]) => <li key={title} className="b2b-card">
+                    <Icon name={icon} size={26} /><h3>{title}</h3><p>{text}</p>
+                </li>)}
+            </ul>
+            <HorizontalRail label="Business customer reviews" listClassName="b2b-procurement-reviews" hold={6200}>
+                {businessCustomerReviews.map(({ name, photo, quote, role, rating }) => <li key={name}>
+                    <figure className="b2b-procurement-review">
+                        <blockquote><span aria-hidden="true">“</span><p>{quote}</p></blockquote>
+                        <figcaption>
+                            {photo ? <img src={`/images/home/reviews/${photo}.webp`} alt="" width="48" height="48" loading="lazy" />
+                                : <span className="b2b-review-initials" aria-hidden="true">{name.split(' ').map(part => part[0]).join('')}</span>}
+                            <div><strong>{name}</strong><small>{role}</small></div>
+                            <span className="b2b-review-rating" role="img" aria-label={`${rating} out of 5 stars`}>{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span>
+                        </figcaption>
+                    </figure>
+                </li>)}
+            </HorizontalRail>
         </div>
-        <ul className="b2b-materials">
-            {materialCards.map(([label, description, photo, category, slug]) => {
-                const item = slug && materials.find(product => String(product.id) === slug);
-                const to = item ? `${bulkOrder}?material=${encodeURIComponent(item._id ?? item.id)}` : shopUrl('raw-materials', category);
-                return <li key={label} className="b2b-card" data-home-reveal><Link to={to}>
-                    <img src={photo ? `/images/shop/products/${photo}.webp` : '/images/sell/guide/waste-drives.webp'} alt="" loading="lazy" />
-                    <strong>{label}</strong><small>{description}</small>
-                </Link></li>;
-            })}
-        </ul>
     </section>;
 }
 
 function BusinessProcess() {
     return <>
-        <section aria-labelledby="b2b-benefits-title">
-            <div className="b2b-section-heading"><div><h2 id="b2b-benefits-title">Why Partner with <em>Recyclo?</em></h2>
-                <p>Coordinate collection and material supply with support for your organization.</p></div></div>
+        <section className="b2b-benefits-section" aria-labelledby="b2b-benefits-title">
+            <h2 id="b2b-benefits-title">Why Partner with <em>Recyclo?</em></h2>
             <ul className="b2b-benefits">{advantages.map(([icon, title, text]) => <li key={title} data-home-reveal>
                 <Icon name={icon} size={28} /><strong>{title}</strong><p>{text}</p>
             </li>)}</ul>
         </section>
-        <section aria-labelledby="b2b-process-title">
-            <div className="b2b-section-heading"><div><h2 id="b2b-process-title">How It Works for <em>Your Business</em></h2>
-                <p>From the first conversation through collection, delivery or reporting.</p></div></div>
-            <ol className="b2b-steps">{steps.map(([icon, title, text], index) => <li key={title} data-home-reveal>
-                <span className="b2b-icon"><Icon name={icon} size={24} /></span>
-                <strong>{index + 1}. {title}</strong><p>{text}</p>
+        <section className="b2b-process" aria-labelledby="b2b-process-title">
+            <h2 id="b2b-process-title">Our B2B Process</h2>
+            <ol className="b2b-steps">{steps.map(([icon, title, text], index) => <li key={title} className="b2b-card" data-home-reveal>
+                <span className="b2b-step-icon"><Icon name={icon} size={27} /></span>
+                <div><h3>{index + 1}. {title}</h3><p>{text}</p></div>
                 {index < steps.length - 1 && <span className="b2b-step-arrow"><Icon name="arrow" size={16} /></span>}
             </li>)}</ol>
         </section>
@@ -268,73 +272,82 @@ function Compliance() {
     return <section className="b2b-compliance" aria-labelledby="b2b-compliance-title">
         <div className="b2b-spotlights">
             <article data-home-reveal>
-                <img src={images + 'secure-data.webp'} alt="" loading="lazy" />
-                <div><h3><Icon name="lock" size={23} /> Secure Data Destruction</h3>
+                <img src={images + 'data-drive.webp'} alt="" loading="lazy" />
+                <div className="b2b-spotlight-copy">
+                    <span className="b2b-spotlight-icon"><Icon name="lock" size={27} /></span>
+                    <h3>Secure<br />Data Destruction</h3>
                     <p>Ask about secure handling for data-bearing equipment and the records available for your collection.</p>
                     <BusinessLink to={enquiry} variant="lime" state={{ message: 'I’d like to discuss secure data destruction and the available documentation.' }}>Learn More</BusinessLink></div>
             </article>
             <article data-home-reveal>
-                <img src={images + 'responsible-recovery.webp'} alt="" loading="lazy" />
-                <div><h3><Icon name="recycle" size={24} /> Responsible Recycling &amp; Recovery</h3>
+                <img src={images + 'electronics-recovery.webp'} alt="" loading="lazy" />
+                <span className="b2b-recovery-symbol"><Icon name="recycle" size={64} /></span>
+                <div className="b2b-spotlight-copy">
+                    <span className="b2b-spotlight-icon"><Icon name="sprout" size={26} /></span>
+                    <h3>Responsible<br />Recycling &amp; Recovery</h3>
                     <p>See how devices are assessed for reuse and materials such as copper, aluminium and plastics are separated for recovery.</p>
                     <BusinessLink to="/process" variant="lime">Our Process</BusinessLink></div>
             </article>
         </div>
         <div className="b2b-standards">
-            <div><h2 id="b2b-compliance-title">Certifications &amp; Compliance</h2>
-                <p>Ask which standards and partner documentation apply to your project.</p>
-                <ul>{standards.map(([icon, title, text]) => <li key={title} className="b2b-card">
-                    <Icon name={icon} size={23} /><strong>{title}</strong><small>{text}</small>
-                </li>)}</ul>
-            </div>
-            <aside><h3>Plan Your Compliance Requirements</h3>
-                <ul className="b2b-checks">
-                    {['Confirm the processing route and facility', 'Discuss safe handling and collection requirements',
-                        'Request documentation for your records', 'Share any project-specific reporting needs'].map(item =>
-                        <li key={item}><Icon name="checkCircle" size={15} />{item}</li>)}
-                </ul>
-            </aside>
+            <HorizontalRail labelledBy="b2b-compliance-title" listClassName="b2b-standards-list" speed={28}
+                heading={<h2 id="b2b-compliance-title">Certifications &amp; Compliance</h2>}>
+                {standards.map(({ logo, icon, title, text }) => <li key={title} className="b2b-card">
+                    <span className="b2b-standard-mark" aria-hidden="true">
+                        {logo ? <img src={`${images}standards/${logo}`} width="56" height="56" alt="" decoding="async" />
+                            : <Icon name={icon} size={31} />}
+                    </span>
+                    <strong>{title}</strong><small>{text}</small>
+                </li>)}
+            </HorizontalRail>
         </div>
     </section>;
 }
 
 function BusinessContact() {
     return <section className="b2b-contact" id="business-contact" aria-labelledby="b2b-faq-title">
+        <h2 id="b2b-faq-title">Frequently Asked Questions</h2>
         <div className="b2b-faq">
-            <h2 id="b2b-faq-title">Frequently Asked Questions</h2>
             {faqs.map(([question, answer]) => <details name="b2b-faq" key={question}>
                 <summary>{question}<Icon name="down" size={17} /></summary><p>{answer}</p>
             </details>)}
         </div>
         <aside className="b2b-contact-card" aria-labelledby="b2b-contact-title">
-            <span className="b2b-icon"><Icon name="headset" size={43} /></span>
+            <svg className="b2b-support-mark" aria-hidden="true" viewBox="0 0 96 96">
+                <path fill="currentColor" d="M16 89v-7c0-8 4-13 12-16l13-5h14l13 5c8 3 12 8 12 16v7H16Z" />
+                <path fill="#a5b5ab" d="M39 55h18v10l-9 13-9-13z" />
+                <path fill="#c5d0c7" d="M29 31h38v11c0 13-8 23-19 23S29 55 29 42V31Z" />
+                <path fill="#123d29" d="M29 41v-9a19 19 0 0 1 38 0v9c-8 0-11-6-13-11-6 7-15 9-25 11Z" />
+                <path d="M25 42V32a23 23 0 0 1 46 0v12c0 7-6 12-14 12h-4" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
+                <rect x="20" y="36" width="11" height="15" rx="4" fill="currentColor" />
+                <rect x="65" y="36" width="11" height="15" rx="4" fill="currentColor" />
+                <rect x="48" y="53" width="9" height="6" rx="3" fill="currentColor" />
+            </svg>
             <div><h2 id="b2b-contact-title">Have a Custom Requirement?</h2>
-                <p>Talk to our team about special collection, material supply or a long-term partnership.</p>
-                <BusinessLink to={enquiry}>Talk to the Business Team</BusinessLink></div>
+                <p>Our business team can help with special collections, material supply or a long-term partnership.</p>
+                <BusinessLink to={enquiry} icon="message" actionIcon={null}>Talk to Business Team</BusinessLink></div>
         </aside>
     </section>;
 }
 
-export default function Business({ materials }) {
+export default function Business() {
     const pageRef = useSectionReveal();
     return <div className="b2b-page" ref={pageRef}>
-        <BusinessHero />
+        <BusinessHero enquiry={enquiry} pickup={pickup} bulkOrder={bulkOrder}
+            materialCount={accepted.length} serviceCount={capabilities.length} stepCount={steps.length} />
         <div className="shell b2b-content">
             <WaysToWork />
-            <Partnership />
-            <BusinessSectors />
             <SupplyCapabilities />
-            <RecoveredMaterials materials={materials} />
             <BusinessProcess />
             <Compliance />
+            <BusinessContact />
             <section className="b2b-cta" aria-labelledby="b2b-cta-title">
                 <Icon name="recycle" size={58} />
                 <div><h2 id="b2b-cta-title">Let’s Build a Circular <em>Business</em> Together</h2>
-                    <p>Manage your e-waste and source recovered materials with Recyclo.</p></div>
+                    <p>Arrange waste collection and source recovered materials with Recyclo.</p></div>
                 <div className="b2b-actions"><BusinessLink to={enquiry} variant="lime" icon="bag">B2B Enquiry</BusinessLink>
                     <BusinessLink to="#business-agreement" variant="soft" icon="file">Agreement</BusinessLink></div>
             </section>
-            <BusinessContact />
         </div>
     </div>;
 }

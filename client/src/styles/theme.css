@@ -24,9 +24,9 @@
     --theme-action-ink: #fffdf9;
     --theme-focus: #385d83;
     --theme-toggle-icon: #875138;
-    --theme-rating: #825122;
-    --theme-rating-line: #ba8b62;
-    --theme-rating-fill: #f6e3d1;
+    --theme-rating: #a87500;
+    --theme-rating-line: #c6a23c;
+    --theme-rating-fill: #fff1bd;
     --theme-error: #8d2828;
     --heading-mark: #2f8459;
 }
@@ -56,9 +56,9 @@
     --theme-action-ink: var(--copper-ink);
     --theme-focus: #f4d0a5;
     --theme-toggle-icon: var(--copper);
-    --theme-rating: #efc69b;
-    --theme-rating-line: #a87b53;
-    --theme-rating-fill: #483225;
+    --theme-rating: #ffd34d;
+    --theme-rating-line: #a88127;
+    --theme-rating-fill: #473a15;
     --theme-error: #ffb9b1;
     --heading-mark: #70b591;
 }

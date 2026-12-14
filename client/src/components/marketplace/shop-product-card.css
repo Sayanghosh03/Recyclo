@@ -130,7 +130,7 @@
 }
 
 .shop-card-rating span {
-    color: #f4a20b;
+    color: var(--theme-rating);
     font-size: 1rem;
 }
 

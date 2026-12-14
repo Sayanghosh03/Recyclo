@@ -17,6 +17,7 @@ export default function RequestPage({
     formClassName,
     submitLabel = 'Submit request',
     submitAccessory,
+    submitIcon,
     submitDisabled = false,
     serializeValues = values => values,
     onSubmitted,
@@ -49,6 +50,7 @@ export default function RequestPage({
     const formClasses = ['site-form', formClassName].filter(Boolean).join(' ');
     const submitButton = <button className="lime" type="submit" disabled={pending || submitDisabled}>
         {pending ? 'Sending…' : submitLabel}
+        {!pending && submitIcon}
     </button>;
     const requestContent = reference ? (
         <div className="success-card" role="status">

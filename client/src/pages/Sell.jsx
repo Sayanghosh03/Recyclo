@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Icon from '../components/common/Icon';
 import SellCatalogue from './SellCatalogue';
+import SellHero from './SellHero';
 import './sell.css';
 
 const images = '/images/sell/guide/';
@@ -80,6 +81,19 @@ const recovery = [
     ['process-disposal', 'Responsible Disposal', 'Remaining waste is routed for appropriate treatment or disposal.'],
 ];
 
+const sellingRoutes = [
+    {
+        title: 'Sell for Reuse', icon: 'laptop', to: reuseUrl,
+        description: 'Working or repairable electronics, including laptops, phones and appliances.',
+        photo: images + 'used-electronics-banner.webp', width: 1080, height: 600,
+    },
+    {
+        title: 'Sell for Recycling', icon: 'recycle', to: scrapUrl,
+        description: 'Electronics beyond repair, loose parts and materials such as paper, glass, plastics and metals.',
+        photo: '/images/sell/recoverable-scrap.webp', width: 800, height: 800,
+    },
+];
+
 const faqs = [
     ['What’s the difference between selling electronics and selling scrap?', 'Use Sell Used Electronics for working or repairable items that could be reused, including tube lights, SMPS units, adapters and appliances. Use Sell Waste & Scrap for equipment beyond repair, loose components and recoverable materials.'],
     ['Can I sell damaged or non-working devices?', 'Yes. Choose Sell Used Electronics if the device can be repaired, or Sell Waste & Scrap if it is beyond repair. Ask the collection team about damaged fluorescent tubes and other items that may need special handling.'],
@@ -88,37 +102,17 @@ const faqs = [
     ['Do you offer pickup for my location?', 'Enter your collection PIN code and contact details. The team will confirm eligibility and arrange a date if pickup is available.'],
 ];
 
-function SellLink({ to, children, secondary = false }) {
-    return <Link className={'sell-button' + (secondary ? ' sell-button-secondary' : '')} to={to}>
+function SellLink({ to, children }) {
+    return <Link className="sell-button" to={to}>
         {children}<Icon name="arrow" size={18} />
     </Link>;
-}
-
-function SellHero() {
-    return <section className="sell-hero" aria-labelledby="sell-title">
-        <img className="sell-hero-photo" src={images + 'technician-hero.webp'} alt="A technician repairing a used laptop at a workbench"
-            width="1920" height="640" fetchPriority="high" />
-        <div className="shell sell-hero-inner">
-            <h1 id="sell-title">Turn Your Old Item <em>Into New Resources</em></h1>
-            <p>Get a valuation for used electronics or recoverable waste. Give devices a second life and keep materials in use.</p>
-            <div className="sell-actions sell-hero-actions">
-                <SellLink to="#sell-eligible-electronics">Sell Used Electronics</SellLink>
-                <SellLink to="#sell-accepted-waste" secondary>Sell Waste &amp; Scrap</SellLink>
-            </div>
-            <ul className="sell-hero-benefits">
-                <li><Icon name="shieldCheck" size={17} /> Clear Valuations</li>
-                <li><Icon name="wrench" size={17} /> Repair &amp; Refurbish First</li>
-                <li><Icon name="recycle" size={17} /> Responsible Recycling</li>
-            </ul>
-        </div>
-    </section>;
 }
 
 function SellingNavigation() {
     const { hash } = useLocation();
     const isScrap = hash === '#sell-accepted-waste';
 
-    return <section className="sell-choice" aria-labelledby="sell-choice-title">
+    return <section id="sell-options" className="sell-choice" aria-labelledby="sell-choice-title" tabIndex={-1}>
         <header>
             <h2 id="sell-choice-title">Choose What You Want to Sell</h2>
             <p>We accept reusable electronics and a wide range of recoverable waste. Pick the right option below.</p>
@@ -220,27 +214,29 @@ function SellRecommendation() {
 
 function SellingGuidePreview() {
     return <section className="sell-guide-link" aria-labelledby="sell-guide-preview-title">
-        <div className="sell-guide-link-copy">
+        <header className="sell-guide-link-copy">
             <h2 id="sell-guide-preview-title">What Belongs Where?</h2>
-            <p>Compare item types and conditions before requesting a valuation.</p>
+            <p>Choose the right selling route based on what you have and its condition.</p>
             <SellLink to={guideUrl}>Open the Selling Guide</SellLink>
-        </div>
+        </header>
         <ul className="sell-guide-routes" aria-label="Selling routes">
-            <li>
-                <span className="sell-guide-route-icon"><Icon name="laptop" size={24} /></span>
-                <div><h3>Sell for Reuse</h3><p>Working or repairable devices such as laptops, phones, and appliances.</p></div>
-            </li>
-            <li>
-                <span className="sell-guide-route-icon"><Icon name="recycle" size={24} /></span>
-                <div><h3>Sell for Recycling</h3><p>Items beyond repair, loose parts, paper, glass, plastics, and metals.</p></div>
-            </li>
+            {sellingRoutes.map(({ title, icon, to, description, photo, width, height }) => <li key={title}>
+                <Link to={to} className="sell-guide-route">
+                    <img src={photo} alt="" width={width} height={height} loading="lazy" decoding="async" />
+                    <div className="sell-guide-route-copy">
+                        <span className="sell-guide-route-icon"><Icon name={icon} size={22} /></span>
+                        <h3>{title}</h3><Icon name="arrow" size={19} />
+                        <p>{description}</p>
+                    </div>
+                </Link>
+            </li>)}
         </ul>
     </section>;
 }
 
 export default function Sell() {
     return <div className="sell-page">
-        <SellHero />
+        <SellHero valuationUrl={reuseUrl} />
         <div className="sell-sections shell">
             <SellingNavigation />
             <SellElectronicsSection />
