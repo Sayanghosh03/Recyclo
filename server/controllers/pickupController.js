@@ -3,7 +3,7 @@ import { reference } from '../utils/requestReference.js';
 
 export async function requestPickup(req, res, next) {
     try {
-        const { name, material, quantity, address, preferredDate, phone, organization } = req.body;
+        const { name, material, quantity, address, preferredDate, phone, organization, email, city, preferredTime, message } = req.body;
         if (!name || !material || !quantity || !address || !preferredDate) {
             return res.status(400).json({ message: 'Name, material, quantity, address and preferred date are required.' });
         }
@@ -12,7 +12,7 @@ export async function requestPickup(req, res, next) {
         }
         const created = await Request.create({
             type: 'pickup', reference: reference('PU'), status: 'submitted',
-            name, organization, material, quantity, address, preferredDate, phone,
+            name, organization, email, material, quantity, address, preferredDate, phone, city, preferredTime, message,
         });
         res.status(201).json({ reference: created.reference, status: created.status, message: 'Pickup request received.' });
     } catch (error) {

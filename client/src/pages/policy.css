@@ -1,0 +1,304 @@
+.policy-dialog {
+    width: min(64rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: min(44rem, calc(100dvh - 2rem));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid #d7e3da;
+    border-radius: 1rem;
+    background: #fff;
+    color: #18372b;
+    box-shadow: 0 1.5rem 5rem rgb(6 31 20 / 35%);
+}
+
+.policy-dialog[open] {
+    animation: policy-dialog-in .18s ease-out both;
+}
+
+.policy-dialog::backdrop {
+    background: rgb(9 39 29 / 72%);
+    backdrop-filter: blur(5px);
+}
+
+.policy-dialog-content {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    max-height: min(44rem, calc(100dvh - 2rem));
+}
+
+.policy-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding: 0 1.25rem;
+    background: #163a5a;
+    border-bottom: 1px solid #dfe8e2;
+}
+
+.policy-tabs {
+    align-self: stretch;
+    display: flex;
+    min-width: 0;
+}
+
+.policy-tabs button {
+    min-height: 3.25rem;
+    padding: 0 1.25rem;
+    border-inline-end: 1px solid rgb(255 255 255 / 8%);
+    color: #55bff2;
+    font-size: .9rem;
+    font-weight: 700;
+}
+
+.policy-tabs button:first-child {
+    border-inline-start: 1px solid rgb(255 255 255 / 8%);
+}
+
+.policy-tabs button:hover,
+.policy-tabs button[aria-current="page"] {
+    background: #254e70;
+    color: #fff;
+}
+
+.policy-dialog-eyebrow {
+    margin: 0;
+    color: #39775a;
+    font-size: .8rem;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.policy-dialog-close {
+    flex: 0 0 auto;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 35%);
+    border-radius: 50%;
+    background: #234a69;
+    color: #fff;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.policy-dialog-close:hover {
+    background: #315d82;
+}
+
+.policy-dialog-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: .9rem 1.25rem 1.1rem;
+    scrollbar-width: thin;
+}
+
+.policy-dialog-document {
+    max-width: 58rem;
+}
+
+.policy-search {
+    display: grid;
+    gap: .35rem;
+    margin-bottom: .65rem;
+}
+
+.policy-search span {
+    color: #18372b;
+    font-size: .82rem;
+    font-weight: 800;
+}
+
+.policy-search input {
+    width: min(100%, 35rem);
+    height: 2.35rem;
+    padding: .45rem .65rem;
+    border: 1px solid #8ca197;
+    border-radius: .35rem;
+    background: #fff;
+    color: #18372b;
+    font: inherit;
+}
+
+.policy-search input:focus {
+    outline: 2px solid #39775a;
+    outline-offset: 1px;
+}
+
+.policy-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-bottom: .45rem;
+    color: #0873a8;
+    font-size: .78rem;
+}
+
+.policy-breadcrumb span:last-child {
+    color: #0873a8;
+}
+
+.policy-document-title {
+    margin: 0 0 .55rem;
+    color: #18372b;
+    font-size: clamp(1.75rem, 4vw, 2.35rem);
+    line-height: 1.12;
+}
+
+.policy-disclaimer,
+.policy-updated {
+    margin: 0 0 .35rem;
+    color: #263b32;
+    font-size: .82rem;
+    line-height: 1.45;
+}
+
+.policy-updated button {
+    padding: 0;
+    color: #0873a8;
+    text-decoration: underline;
+}
+
+.policy-contents {
+    display: grid;
+    gap: .22rem;
+    margin: .75rem 0 .95rem;
+}
+
+.policy-contents a {
+    width: fit-content;
+    color: #0873a8;
+    font-size: .78rem;
+    line-height: 1.25;
+    text-decoration: underline;
+    text-underline-offset: .12em;
+}
+
+.policy-back-to-top {
+    margin-top: .35rem;
+    padding: 0;
+    color: #0873a8;
+    font-size: .78rem;
+    text-decoration: underline;
+}
+
+.policy-dialog-section + .policy-dialog-section {
+    margin-top: .85rem;
+}
+
+.policy-dialog-section h2 {
+    margin: 0 0 .3rem;
+    color: #18372b;
+    font-size: 1.15rem;
+    line-height: 1.25;
+}
+
+.policy-dialog-section p {
+    margin: 0 0 .35rem;
+    color: #263b32;
+    font-size: .82rem;
+    line-height: 1.45;
+}
+
+.policy-dialog-terms .policy-dialog-section p,
+.policy-dialog-terms .policy-dialog-section li,
+.policy-dialog-pickup .policy-dialog-section p,
+.policy-dialog-pickup .policy-dialog-section li {
+    font-size: .92rem;
+    line-height: 1.55;
+}
+
+.policy-dialog-terms .policy-dialog-section h2,
+.policy-dialog-pickup .policy-dialog-section h2 {
+    font-size: 1.22rem;
+}
+
+.policy-dialog-terms .policy-dialog-section ul,
+.policy-dialog-pickup .policy-dialog-section ul {
+    font-size: .92rem;
+    line-height: 1.55;
+}
+
+.policy-dialog-section ul {
+    margin: .25rem 0 0;
+    padding-inline-start: 1.8rem;
+    color: #263b32;
+    font-size: .82rem;
+    line-height: 1.45;
+}
+
+.policy-dialog-section li + li {
+    margin-top: .12rem;
+}
+
+.policy-no-results {
+    margin: 1.5rem 0;
+    color: #50665b;
+}
+
+.policy-dialog-action {
+    min-height: 2.75rem;
+    margin-top: 1.25rem;
+    padding: .65rem 1rem;
+    border-radius: .55rem;
+    background: #0d672f;
+    color: #fff;
+    font-weight: 800;
+}
+
+.policy-dialog-action:hover {
+    background: #075225;
+}
+
+@keyframes policy-dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(.75rem) scale(.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@media (max-width: 38rem) {
+    .policy-dialog {
+        width: calc(100vw - 1rem);
+        max-height: calc(100dvh - 1rem);
+    }
+
+    .policy-dialog-content {
+        max-height: calc(100dvh - 1rem);
+    }
+
+    .policy-dialog-header {
+        align-items: center;
+        padding: 0 .45rem 0 0;
+    }
+
+    .policy-tabs {
+        min-width: 0;
+        flex: 1;
+        overflow-x: auto;
+    }
+
+    .policy-tabs button {
+        flex: 1 0 auto;
+        min-height: 3.25rem;
+        padding-inline: .7rem;
+        font-size: .76rem;
+    }
+
+    .policy-dialog-close {
+        width: 2rem;
+        height: 2rem;
+    }
+
+    .policy-dialog-scroll {
+        padding: 1rem 1rem 1.25rem;
+    }
+}
