@@ -13,7 +13,6 @@ import { shopDepartment } from './features/products/shopCatalogue';
 import useProductCatalogue from './features/products/useProductCatalogue';
 import useWishlist from './features/products/useWishlist';
 import About from './pages/About';
-import Account from './pages/Account';
 import BulkOrder from './pages/BulkOrder';
 import Business from './pages/Business';
 import Cart from './pages/Cart';
@@ -34,6 +33,7 @@ import Shop from './pages/Shop';
 import Tracking from './pages/Tracking';
 import Wishlist from './pages/Wishlist';
 
+const Account = lazy(() => import('./pages/Account'));
 const AdminPortal = lazy(() => import('./dashboards/admin/AdminPortal'));
 
 export default function App() {
@@ -52,7 +52,7 @@ export default function App() {
 function AppRoutes() {
     const { key, pathname, state } = useLocation();
     const contentPage = storefrontPage(pathname)?.[0];
-    const { user, checking, signOut, saveAddress, shoppingScope } = useAuth();
+    const { user, checking, saveAddress, shoppingScope } = useAuth();
     const accountType = user?.accountType || 'individual';
     const { cart, changeQuantity } = useCart();
     const { favorites, toggleFavorite } = useWishlist(shoppingScope);
@@ -108,9 +108,9 @@ function AppRoutes() {
             <Route path="/about" element={<About />} />
             <Route path="/pickup" element={<Pickup />} />
             <Route path="/tracking" element={<Tracking key={key} />} />
-            <Route path="/account" element={<Account user={user} checkingSession={checking}
-                onSignOut={signOut} onSaveAddress={saveAddress} cartCount={cartCount}
-                savedItemCount={favorites.length} />} />
+            <Route path="/account" element={<Suspense fallback={<p className="shell page-section" role="status">Loading your account…</p>}>
+                <Account key={user?.id} products={availableProducts} {...catalogueActions} />
+            </Suspense>} />
             <Route path="/cart" element={<Cart entries={cartEntries} status={cartStatus} onChangeQuantity={changeQuantity} />} />
             <Route path="/checkout" element={<Checkout entries={cartEntries} products={availableProducts} loading={checking || loadingProducts}
                 status={cartStatus} user={user} onSaveAddress={saveAddress} />} />

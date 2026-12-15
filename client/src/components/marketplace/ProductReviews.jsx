@@ -90,7 +90,7 @@ function ReviewComposer({ item, endpoint, dialogRef, onSave }) {
         setPreparingPhotos(true);
         setError('');
         try {
-            const encoded = await Promise.all(files.map(encodePhoto));
+            const encoded = await Promise.all(files.map(file => encodePhoto(file)));
             setPhotos(previous => [...new Set([...previous, ...encoded])]);
         } catch (failure) {
             setError(failure instanceof DOMException ? 'One of the selected photos could not be opened.' : failure.message);

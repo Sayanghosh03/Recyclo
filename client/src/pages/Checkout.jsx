@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { checkDelivery, readPin, rememberPin } from '../features/checkout/delivery';
 import Icon from '../components/common/Icon';
 import { priceCart } from '../features/cart/cartPricing';
 import { CheckoutAddress, CheckoutPaymentDetails, CheckoutPaymentOptions, CheckoutShipping, CheckoutSummary } from '../features/checkout/CheckoutPanels';
@@ -33,8 +35,14 @@ function CheckoutHeader({ step }) {
 }
 
 function CheckoutForm({ entries, user, onSaveAddress, storageKey, resume }) {
-    const [address, setAddress] = useState(() => getDeliveryAddress(user));
-    const [step, setStep] = useState(() => resume ? 3 : isCheckoutAddress(address) ? 2 : 1);
+    const { token } = useAuth();
+    const [address, setAddress] = useState(() => {
+        const saved = getDeliveryAddress(user);
+        const pinCode = readPin();
+        if (pinCode && saved.pinCode !== pinCode) return { ...saved, pinCode, address: '' };
+        return saved;
+    });
+    const [step, setStep] = useState(() => resume ? 3 : 1);
     const [shippingId, setShippingId] = useState('standard');
     const [chosenPayment, setPaymentId] = useState(resume?.method);
     const [paymentOptions, setPaymentOptions] = useState({ methods: ['cod'], mode: null });
@@ -78,6 +86,9 @@ function CheckoutForm({ entries, user, onSaveAddress, storageKey, resume }) {
         setPending(true);
         setError('');
         try {
+            const coverage = await checkDelivery(values.pinCode);
+            if (!coverage.available) return setError(coverage.message);
+            rememberPin(values.pinCode);
             if (user) await onSaveAddress(values);
             setAddress(values);
             goToStep(2);
@@ -96,7 +107,7 @@ function CheckoutForm({ entries, user, onSaveAddress, storageKey, resume }) {
     function backToSummary() {
         online.reset();
         setRestored(false);
-        goToStep(isCheckoutAddress(address) ? 2 : 1);
+        goToStep(1);
     }
 
     async function placeCodOrder() {
@@ -106,7 +117,7 @@ function CheckoutForm({ entries, user, onSaveAddress, storageKey, resume }) {
         setError('');
         try {
             orderKey.current ??= newOrderKey();
-            const result = await apiRequest('/requests/order', { method: 'POST', body: JSON.stringify({ ...checkout, orderKey: orderKey.current }) });
+            const result = await apiRequest('/requests/order', { method: 'POST', token, body: JSON.stringify({ ...checkout, orderKey: orderKey.current }) });
             setCodReference(result.reference);
             window.scrollTo({ top: 0, behavior: 'instant' });
         } catch (failure) {

@@ -1,3 +1,5 @@
+import RememberedSession from '../models/RememberedSession.js';
+import { verifyFactor } from '../services/secondFactor.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { jwtSecret } from '../config/env.js';
@@ -9,10 +11,10 @@ import accountProfile from '../utils/accountProfile.js';
 
 const text = value => typeof value === 'string' ? value.trim() : '';
 
-function createSession(user, expiresIn = '7d') {
+function createSession(user, sid, expiresIn = '7d') {
     const profile = accountProfile(user);
     const token = jwt.sign({
-        id: profile.id, name: profile.name, email: profile.email,
+        sid, id: profile.id, name: profile.name, email: profile.email,
         role: profile.role, accountType: profile.accountType,
         credentialVersion: user.credentialVersion ?? 0,
     }, jwtSecret, { expiresIn });
@@ -20,8 +22,12 @@ function createSession(user, expiresIn = '7d') {
 }
 
 async function signInAccount(req, res, user, scope, status = 200) {
-    await updateRememberedSession(req, res, scope, req.body?.rememberMe === true ? user : null);
-    return res.set('Cache-Control', 'no-store').status(status).json(createSession(user));
+    const remember = req.body?.rememberMe === true;
+    const session = await updateRememberedSession(req, res, scope, scope === 'customer' || remember ? user : null, remember);
+    if (scope === 'customer') await User.updateOne({ _id: user._id }, { $push: {
+        securityEvents: { $each: [{ title: 'Signed in on ' + session.device, date: new Date() }], $slice: -20 },
+    } });
+    return res.set('Cache-Control', 'no-store').status(status).json(createSession(user, session?._id));
 }
 
 export async function restoreRememberedSession(req, res, next) {
@@ -37,7 +43,7 @@ export async function restoreRememberedSession(req, res, next) {
             clearRememberedCookie(req, res, scope);
             return res.status(401).json({ message: 'No active remembered session.' });
         }
-        return res.json(createSession(user, Math.min(remaining, 7 * 24 * 60 * 60)));
+        return res.json(createSession(user, remembered._id, Math.min(remaining, 7 * 24 * 60 * 60)));
     } catch (error) {
         return next(error);
     }
@@ -47,6 +53,7 @@ export async function forgetRememberedSession(req, res, next) {
     const { scope } = req.params;
     if (scope !== 'customer' && scope !== 'admin') return res.sendStatus(404);
     try {
+        if (req.user?.sid) await RememberedSession.deleteOne({ _id: req.user.sid, user: req.user.id, scope });
         await updateRememberedSession(req, res, scope, null);
         return res.set('Cache-Control', 'no-store').sendStatus(204);
     } catch (error) {
@@ -106,7 +113,7 @@ function passwordLogin(adminOnly = false) {
         try {
             const { identifier, email, password, accountType } = req.body ?? {};
             const value = text(identifier || email);
-            const user = await User.findOne({ $or: [{ email: value.toLowerCase() }, { mobile: value }] });
+            const user = await User.findOne({ $or: [{ email: value.toLowerCase() }, { mobile: value }] }).select('+secondFactor +lastOtpStep +recoveryHashes');
             if (!user || user.localAdmin || !await verifyPassword(password, user.passwordHash)) {
                 return res.status(401).json({ message: adminOnly ? 'Invalid administrator credentials.' : 'Invalid email, mobile number or password.' });
             }
@@ -115,6 +122,10 @@ function passwordLogin(adminOnly = false) {
             }
             if (accountType && accountType !== (user.accountType || 'individual')) {
                 return res.status(403).json({ message: 'Use the account type you selected when you registered.' });
+            }
+            if (user.secondFactor) {
+                if (!req.body.code) return res.json({ needsCode: true });
+                if (!await verifyFactor(user, req.body.code)) return res.status(401).json({ message: 'Invalid or expired verification code.' });
             }
             return await signInAccount(req, res, user, adminOnly ? 'admin' : 'customer');
         } catch (error) {

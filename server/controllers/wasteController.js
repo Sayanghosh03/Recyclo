@@ -39,6 +39,7 @@ export async function requestValuation(req, res, next) {
 
     try {
         const created = await Request.create({
+            customer: req.customerId,
             type: 'valuation',
             topic: soldByWeight ? 'Sell Waste & Scrap' : 'Sell E-Waste',
             reference: reference('VAL'),
@@ -79,6 +80,7 @@ export async function requestElectronicsValuation(req, res, next) {
 
     try {
         const valuation = await Request.create({
+            customer: req.customerId,
             type: 'valuation', topic: 'Sell electronics', reference: reference('EL'),
             material, productName: productName?.trim() || undefined,
             deviceCondition, quantity: String(count), pinCode, phone: contactNumber, message,

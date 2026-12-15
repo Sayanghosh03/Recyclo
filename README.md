@@ -95,6 +95,14 @@ Signed-in business accounts can publish a business review from the homepage feed
 - `POST /api/auth/login`
 - `GET /api/auth/me`
 - `PUT /api/auth/address`
+- `GET /api/delivery/:pin`
+- `GET /api/admin/delivery` and `PATCH /api/admin/delivery`
+- `GET /api/auth/account`
+- `PATCH /api/auth/account/:section` for profile, addresses, methods and preferences
+- `PATCH /api/auth/account/pickups/:reference`
+- `DELETE /api/auth/account/sessions/:id`
+- `POST /api/auth/account/security/:action` for password, enable, disable and recovery
+- `DELETE /api/auth/account/security/delete`
 
 ## Routing
 
@@ -107,6 +115,16 @@ The homepage uses scroll-driven photo layers and section reveals. The motion fol
 MongoDB supplies catalogue data, product photo uploads and customer reviews. Valuation, pickup and contact requests are saved in MongoDB and can be tracked by reference. Accounts use bcrypt password hashing and JWT sessions. The browser saves separate cart and wishlist lists for each account and for signed-out browsing. Cart prices come from the current catalogue.
 
 Checkout at `/checkout` records Cash on Delivery requests in MongoDB. Online checkout is available when Razorpay is configured. The server recalculates the total from the catalogue and creates the order and tracking reference after Razorpay captures the matching payment. Orders created with Razorpay test credentials are labeled as test orders and excluded from captured revenue.
+
+### Shop delivery
+
+The server uses the offline `india-post-pincode` directory for Indian postal codes. The directory snapshot is updated by upgrading the dependency. All recognised PINs start enabled. In **Admin → Settings → Pickup & Logistics**, enter one or more PIN codes and choose **Pause delivery** or **Restore delivery**. MongoDB stores the exceptions in `deliveryexclusions`. The product page, checkout address form and order pricing check the same rules. Pickup requests are independent of shop delivery. Carrier capacity and transit times require separate confirmation.
+
+### Customer accounts
+
+Signed-in orders, valuations, pickup requests and support tickets are linked to the authenticated customer ID. Guest submissions remain accessible by reference. Private imported activity lives in `accounthistories` and is excluded from warehouse, payment and public tracking flows. Saved payment references contain only masked UPI labels or the last four digits. They cannot initiate a charge.
+
+**My Account → Security & Login** shows active sessions, sign-in activity and privacy preferences. Password accounts can set up an authenticator app and single-use recovery codes. Keep the server JWT secret stable and confidential because the authenticator secrets are encrypted using a key derived from it. Changing the password or verification setup signs out existing sessions. Account deletion requires reauthentication and explicit confirmation. It removes the account, private history, reviews and sessions. Previously submitted operational records remain available for fulfilment. Notification preferences are stored in MongoDB. Sending notifications requires a delivery service.
 
 ### Razorpay setup
 

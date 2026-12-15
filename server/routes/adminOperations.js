@@ -1,3 +1,4 @@
+import { coverage, changeCoverage } from '../services/delivery.js';
 import { Router } from 'express';
 import { adminLogin, createCustomer } from '../controllers/authController.js';
 import { listOperations, overview, pickupCalendar, readOperation, updateOperation } from '../controllers/adminOperationsController.js';
@@ -15,6 +16,8 @@ const router = Router();
 
 router.post('/login', adminLogin);
 router.use(requireAuth, requireAdmin);
+router.get('/delivery', coverage);
+router.patch('/delivery', changeCoverage);
 router.get('/overview', overview);
 router.get('/pickup-calendar', pickupCalendar);
 router.get('/integrations', (req, res) => {

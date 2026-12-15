@@ -1,213 +1,102 @@
-import { useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import Icon from '../components/common/Icon';
-import DeliveryAddressFields, { getDeliveryAddress, readDeliveryAddress } from '../features/checkout/DeliveryAddressFields';
+import { rememberPin } from '../features/checkout/delivery';
+import { apiRequest } from '../services/api';
+import { AccountContext, tabs, pathFor, AccountDialog } from '../features/account/AccountUI';
+import { Overview, Orders, Selling, Pickups } from '../features/account/Activity';
+import { Addresses, Payments, Security, Support } from '../features/account/Settings';
+import Wishlist from './Wishlist';
 import './account.css';
 
-function AddressForm({ address, onSave }) {
-    const [pending, setPending] = useState(false);
-    const [saved, setSaved] = useState(false);
+const views = { dashboard: Overview, orders: Orders, waste: Selling, electronics: Selling, pickups: Pickups,
+    address: Addresses, payments: Payments, settings: Security, support: Support };
+
+export default function Account({ products, favorites, onFavorite, onAdd }) {
+    const { user, token, checking, signOut, refreshProfile } = useAuth();
+    const [params] = useSearchParams();
+    const navigate = useNavigate();
+    const [data, setData] = useState();
     const [error, setError] = useState('');
+    const [dialog, open] = useState(null);
+    const [revision, reload] = useState(0);
+    const [view, , label, description] = tabs.find(t => t[0] === params.get('view')) || tabs[0];
+    const isWishlist = view === 'wishlist';
+    const View = views[view];
 
-    async function submit(event) {
-        event.preventDefault();
-        if (pending) return;
-        const addressValues = readDeliveryAddress(event.currentTarget);
-        setPending(true);
-        setError('');
-        setSaved(false);
-        try {
-            await onSave(addressValues);
-            setSaved(true);
-        } catch (err) {
-            setError(err.message);
-        } finally {
-            setPending(false);
+    useEffect(() => {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        open(params.get('view') === 'profile' ? { type: 'profile', title: 'Edit Profile' } : null);
+    }, [params]);
+
+    useEffect(() => {
+        if (!token || !user || isWishlist) return;
+        const controller = new AbortController();
+        apiRequest('/auth/account', { token, signal: controller.signal }).then(result => {
+            if (!controller.signal.aborted) { setData(result); setError(''); }
+        }).catch(err => {
+            if (controller.signal.aborted) return;
+            if (err.status === 401) signOut();
+            else setError(err.message);
+        });
+        return () => controller.abort();
+    }, [token, revision, user?.id, isWishlist]);
+
+    if (checking) return <p className="shell page-section" role="status">Loading your account…</p>;
+    if (!user) return <Navigate to="/" replace state={{ authMode: params.get('mode') === 'register' ? 'register' : 'login', accountView: params.get('view') }} />;
+
+    function logout() {
+        signOut();
+        navigate('/', { replace: true });
+    }
+    async function save(path, body, method = 'PATCH') {
+        const result = await apiRequest('/auth/account/' + path, { method, token, body: JSON.stringify(body) });
+        if (result.user) refreshProfile(result.user);
+        if (path === 'addresses') rememberPin(result.user.deliveryContact?.pinCode || '');
+        if (path === 'security/delete') {
+            try {
+                localStorage.removeItem('recyclo-cart:account:' + user.id);
+                localStorage.removeItem('recyclo-wishlist:account:' + user.id);
+                sessionStorage.removeItem('recyclo:checkout-payment:' + user.id);
+            } catch {
+                // Browser storage may be disabled.
+            }
         }
+        if (path !== 'profile-photo' && !result.signOut && !result.setup) reload(n => n + 1);
+        return result;
     }
-
-    return <form className="account-address-form" onSubmit={submit}>
-        <fieldset className="account-address-fields" disabled={pending} onChange={() => { setSaved(false); setError(''); }}>
-            <legend className="sr-only">Delivery address</legend>
-            <DeliveryAddressFields address={address} />
-        </fieldset>
-        <div className="account-form-actions">
-            <button type="submit" className="account-primary-button" disabled={pending}>
-                {pending ? 'Saving address…' : saved ? 'Address saved' : 'Save address'}
-            </button>
-            <Link to="/account">Cancel</Link>
+    const records = data?.records || [];
+    const orders = records.filter(r => r.type === 'order');
+    const valuations = records.filter(r => r.type === 'valuation');
+    const electronics = valuations.filter(r => r.topic === 'Sell electronics');
+    const waste = valuations.filter(r => r.topic !== 'Sell electronics');
+    const pickups = records.filter(r => r.type === 'pickup');
+    const upcoming = pickups.filter(r => !['completed','cancelled'].includes(r.status))
+        .sort((a,b) => new Date(a.preferredDate) - new Date(b.preferredDate));
+    const context = { data, user, view, open, logout, save, products, onAdd, orders, waste, electronics, pickups, upcoming,
+        reload: () => reload(n => n + 1), tickets: records.filter(r => r.type === 'contact') };
+    return <AccountContext.Provider value={context}>
+        <div className="acct shell">
+            <aside className="ac-side">
+                <select className="ac-mobile" value={view} aria-label="Account sections" onChange={e => navigate(pathFor(e.target.value))}>
+                    {tabs.map(([id,,title]) => <option key={id} value={id}>{title}</option>)}
+                </select>
+                <nav aria-label="Account navigation">{tabs.map(([id, icon, title]) =>
+                    <Link key={id} to={pathFor(id)} aria-current={view === id ? 'page' : undefined}>
+                        <Icon name={icon} size={26} />{title}
+                    </Link>)}</nav>
+                <button className="ac-button" onClick={logout}><Icon name="logout" />Log Out</button>
+            </aside>
+            {isWishlist ? (
+                <Wishlist inAccount products={products} favorites={favorites} onFavorite={onFavorite} onAdd={onAdd} />
+            ) : <div className="ac-main">
+                <header><h1>{view === 'dashboard' ? 'My Account' : label}</h1><p>{description}</p></header>
+                {error && <p role="alert">{error} <button className="ac-button" onClick={context.reload}>Retry</button></p>}
+                {!data && !error && <p role="status">Loading your account…</p>}
+                {data && <View key={view} />}
+            </div>}
+            {data && dialog && <AccountDialog key={dialog.type} dialog={dialog} />}
         </div>
-        {saved && <p className="account-form-success" role="status">Your delivery address has been saved.</p>}
-        {error && <p className="account-form-error" role="alert">{error}</p>}
-    </form>;
-}
-
-function Detail({ label, value }) {
-    return <div className="account-detail">
-        <dt>{label}</dt>
-        <dd>{value || <span className="account-not-provided">Not provided</span>}</dd>
-    </div>;
-}
-
-export default function Account({ user, checkingSession, onSignOut, onSaveAddress, cartCount = 0, savedItemCount = 0 }) {
-    const [params, setParams] = useSearchParams();
-    const requestedView = params.get('view') || 'dashboard';
-    const activeView = ['dashboard', 'waste', 'profile', 'address', 'settings'].includes(requestedView)
-        ? requestedView : 'dashboard';
-
-    if (!checkingSession && !user) {
-        const authMode = params.get('mode') === 'register' ? 'register' : 'login';
-        return <Navigate to="/" replace state={{ authMode, accountView: params.get('view') }} />;
-    }
-
-    const accountType = user?.accountType === 'business' ? 'Business account' : 'Individual account';
-
-    function signOut() {
-        onSignOut();
-        setParams({}, { replace: true });
-    }
-
-    return <div className="account-page">
-        <div className="shell account-shell">
-            <nav className="account-breadcrumb" aria-label="Breadcrumb">
-                <Link to="/">Home</Link>
-                <span aria-hidden="true">›</span>
-                <span aria-current="page">My Account</span>
-            </nav>
-
-            {checkingSession ? <div className="account-loading" role="status">Loading your account…</div> : (
-                <div className="account-workspace">
-                    <aside className="account-sidebar">
-                        <div className="account-sidebar-profile">
-                            <span className="account-profile-avatar" aria-hidden="true"><Icon name="user" size={22} /></span>
-                            <div>
-                                <h1>My Account</h1>
-                                <p>Manage your orders, waste submissions and account details.</p>
-                            </div>
-                        </div>
-                        <nav className="account-side-nav" aria-label="Account navigation">
-                            <Link to="/account" className={activeView === 'dashboard' ? 'is-active' : undefined}
-                                aria-current={activeView === 'dashboard' ? 'page' : undefined}><Icon name="grid" size={17} /> Dashboard</Link>
-                            <Link to="/account?view=waste" className={activeView === 'waste' ? 'is-active' : undefined}
-                                aria-current={activeView === 'waste' ? 'page' : undefined}><Icon name="leaf" size={17} /> Waste Submitted</Link>
-                            <Link to="/tracking?type=order"><Icon name="bag" size={17} /> My Orders</Link>
-                            <Link to="/account?view=profile" className={activeView === 'profile' ? 'is-active' : undefined}
-                                aria-current={activeView === 'profile' ? 'page' : undefined}><Icon name="user" size={17} /> Profile Details</Link>
-                            <Link to="/account?view=address" className={activeView === 'address' ? 'is-active' : undefined}
-                                aria-current={activeView === 'address' ? 'page' : undefined}><Icon name="pin" size={17} /> Addresses</Link>
-                            <Link to="/wishlist"><Icon name="heart" size={17} /> Wishlist</Link>
-                            <Link to="/wishlist"><Icon name="file" size={17} /> Saved Items</Link>
-                            <Link to="/account?view=settings" className={activeView === 'settings' ? 'is-active' : undefined}
-                                aria-current={activeView === 'settings' ? 'page' : undefined}><Icon name="wrench" size={17} /> Account Settings</Link>
-                            <button type="button" onClick={signOut}><Icon name="logout" size={17} /> Logout</button>
-                        </nav>
-                    </aside>
-
-                    <div className="account-main">
-                        <header className="account-welcome">
-                            <div>
-                                <h2>Welcome back, {user?.name || 'there'}! <span aria-hidden="true">👋</span></h2>
-                                <p>Here’s a quick overview of your activity on Recyclo.</p>
-                            </div>
-                            <svg className="account-welcome-art" viewBox="0 0 220 130" aria-hidden="true">
-                                <path className="account-art-leaf" d="M25 92C14 63 29 37 62 25c-1 32-13 54-37 67Zm147 2c4-30 20-49 42-58-2 30-15 49-42 58ZM48 110c9-22 25-32 44-35-6 22-20 34-44 35Z" />
-                                <path className="account-art-screen" d="m93 22 78 8-11 60-80-9 13-59Z" />
-                                <path className="account-art-display" d="m99 29 64 7-9 46-66-7 11-46Z" />
-                                <path className="account-art-base" d="m79 84 81 8 24 11-105-6 0-13Z" />
-                                <path className="account-art-recycle" d="m119 42 5-7 5 8h-4l-3 5m-10 4-5 1 4-8 9 1-3 3 2 4m15-1 3 4-9 1-4-8 4 1 3-4" />
-                                <path className="account-art-ground" d="M23 118c46-9 106-9 177 0" />
-                            </svg>
-                        </header>
-
-                        <nav className="account-section-nav" aria-label="Account sections">
-                            <Link to="/account" className={activeView === 'dashboard' ? 'is-active' : undefined}
-                                aria-current={activeView === 'dashboard' ? 'page' : undefined}>Overview</Link>
-                            <Link to="/account?view=waste" className={activeView === 'waste' ? 'is-active' : undefined}
-                                aria-current={activeView === 'waste' ? 'page' : undefined}>Waste Submitted</Link>
-                            <Link to="/tracking?type=order">My Orders</Link>
-                            <Link to="/wishlist">Saved Items</Link>
-                        </nav>
-
-                        {activeView === 'address' ? <section className="account-content-panel" aria-labelledby="account-address-title">
-                            <header className="account-panel-heading">
-                                <div><h2 id="account-address-title">Addresses</h2><p>Keep your delivery address up to date.</p></div>
-                            </header>
-                            <div className="account-address-card">
-                                <div className="account-address-card-heading">
-                                    <span className="account-card-icon"><Icon name="pin" size={19} /></span>
-                                    <div><h2>Saved address</h2><p>Automatically used at checkout.</p></div>
-                                </div>
-                                <AddressForm key={user?.id ?? user?.email} address={getDeliveryAddress(user)} onSave={onSaveAddress} />
-                            </div>
-                        </section> : activeView === 'profile' || activeView === 'settings' ? (
-                            <section className="account-content-panel" aria-labelledby="account-profile-title">
-                                <header className="account-panel-heading">
-                                    <div><h2 id="account-profile-title">{activeView === 'settings' ? 'Account Settings' : 'Profile Details'}</h2>
-                                        <p>Review the information connected to your Recyclo account.</p></div>
-                                </header>
-                                <dl className="account-profile-details account-profile-list">
-                                    <Detail label="Full name" value={user?.name} />
-                                    <Detail label="Email address" value={user?.email} />
-                                    <Detail label="Mobile number" value={user?.mobile} />
-                                    <Detail label="Account type" value={accountType} />
-                                    {user?.accountType === 'business' && <Detail label="Company" value={user.companyName} />}
-                                </dl>
-                                <button className="account-signout" type="button" onClick={signOut}>
-                                    <Icon name="logout" size={17} /> Sign out
-                                </button>
-                            </section>
-                        ) : activeView === 'waste' ? (
-                            <section className="account-content-panel" aria-labelledby="account-waste-title">
-                                <header className="account-panel-heading">
-                                    <div><h2 id="account-waste-title">Recent Waste Submissions</h2>
-                                        <p>Track a submission using the reference shared after you send your request.</p></div>
-                                    <Link className="account-outline-link" to="/pickup">Submit Waste <Icon name="arrow" size={15} /></Link>
-                                </header>
-                                <div className="account-activity-empty">
-                                    <span><Icon name="leaf" size={24} /></span>
-                                    <h3>No submission history available</h3>
-                                    <p>Use your request reference to check the latest status of a waste submission.</p>
-                                    <Link to="/tracking">Track a submission <Icon name="arrow" size={15} /></Link>
-                                </div>
-                            </section>
-                        ) : (
-                            <>
-                                <div className="account-summary-grid" aria-label="Account summary">
-                                    <article className="account-summary-card account-summary-saved">
-                                        <span><Icon name="bag" size={20} /></span>
-                                        <div><p>Items in Cart</p><strong>{cartCount}</strong><small>Ready when you are</small></div>
-                                    </article>
-                                    <article className="account-summary-card account-summary-wishlist">
-                                        <span><Icon name="heart" size={20} /></span>
-                                        <div><p>Saved Items</p><strong>{savedItemCount}</strong><small>Products in your wishlist</small></div>
-                                    </article>
-                                    <article className="account-summary-card account-summary-profile">
-                                        <span><Icon name="user" size={20} /></span>
-                                        <div><p>Account Status</p><strong>Active</strong><small>{accountType}</small></div>
-                                    </article>
-                                </div>
-
-                                <section className="account-content-panel account-recent-panel" aria-labelledby="account-recent-title">
-                                    <header className="account-panel-heading">
-                                        <div><h2 id="account-recent-title">Recent Waste Submissions</h2>
-                                            <p>Requests you’ve sent to Recyclo</p></div>
-                                        <Link className="account-outline-link" to="/account?view=waste">View All Submissions <Icon name="arrow" size={15} /></Link>
-                                    </header>
-                                    <div className="account-activity-empty">
-                                        <span><Icon name="leaf" size={22} /></span>
-                                        <h3>Your submission history will appear here</h3>
-                                        <p>Submit a waste collection request or track one using its reference number.</p>
-                                        <div>
-                                            <Link to="/pickup">Submit Waste</Link>
-                                            <Link to="/tracking">Track a Request</Link>
-                                        </div>
-                                    </div>
-                                </section>
-                            </>
-                        )}
-                    </div>
-                </div>
-            )}
-        </div>
-    </div>;
+    </AccountContext.Provider>;
 }

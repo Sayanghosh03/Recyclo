@@ -46,7 +46,7 @@ export default function MainLayout({ children, cartCount, cartEntries, cartStatu
         signIn(result);
         setLoginOpen(false);
         if (state?.authMode) {
-            navigate(state.accountView === 'address' ? '/account?view=address' : '/account', { replace: true });
+            navigate(state.accountView ? '/account?view=' + encodeURIComponent(state.accountView) : '/account', { replace: true });
         }
     }
 

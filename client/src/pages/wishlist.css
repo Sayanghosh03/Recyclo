@@ -6,8 +6,14 @@
     padding-block: .45rem 2.5rem;
 }
 
-.wishlist-page > .shell {
+.wishlist-inner {
+    container: wishlist / inline-size;
     max-width: 92rem;
+}
+
+.wishlist-in-account {
+    min-width: 0;
+    padding: 0;
 }
 
 :root[data-theme="dark"] .wishlist-page {
@@ -410,13 +416,13 @@
     width: auto;
 }
 
-@media (max-width: 70rem) {
+@container wishlist (max-width: 68rem) {
     .wishlist-page .products:not(.products-list) {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 850px) {
+@container wishlist (max-width: 825px) {
     .wishlist-page .products:not(.products-list) {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -433,10 +439,12 @@
 }
 
 @media (max-width: 560px) {
-    .wishlist-page {
+    .wishlist-page:not(.wishlist-in-account) {
         padding-bottom: 1.5rem;
     }
+}
 
+@container wishlist (max-width: 540px) {
     .wishlist-heading {
         min-height: 4.75rem;
         gap: .75rem;
@@ -488,7 +496,7 @@
     }
 }
 
-@media (max-width: 390px) {
+@container wishlist (max-width: 370px) {
     .wishlist-page .products-list .wishlist-product {
         grid-template-columns: minmax(5.5rem, .38fr) minmax(0, 1fr);
     }

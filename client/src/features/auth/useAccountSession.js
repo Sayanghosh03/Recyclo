@@ -1,3 +1,4 @@
+import { rememberPin } from '../checkout/delivery';
 import { useEffect, useState } from 'react';
 import { fetchProfile, forgetRememberedSession, restoreRememberedSession, updateAddress } from '../../services/authService';
 
@@ -182,11 +183,12 @@ export default function useAccountSession(admin) {
     }
 
     function signOut() {
+        if (!admin) rememberPin('');
         accessStorage('localStorage', store => store.setItem(signedOutKey, '1'));
         clearStoredToken(key);
         if (session.key === legacyKey) clearStoredToken(legacyKey, session.token);
         setSession(sessionFrom());
-        void forgetRememberedSession(admin).catch(() => {
+        void forgetRememberedSession(admin, session.token).catch(() => {
             // Keep the browser signed out even if it could not contact the server.
         });
     }
@@ -212,6 +214,7 @@ export default function useAccountSession(admin) {
         shoppingScope: session.checking || (session.user && !accountId) ? null : shoppingScope,
         signIn,
         signOut,
+        refreshProfile: user => setSession(previous => previous.user?.id === user.id ? { ...previous, user } : previous),
         saveAddress
     };
 }

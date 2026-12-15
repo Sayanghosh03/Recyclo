@@ -57,6 +57,16 @@ const userSchema = new mongoose.Schema({
         pinCode: String,
     },
 
+    profilePhoto: String,
+    addresses: [{ label: String, name: String, phone: String, email: String, pinCode: String, address: String }],
+    methods: [{ kind: String, ending: String }],
+    transactions: [{ kind: String, reference: String, relatedReference: String, amount: Number, date: Date, status: String }],
+    preferences: { offers: Boolean, orders: Boolean, pickups: Boolean },
+    securityEvents: [{ title: String, date: Date }],
+    passwordChangedAt: Date,
+    secondFactor: { type: String, select: false },
+    lastOtpStep: { type: Number, select: false },
+    recoveryHashes: { type: [String], select: false },
     role: {
         type: String,
         enum: ['user', 'admin'],

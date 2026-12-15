@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api';
 import PageHero from '../../components/layout/PageHero';
 
@@ -22,6 +23,7 @@ export default function RequestPage({
     serializeValues = values => values,
     onSubmitted,
 }) {
+    const { token } = useAuth();
     const [pending, setPending] = useState(false);
     const [reference, setReference] = useState('');
     const [error, setError] = useState('');
@@ -34,7 +36,7 @@ export default function RequestPage({
         const values = Object.fromEntries(new FormData(event.currentTarget));
         try {
             const result = await apiRequest('/requests/' + endpoint, {
-                method: 'POST', body: JSON.stringify(serializeValues(values)),
+                method: 'POST', token, body: JSON.stringify(serializeValues(values)),
             });
             if (!result.reference) throw new Error('A reference could not be generated. Please try again.');
             setReference(result.reference);

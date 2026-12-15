@@ -27,7 +27,7 @@ export function clearRememberedCookie(req, res, scope) {
     res.clearCookie(cookieName(scope), cookieOptions(req));
 }
 
-export async function updateRememberedSession(req, res, scope, user) {
+export async function updateRememberedSession(req, res, scope, user, remember = true) {
     const previousToken = cookieToken(req, scope);
     if (previousToken) await RememberedSession.deleteOne({ digest: tokenDigest(previousToken), scope });
     if (!user) {
@@ -36,15 +36,21 @@ export async function updateRememberedSession(req, res, scope, user) {
     }
 
     const token = randomBytes(32).toString('base64url');
-    const maxAge = sessionLifetimes[scope];
-    await RememberedSession.create({
+    const maxAge = remember ? sessionLifetimes[scope] : 7 * day;
+    const agent = req.get('user-agent') || '';
+    const platform = /Android|iPhone|iPad|Windows|Mac OS|Linux/.exec(agent)?.[0] || 'Device';
+    const browser = ['Edg', 'Firefox', 'Chrome', 'Safari'].find(name => agent.includes(name)) || 'Browser';
+    const session = await RememberedSession.create({
+        device: platform + ' · ' + (browser === 'Edg' ? 'Edge' : browser),
         digest: tokenDigest(token),
         user: user._id,
         scope,
         credentialVersion: user.credentialVersion ?? 0,
         expiresAt: new Date(Date.now() + maxAge),
     });
-    res.cookie(cookieName(scope), token, { ...cookieOptions(req), maxAge });
+    if (remember) res.cookie(cookieName(scope), token, { ...cookieOptions(req), maxAge });
+    else clearRememberedCookie(req, res, scope);
+    return session;
 }
 
 export function findRememberedSession(req, scope) {

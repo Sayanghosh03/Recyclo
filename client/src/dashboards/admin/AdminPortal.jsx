@@ -23,6 +23,7 @@ function Brand({ name = 'Recyclo', badge = false, to = '/admin' }) {
 function AdminLogin({ onSignIn, checking, otherAccount }) {
     const [visible, setVisible] = useState(false);
     const [pending, setPending] = useState(false);
+    const [needsCode, setNeedsCode] = useState(false);
     const [help, setHelp] = useState(false);
     const [error, setError] = useState('');
     async function login(event) {
@@ -33,6 +34,7 @@ function AdminLogin({ onSignIn, checking, otherAccount }) {
         setError('');
         try {
             const session = await submitAdminCredentials({ ...credentials, rememberMe: rememberMe === 'on' });
+            if (session.needsCode) return setNeedsCode(true);
             if (session.user?.role !== 'admin') throw new Error('An administrator account is required.');
             onSignIn(session);
         } catch (failure) { setError(failure.message); }
@@ -75,6 +77,9 @@ function AdminLogin({ onSignIn, checking, otherAccount }) {
                                 </button>
                             </div>
                         </div>
+                        {needsCode && <label className="ops-login-field">Authenticator or recovery code
+                            <input name="code" autoComplete="one-time-code" required autoFocus />
+                        </label>}
                         <label className="ops-login-remember"><input type="checkbox" name="rememberMe" disabled={pending} /> Remember me</label>
                         {otherAccount && !error && <p className="ops-login-message">Sign in with an administrator account to continue.</p>}
                         {error && <p className="ops-error" role="alert">{error}</p>}

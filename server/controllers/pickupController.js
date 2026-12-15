@@ -11,6 +11,7 @@ export async function requestPickup(req, res, next) {
             return res.status(400).json({ message: 'Enter an organization name of up to 160 characters.' });
         }
         const created = await Request.create({
+            customer: req.customerId,
             type: 'pickup', reference: reference('PU'), status: 'submitted',
             name, organization, email, material, quantity, address, preferredDate, phone, city, preferredTime, message,
         });

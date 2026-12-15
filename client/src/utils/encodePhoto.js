@@ -1,4 +1,4 @@
-export default async function encodePhoto(file) {
+export default async function encodePhoto(file, { maxDimension = 760 } = {}) {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8_000_000) {
         throw new Error('Choose JPEG, PNG or WebP photos under 8 MB each.');
     }
@@ -6,7 +6,7 @@ export default async function encodePhoto(file) {
     const bitmap = await createImageBitmap(file);
     try {
         const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 760 / Math.max(bitmap.width, bitmap.height));
+        const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
         canvas.width = Math.max(1, Math.round(bitmap.width * scale));
         canvas.height = Math.max(1, Math.round(bitmap.height * scale));
         const context = canvas.getContext('2d');

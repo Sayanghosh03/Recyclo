@@ -338,6 +338,8 @@ button.pd-round:hover { background: #e8f4e6; }
 .pd-subtotal small, .pd-bulk-stock { color: var(--pd-muted); font-size: .75rem; }
 .pd-subtotal small { grid-column: 1 / -1; text-align: end; }
 
+.pd-coverage { color: var(--pd-green); font-size: .85rem; line-height: 1.4; }
+.pd-coverage[data-error="true"] { color: var(--theme-error); }
 .pd-delivery { display: grid; min-width: 0; gap: .32rem; padding-block: .45rem; border-block: 1px solid var(--pd-line); }
 .pd-delivery-location { border-radius: .43rem; background: var(--pd-blue-soft); }
 .pd-delivery-location summary, .pd-delivery-row {

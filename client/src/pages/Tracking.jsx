@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
 import { apiRequest } from '../services/api';
 import './Tracking.css';
 import PageHero from '../components/layout/PageHero';
@@ -26,6 +27,7 @@ function OrderUpiPayment({ payment }) {
 }
 
 export default function Tracking() {
+    const { user, checking } = useAuth();
     const [params] = useSearchParams();
     const trackingOrder = params.get('type') === 'order';
     const [activeTab, setActiveTab] = useState('orders');
@@ -74,6 +76,9 @@ export default function Tracking() {
             </section>
         </>;
     }
+
+    if (!showReferenceLookup && checking) return <p className="shell page-section" role="status">Loading orders…</p>;
+    if (!showReferenceLookup && user) return <Navigate to="/account?view=orders" replace />;
 
     return <div className="orders-page">
         <div className="shell orders-shell">

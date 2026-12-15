@@ -5,7 +5,7 @@ import { MaterialGrid } from '../components/marketplace/MaterialGrid';
 import { departments, shopDepartment } from '../features/products/shopCatalogue';
 import './wishlist.css';
 
-export default function Wishlist({ products, favorites, onFavorite, onAdd }) {
+export default function Wishlist({ products, favorites, onFavorite, onAdd, inAccount = false }) {
     const [sortBy, setSortBy] = useState('recent');
     const [category, setCategory] = useState('all');
     const [view, setView] = useState('grid');
@@ -23,13 +23,15 @@ export default function Wishlist({ products, favorites, onFavorite, onAdd }) {
     }, [products, favorites, category, sortBy]);
 
     const savedCount = products.filter(item => favorites.includes(item.id ?? item._id)).length;
-    const availableCategories = departments.filter(department =>
+    const availableCategories = departments.filter(department => department.slug === category ||
         products.some(item => favorites.includes(item.id ?? item._id) && shopDepartment(item) === department.slug));
 
-    return <div className="wishlist-page">
-        <div className="shell">
+    return <div className={inAccount ? 'wishlist-page wishlist-in-account' : 'wishlist-page'}>
+        <div className={inAccount ? 'wishlist-inner' : 'wishlist-inner shell'}>
             <nav className="wishlist-breadcrumb" aria-label="Breadcrumb">
-                <Link to="/"><Icon name="home" size={15} /> Home</Link>
+                <Link to={inAccount ? '/account' : '/'}>
+                    <Icon name={inAccount ? 'user' : 'home'} size={15} /> {inAccount ? 'My Account' : 'Home'}
+                </Link>
                 <span aria-hidden="true">/</span>
                 <span aria-current="page">Wishlist</span>
             </nav>

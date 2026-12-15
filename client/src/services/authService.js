@@ -21,9 +21,9 @@ export function restoreRememberedSession(admin, signal) {
     return apiRequest(sessionPath(admin), { method: 'POST', signal });
 }
 
-export function forgetRememberedSession(admin) {
+export function forgetRememberedSession(admin, token) {
     const scope = sessionScope(admin);
-    const request = apiRequest(sessionPath(admin), { method: 'DELETE' }).finally(() => {
+    const request = apiRequest(sessionPath(admin), { method: 'DELETE', token }).finally(() => {
         if (logoutRequests.get(scope) === request) logoutRequests.delete(scope);
     });
     logoutRequests.set(scope, request);

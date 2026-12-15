@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 
 const requestSchema = new mongoose.Schema({
+    customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
+    rescheduled: Boolean,
     type: { type: String, enum: ['valuation', 'pickup', 'contact', 'feedback', 'quotation', 'order'], required: true },
     reference: { type: String, required: true, unique: true, index: true },
     status: { type: String, enum: ['submitted', 'under_review', 'confirmed', 'completed', 'cancelled'], default: 'submitted' },
@@ -48,4 +50,6 @@ const requestSchema = new mongoose.Schema({
     },
 }, { timestamps: true });
 
+// Imported personal history is private and never enters fulfilment or public tracking.
+export const AccountHistory = mongoose.model('AccountHistory', requestSchema.clone());
 export default mongoose.model('Request', requestSchema);

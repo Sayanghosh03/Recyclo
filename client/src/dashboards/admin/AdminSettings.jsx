@@ -1,3 +1,4 @@
+import { adminRequest } from './adminData';
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
@@ -31,6 +32,46 @@ function IntegrationStatus({ token }) {
     </div>)}</dl>;
 }
 
+function DeliveryCoverage({ token }) {
+    const result = useAdminData(token, 'delivery');
+    const [updated, setUpdated] = useState();
+    const [entry, setEntry] = useState('');
+    const [notice, setNotice] = useState('');
+    const [busy, setBusy] = useState(false);
+    const data = updated || result.data;
+    async function change(pause, input = entry) {
+        setBusy(true);
+        setNotice('');
+        try {
+            const pins = input.trim().split(/[,\s]+/);
+            setUpdated(await adminRequest(token, 'delivery', { method: 'PATCH', body: JSON.stringify({ pins, pause }) }));
+            setEntry('');
+            setNotice('Delivery coverage saved.');
+        } catch (error) {
+            setNotice(error.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+    if (!data) return <p role="status">{result.error || 'Loading delivery coverage…'}</p>;
+    return <section className="ops-setting-options">
+        <h2>Shop delivery across India</h2>
+        <p>{(data.total - data.paused.length).toLocaleString('en-IN')} PIN codes enabled. Pickup coverage is managed separately.</p>
+        <label>PIN codes, separated by commas or spaces
+            <input value={entry} onChange={event => setEntry(event.target.value)} placeholder="700019, 110001" />
+        </label>
+        <div className="ops-actions">
+            <AdminButton disabled={busy || !entry.trim()} onClick={() => change(true)}>Pause delivery</AdminButton>
+            <AdminButton kind="green" disabled={busy || !entry.trim()} onClick={() => change(false)}>Restore delivery</AdminButton>
+        </div>
+        <p role="status">{notice}</p>
+        <h3>Paused PIN codes ({data.paused.length})</h3>
+        {data.paused.map(({pin, district}) => <div className="ops-toggle" key={pin}>
+            <span>{pin} · {district}</span><AdminButton disabled={busy} onClick={() => change(false, pin)}>Restore</AdminButton>
+        </div>)}
+    </section>;
+}
+
 export default function AdminSettings({ area, settings, onSave, to, token, user }) {
     const active = settingsAreas.find(([id]) => id === area)?.[1];
     const [draft, setDraft] = useState(settings);
@@ -56,6 +97,7 @@ export default function AdminSettings({ area, settings, onSave, to, token, user 
             <nav aria-label="Settings sections">{settingsAreas.map(([id, label, icon]) => <NavLink key={id} to={to('settings' + (id ? '/' + id : ''))} end>
                 <Icon name={icon} size={17} />{label}</NavLink>)}</nav>
             {related ? <section className="ops-settings-pane"><h2>{active}</h2><p>{related[1]}</p>
+                {area === 'logistics' && <DeliveryCoverage token={token} />}
                 {area === 'integrations' && <IntegrationStatus token={token} />}
                 {area === 'security' && <>
                     <dl className="ops-detail">

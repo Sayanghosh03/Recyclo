@@ -7,6 +7,7 @@ export default function accountProfile(user) {
         accountType: user.accountType || 'individual',
         companyName: user.companyName || '',
         role: user.role,
+        profilePhoto: user.profilePhoto || '',
         address: user.address ?? '',
         deliveryContact: user.deliveryContact ?? null
     };

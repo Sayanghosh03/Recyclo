@@ -42,7 +42,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
     const reviewKey = productReviewKey(item);
     const [quantity, setQuantity] = useState('1');
     const overviewRef = useProductOverviewScroll();
-    const [savedPin, savePin] = useDeliveryPin();
+    const [savedPin, savePin, delivery] = useDeliveryPin();
     const content = detailContent(item, category?.[0]);
     const feed = useProductReviews(reviewKey);
     useEffect(() => {
@@ -118,9 +118,9 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
                 <aside className="pd-order" aria-label="Ordering and delivery">
                     <div className="pd-buy-box">
                         <p className="pd-buy-price"><strong>{money(sale.price)}</strong>{unit !== 'each' && <small> / {unit}</small>}</p>
-                        <ProductDelivery name={item.name} savedPin={savedPin} onSavePin={savePin} />
+                        <ProductDelivery name={item.name} savedPin={savedPin} onSavePin={savePin} delivery={delivery} />
                         <p className="pd-stock pd-buy-stock" data-available={inStock}>{stockLabel}</p>
-                        <PurchaseControls item={item} inStock={inStock} byWeight={byWeight}
+                        <PurchaseControls deliveryBlocked={Boolean(savedPin && !delivery?.available)} item={item} inStock={inStock} byWeight={byWeight}
                             quantity={quantity} setQuantity={setQuantity} onAdd={onAdd} />
                         <p className="pd-buy-seller"><span>Sold by</span><strong>Recyclo</strong></p>
                         <div className="pd-order-links">

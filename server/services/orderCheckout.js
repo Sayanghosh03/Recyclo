@@ -1,3 +1,4 @@
+import { deliveryStatus } from './delivery.js';
 import { createHash } from 'node:crypto';
 import mongoose from 'mongoose';
 import { bulkPriceFor } from '../../shared/bulkPricing.mjs';
@@ -39,6 +40,8 @@ export function readCheckout(body = {}) {
 }
 
 export async function priceOrder({ contact, items, shippingMethod, paymentMethod, expectedTotalPaise }) {
+    const delivery = await deliveryStatus(contact.pinCode);
+    if (!delivery.available) throw checkoutError(400, delivery.message);
     const ids = items.map(item => item.productId);
     const products = await Product.find({ active: true, $or: [
         { slug: { $in: ids } }, { _id: { $in: ids.filter(id => mongoose.isObjectIdOrHexString(id)) } },

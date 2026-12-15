@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/api';
 import RequestPage from '../features/waste-listings/RequestPage';
 import './Contact.css';
@@ -130,6 +131,7 @@ export default function Contact() {
 }
 
 function ContactSupportPage({ initialTopic, initialMessage }) {
+    const { token } = useAuth();
     const [search, setSearch] = useState('');
     const [pending, setPending] = useState(false);
     const [reference, setReference] = useState('');
@@ -147,7 +149,7 @@ function ContactSupportPage({ initialTopic, initialMessage }) {
         setError('');
         const values = Object.fromEntries(new FormData(event.currentTarget));
         try {
-            const result = await apiRequest('/requests/contact', { method: 'POST', body: JSON.stringify(values) });
+            const result = await apiRequest('/requests/contact', { method: 'POST', token, body: JSON.stringify(values) });
             if (!result.reference) throw new Error('A reference could not be generated. Please try again.');
             setReference(result.reference);
         } catch (err) {

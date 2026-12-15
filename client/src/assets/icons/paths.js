@@ -1,5 +1,9 @@
 // Shared SVG icons keep the frontend lightweight and require no icon package.
 export const paths = {
+    pencil: 'm4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4',
+    refresh: 'M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6',
+    crossCircle: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 9l6 6m0-6-6 6',
+    key: 'M14 13a6 6 0 1 0-3-3l-9 9v3h4v-3h3v-3h2zm3-6h.1',
     package: 'm12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5',
     warehouse: 'm2 9 10-6 10 6v12H2zM6 21V12h12v9m-12-5h12m-12 3h12',
     users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m20 0v-2a4 4 0 0 0-3-4m-6-8a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm4-4a4 4 0 0 1 0 8',

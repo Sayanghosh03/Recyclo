@@ -66,6 +66,7 @@ function RegistrationFields({ accountType, setAccountType, identity }) {
 export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn }) {
     const [mode, setMode] = useState(initialMode);
     const [accountType, setAccountType] = useState('individual');
+    const [needsCode, setNeedsCode] = useState(false);
     const [rememberMe, setRememberMe] = useState(false);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
@@ -94,6 +95,7 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
 
     function showMode(nextMode) {
         if (nextMode === mode) return;
+        setNeedsCode(false);
         setMode(nextMode);
         setError('');
         setIdentity(null);
@@ -149,7 +151,9 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
             const method = identity ? 'provider' : registering ? 'register' : 'login';
             if (identity) fields.idToken = identity.idToken;
             const result = await submitCredentials(method, fields, signal);
-            if (!signal.aborted) onSignIn(result);
+            if (signal.aborted) return;
+            if (result.needsCode) setNeedsCode(true);
+            else onSignIn(result);
         });
     }
 
@@ -192,6 +196,7 @@ export default function AuthDialog({ initialMode = 'login', onDismiss, onSignIn 
                                         autoComplete="username" autoCapitalize="none" spellCheck={false}
                                         placeholder="Enter your email or phone number" />
                                     <Password />
+                                    {needsCode && <Field label="Authenticator or recovery code" name="code" autoComplete="one-time-code" autoFocus />}
                                     <div className="auth-form-options">
                                         {rememberOption}
                                         <Link to="/contact#support-contact-form" state={{ message: 'I need help recovering my Recyclo account.' }}

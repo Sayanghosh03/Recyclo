@@ -50,6 +50,7 @@ export async function startPayment(req, res) {
     const { orderKey, ...checkout } = readCheckout(req.body);
     if (checkout.paymentMethod === 'cod') throw checkoutError(400, 'Use Cash on Delivery to place this order.');
     const reference = paymentReference(orderKey);
+    if (req.customerId) checkout.customer = req.customerId;
     const fingerprint = createHash('sha256').update(JSON.stringify(checkout)).digest('hex');
     const order = await findOrder(reference);
     if (order) return res.json(placed(order));
@@ -58,7 +59,7 @@ export async function startPayment(req, res) {
     const mode = paymentMode();
     let attempt = await CheckoutAttempt.findById(reference).lean();
     if (!attempt) {
-        const draft = await priceOrder(checkout);
+        const draft = { ...await priceOrder(checkout), customer: req.customerId };
         const channel = checkout.paymentMethod === 'upi' && mode === 'live' &&
             process.env.RAZORPAY_UPI_QR_ENABLED === 'true' ? 'qr' : 'hosted';
         try {

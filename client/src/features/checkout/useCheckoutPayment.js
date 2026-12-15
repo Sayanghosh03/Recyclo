@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api';
 
 const hostedMethods = { card: 'card', upi: 'upi', 'net-banking': 'netbanking' };
@@ -20,8 +21,8 @@ function loadRazorpay() {
     return scriptLoading;
 }
 
-function paymentRequest(path, body, signal) {
-    return apiRequest('/payments/' + path, { method: 'POST', body: JSON.stringify(body), signal });
+function paymentRequest(path, body, signal, token) {
+    return apiRequest('/payments/' + path, { method: 'POST', body: JSON.stringify(body), signal, token });
 }
 
 export function newOrderKey() {
@@ -47,6 +48,7 @@ function rememberPayment(storageKey, session) {
 }
 
 export default function useCheckoutPayment(storageKey, resume) {
+    const { token } = useAuth();
     const key = useRef(resume?.key);
     const busy = useRef(false);
     const [session, setSession] = useState(() => resume ? { state: 'restoring' } : null);
@@ -111,7 +113,7 @@ export default function useCheckoutPayment(storageKey, resume) {
         setSession({ state: 'starting' });
         setProblem('');
         try {
-            const result = await paymentRequest('start', { ...checkout, orderKey: key.current });
+            const result = await paymentRequest('start', { ...checkout, orderKey: key.current }, undefined, token);
             if (result.state === 'starting') throw new Error('Payment is still being prepared. Please try again in a moment.');
             if (result.state !== 'placed') rememberPayment(storageKey, { key: key.current, method: checkout.paymentMethod });
             setSession(result);

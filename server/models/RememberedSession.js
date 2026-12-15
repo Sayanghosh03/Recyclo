@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
 
 const rememberedSessionSchema = new mongoose.Schema({
+    device: String,
+    createdAt: { type: Date, default: Date.now },
     digest: { type: String, required: true, unique: true },
     user: { type: mongoose.Schema.Types.ObjectId, required: true },
     scope: { type: String, enum: ['customer', 'admin'], required: true },

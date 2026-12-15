@@ -255,7 +255,7 @@ export default function SellWaste() {
         setPreparingPhotos(true);
         setPhotoError('');
         try {
-            const encoded = await Promise.all(files.map(encodePhoto));
+            const encoded = await Promise.all(files.map(file => encodePhoto(file)));
             setPhotos(current => [...current, ...encoded.map((data, index) => ({ data, name: files[index].name }))]);
         } catch (failure) {
             setPhotoError(failure instanceof DOMException

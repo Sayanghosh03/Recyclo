@@ -29,7 +29,7 @@ export function BulkPricing({ item, quantity }) {
     </section>;
 }
 
-export function PurchaseControls({ item, inStock, byWeight, quantity, setQuantity, onAdd }) {
+export function PurchaseControls({ item, inStock, deliveryBlocked, byWeight, quantity, setQuantity, onAdd }) {
     const navigate = useNavigate();
     const max = Number.isFinite(item.stock) ? Math.floor(item.stock) : Number.MAX_SAFE_INTEGER;
     const amount = Number(quantity);
@@ -41,7 +41,7 @@ export function PurchaseControls({ item, inStock, byWeight, quantity, setQuantit
     const pricing = byWeight && valid ? bulkPriceFor(item, amount) : null;
 
     function order(immediate) {
-        if (!buyable) return;
+        if (!buyable || deliveryBlocked) return;
         if (immediate) {
             navigate('/checkout', { state: { buyNow: { productId: item.id ?? item._id, quantity: Math.max(amount, getMinimumQuantity(item)) } } });
         } else onAdd(item, amount);
@@ -67,10 +67,10 @@ export function PurchaseControls({ item, inStock, byWeight, quantity, setQuantit
             {inStock && `Up to ${formatQuantity(max)} kg is available to buy now. `}Request a bulk quote for {formatQuantity(amount)} kg.
         </p>}
         <div className="pd-purchase-buttons">
-            <button className="pd-button pd-primary" type="button" disabled={!buyable} onClick={() => order(false)}>
+            <button className="pd-button pd-primary" type="button" disabled={!buyable || deliveryBlocked} onClick={() => order(false)}>
                 <Icon name="cart" size={19} /> Add to Cart
             </button>
-            <button className="pd-button pd-lime" type="button" disabled={!buyable} onClick={() => order(true)}>
+            <button className="pd-button pd-lime" type="button" disabled={!buyable || deliveryBlocked} onClick={() => order(true)}>
                 <Icon name="bolt" size={19} /> Buy Now
             </button>
         </div>
