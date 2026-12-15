@@ -9,12 +9,11 @@ const highlights = [
     ['leaf', 'Reuse & Recycling', 'Suitable devices are refurbished and materials are recovered.'],
 ];
 
-const devices = [
+const categories = [
     ['Laptops', 'device-laptop'],
     ['Phones', 'device-smartphone'],
-    ['Computers', 'device-desktop'],
-    ['Consoles', 'device-console'],
-    ['Audio', 'device-headphones'],
+    ['Metal', 'waste-metals'],
+    ['Plastic', 'waste-plastics'],
 ];
 
 const process = [
@@ -24,18 +23,19 @@ const process = [
     ['recycle', 'Responsible Disposal'],
 ];
 
-export default function SellHero({ valuationUrl }) {
+export default function SellHero({ electronicsUrl, wasteUrl }) {
     return <section className="sell-hero" aria-labelledby="sell-title">
-        <div className="sell-hero-recycle" aria-hidden="true"><Icon name="recycle" size={256} /></div>
+        <svg className="sell-hero-recycle" viewBox="0 0 100 100" aria-hidden="true">
+            {[0, 120, 240].map(angle => <g key={angle} transform={`rotate(${angle} 50 53)`}>
+                <path className="sell-hero-recycle-fold" d="M15 29 27 9a9 9 0 0 1 15 0l9 14-10 17Z" />
+                <path d="M34 4h24a9 9 0 0 1 8 4l7 12 9-5-9 22-24-1 9-6-12-19c-3-5-7-7-12-7Z" />
+            </g>)}
+        </svg>
         <div className="shell sell-hero-inner">
             <header className="sell-hero-copy">
                 <div className="sell-hero-eyebrow"><span><Icon name="recycle" size={21} /> Sell Waste &amp; Electronics</span></div>
                 <h1 id="sell-title">Turn Used Electronics <em>and Waste into Value <Icon name="sprout" size={42} /></em></h1>
                 <p>Request a valuation for used electronics or recoverable waste and check pickup availability for your PIN code.</p>
-                <div className="sell-hero-actions">
-                    <Link className="sell-button" to="#sell-options"><Icon name="recycle" size={20} /> Choose What to Sell <Icon name="arrow" size={19} /></Link>
-                    <Link className="sell-button sell-button-secondary" to="#sell-recovery">How It Works <Icon name="down" size={19} /></Link>
-                </div>
             </header>
 
             <div className="sell-hero-stage">
@@ -45,15 +45,18 @@ export default function SellHero({ valuationUrl }) {
                     <div className="sell-hero-screen">
                         <div className="sell-hero-screen-preview" aria-hidden="true">
                             <span className="sell-hero-screen-brand"><BrandMark standalone /> Recyclo</span>
-                            <strong>Sell Your Electronics</strong>
+                            <strong>Sell Waste &amp; Electronics</strong>
                             <ul>
-                                {devices.map(([name, photo]) => <li key={name}>
+                                {categories.map(([name, photo]) => <li key={name}>
                                     <img src={`/images/sell/guide/${photo}.webp`} alt="" />
                                     <span>{name}</span>
                                 </li>)}
                             </ul>
                         </div>
-                        <Link className="sell-hero-screen-link" to={valuationUrl}>Get an electronics valuation <Icon name="arrow" size={14} /></Link>
+                        <div className="sell-hero-screen-actions">
+                            <Link className="sell-hero-screen-link" to={wasteUrl}><Icon name="recycle" /> Sell Waste</Link>
+                            <Link className="sell-hero-screen-link sell-hero-screen-link-primary" to={electronicsUrl}><Icon name="laptop" /> Sell Electronics</Link>
+                        </div>
                     </div>
                 </div>
                 <ul className="sell-hero-highlights" aria-label="Selling with Recyclo">

@@ -128,6 +128,8 @@
 }
 
 .home-customer-reviews .horizontal-rail-viewport { container-type: inline-size; }
+.home-customer-reviews .horizontal-rail { margin-top: .6rem; }
+.home-review-empty { margin-top: .45rem; color: var(--muted); font-size: .95rem; }
 .home-review-rail {
     display: grid;
     grid-auto-flow: column;
@@ -174,6 +176,7 @@
 }
 
 .home-customer-card blockquote p { overflow-wrap: anywhere; }
+.home-review-photo { margin-top: .5rem; object-fit: cover; border: 1px solid var(--line); border-radius: .5rem; }
 .home-customer-card a:hover { text-decoration: underline; }
 .home-customer-card strong, .home-customer-card small { display: block; line-height: 1.35; }
 .home-customer-card strong { font-size: 1rem; }

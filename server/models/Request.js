@@ -30,7 +30,8 @@ const requestSchema = new mongoose.Schema({
     },
     topic: { type: String, trim: true },
     rating: { type: Number, min: 1, max: 5 },
-    reviewerRole: { type: String, enum: ['buyer', 'seller'] },
+    reviewerRole: { type: String, enum: ['buyer', 'seller', 'business'] },
+    businessReviewer: { type: mongoose.Schema.Types.ObjectId, unique: true, sparse: true, select: false },
     message: { type: String, trim: true },
     order: {
         lines: [{ _id: false, productId: String, name: String, unit: String, quantity: Number, unitPricePaise: Number, totalPaise: Number }],

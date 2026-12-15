@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { jwtSecret } from '../config/env.js';
 import User from '../models/User.js';
 import { verifyFirebaseIdentity } from '../services/firebaseIdentity.js';
+import { verifyPassword } from '../services/passwordHash.js';
 import { clearRememberedCookie, findRememberedSession, updateRememberedSession } from '../services/rememberedSession.js';
 import accountProfile from '../utils/accountProfile.js';
 
@@ -106,7 +107,7 @@ function passwordLogin(adminOnly = false) {
             const { identifier, email, password, accountType } = req.body ?? {};
             const value = text(identifier || email);
             const user = await User.findOne({ $or: [{ email: value.toLowerCase() }, { mobile: value }] });
-            if (!user?.passwordHash || user.localAdmin || typeof password !== 'string' || !await bcrypt.compare(password, user.passwordHash)) {
+            if (!user || user.localAdmin || !await verifyPassword(password, user.passwordHash)) {
                 return res.status(401).json({ message: adminOnly ? 'Invalid administrator credentials.' : 'Invalid email, mobile number or password.' });
             }
             if (adminOnly && user.role !== 'admin') {

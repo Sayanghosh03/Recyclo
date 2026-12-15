@@ -260,8 +260,8 @@ export default function AdminDashboard({ token, to, settings, reports = false })
         <RevenueChart rows={trend} mode={reports ? 'combined' : mode} />
     </Card>;
     return <div className={'ops-dashboard' + (reports ? ' ops-reports' : ' ops-executive')}>
-        <SectionHeader title={reports ? 'Analytics / Reports' : 'Executive Overview'}
-            description={reports ? 'Track platform performance, operations, and sustainability impact.' : 'Recyclo Admin Dashboard · E-waste Recycling & Refurbished Marketplace'}>
+        <SectionHeader title={reports ? 'Reports' : 'Store overview'}
+            description={reports ? 'Track sales, collection activity and recycling impact.' : 'Track orders, inventory and collection requests.'}>
             <SelectField label="Reporting period" value={days} onChange={setDays} options={dateOptions} icon="calendar" />
             {reports && <AdminButton icon="download" kind="orange" disabled={loading} onClick={download}>Export Report</AdminButton>}
         </SectionHeader>

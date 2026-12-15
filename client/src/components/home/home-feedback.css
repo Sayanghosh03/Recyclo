@@ -67,6 +67,8 @@ html:has(.home-feedback-dialog[open]) { overflow: hidden; }
 .home-feedback-field textarea { min-block-size: 5.5rem; resize: vertical; }
 .home-feedback-field :is(select, textarea):focus-visible { outline: 2px solid var(--theme-focus); outline-offset: 2px; }
 .home-feedback-field small { color: var(--muted); font-size: .74rem; font-weight: 500; }
+.home-feedback-consent { display: flex; align-items: flex-start; gap: .55rem; color: var(--muted); font-size: .85rem; }
+.home-feedback-consent input { flex: 0 0 auto; margin-block-start: .2rem; accent-color: var(--accent); }
 
 .home-feedback-submit {
     display: inline-flex;

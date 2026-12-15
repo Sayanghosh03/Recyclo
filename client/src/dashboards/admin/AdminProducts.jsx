@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import { CatalogueEditor } from '../../pages/AdminCatalogue';
-import { departments, productDiscount, productPhoto } from '../../features/products/shopCatalogue';
+import { departments, productDiscount, productPhoto, stockLabel, stockStatus } from '../../features/products/shopCatalogue';
 import { adminRequest, exportCsv, money, number } from './adminData';
 import { AdminButton, AdminTabs, AdminWorkspace, DataTable, EmptyState, SearchField, SectionHeader, SelectField, useAdminData } from './AdminUI';
 
 const names = [['Product / Material', row => row.name], ['SKU', row => row.sku], ['Category', row => row.type || row.category],
     ['Price', row => money(Math.round(row.price * 100))], ['Stock', row => row.stock], ['Status', row => row.active ? 'Active' : 'Inactive']];
-const stockLabel = row => !row.stock ? 'Out of Stock' : row.stock <= 15 ? 'Low Stock' : 'In Stock';
 const isPromoted = row => row.previousPrice > row.price;
 const shown = row => <div className="ops-table-product"><span className="ops-thumb">
     {row.image ? <img src={productPhoto(row, 'listing')} alt="" loading="lazy" /> : <Icon name="package" size={20} />}
@@ -48,7 +47,7 @@ export default function AdminProducts({ token, inventory, promotions, settings, 
         return () => controller.abort();
     }, [token]);
 
-    const rows = catalogue.filter(row => (!group || group === row.department) && (!stock || (stock === 'low' ? row.stock <= 15 : row.stock > 15)) &&
+    const rows = catalogue.filter(row => (!group || group === row.department) && (!stock || stockStatus(row) === stock) &&
         (!status || (promotions ? isPromoted(row) === (status === 'discounted') : row.active === (status === 'active'))) &&
         [row.name, row.sku, row.type, row.category].join(' ').toLowerCase().includes(q.toLowerCase().trim()));
     const columns = [['Product / Material', shown, 'custom'], names[2], names[3],
@@ -74,7 +73,7 @@ export default function AdminProducts({ token, inventory, promotions, settings, 
         {state?.notice && <p className="ops-notice" role="status">{state.notice}</p>}
         <section className="ops-card ops-records">
             <AdminTabs tabs={inventory
-                ? [['', 'All Stock (' + catalogue.length + ')'], ['low', 'Low Stock'], ['in', 'In Stock']]
+                ? [['', 'All Stock (' + catalogue.length + ')'], ['low', 'Low Stock'], ['out', 'Out of Stock'], ['in', 'In Stock']]
                 : promotions ? [['', 'All Products'], ['discounted', 'Discounted'], ['standard', 'Regular Price']]
                 : [['', 'All Products (' + catalogue.length + ')'], ['active', 'Active (' + catalogue.filter(row => row.active).length + ')'],
                     ['inactive', 'Inactive (' + catalogue.filter(row => !row.active).length + ')']]}

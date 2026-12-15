@@ -2,6 +2,10 @@ import { productImageUrl } from './catalogue';
 import { productPhoto, shopDepartment } from './shopCatalogue';
 
 export function detailKey(item) {
+    if (item.reviewKey) {
+        const key = item.reviewKey.replace(/^(?:material|raw-materials|refurbished|recycled-products)-/, '');
+        return key === 'usb-c-charger' ? 'charger' : key;
+    }
     const image = item.image?.split('/').at(-1) ?? '';
     const key = image.replace(/(?:-listing)?\.[^.]+$/, '');
     return ({ electronics: 'boards', 'usb-c-charger': 'charger' }[key] || key);

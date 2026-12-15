@@ -12,6 +12,7 @@
         "dev:full": "concurrently -k -n client,server \"npm run dev\" \"npm run dev:server\"",
         "build": "npm run build --workspace client",
         "start": "npm start --workspace server",
+        "admin:credentials": "npm run admin:credentials --workspace server",
         "preview": "npm run preview --workspace client"
     },
     "devDependencies": {

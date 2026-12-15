@@ -43,10 +43,11 @@ export async function listReviewHighlights(req, res, next) {
         const products = await Product.find({ active: true }).select('name slug reviewKey').lean();
         const byKey = new Map(products.flatMap(product => catalogueReviewKeys(product).map(key => [key, product])));
         const reviews = await ProductReview.find({ productKey: { $in: [...byKey.keys()] } }).sort(reviewSorts.latest)
-            .limit(6).select('productKey displayName stars title body').lean();
-        res.json({ reviews: reviews.map(({ _id, productKey, ...review }) => {
+            .limit(6).select('productKey displayName stars title body photoCount updatedAt').lean();
+        res.json({ reviews: reviews.map(({ _id, productKey, photoCount, updatedAt, ...review }) => {
             const product = byKey.get(productKey);
-            return { ...review, id: _id, productName: product.name, productId: product.slug || String(product._id) };
+            const photo = photoCount > 0 ? photoUrls(productKey, { _id, photoCount: 1, updatedAt })[0] : undefined;
+            return { ...review, id: _id, productName: product.name, productId: product.slug || String(product._id), photo };
         }) });
     } catch (error) {
         next(error);
@@ -134,9 +135,9 @@ export async function saveProductReview(req, res, next) {
     const headline = typeof title === 'string' ? title.trim() : '';
     const message = typeof body === 'string' ? body.trim() : '';
     if (!productKeyPattern.test(productKey) || !Number.isInteger(stars) || stars < 1 || stars > 5 ||
-        !headline || headline.length > 100 || message.length < 10 || message.length > 1500 ||
+        (title != null && typeof title !== 'string') || headline.length > 100 || message.length < 10 || message.length > 1500 ||
         !Array.isArray(photos) || photos.length > 3) {
-        return res.status(400).json({ message: 'Enter a title, a rating, and a review of 10–1,500 characters. You can add up to three photos.' });
+        return res.status(400).json({ message: 'Enter a rating and a review of 10–1,500 characters. Titles can be up to 100 characters. You can add up to three photos.' });
     }
     const images = photos.map(decodeWebpPhoto);
     if (images.some(image => !image)) return res.status(400).json({ message: 'One of the photos could not be read.' });
@@ -155,7 +156,9 @@ export async function saveProductReview(req, res, next) {
         const existing = await ProductReview.findOne({ productKey: { $in: keys }, account: account._id })
             .sort(reviewSorts.latest).select('productKey').lean();
         const filter = { productKey: existing?.productKey || product.reviewKey || String(product._id), account: account._id };
-        const update = { $set: { displayName, stars, title: headline, body: message, photos: images, photoCount: images.length } };
+        const update = { $set: { displayName, stars, body: message, photos: images, photoCount: images.length } };
+        if (headline) update.$set.title = headline;
+        else update.$unset = { title: 1 };
         try {
             await ProductReview.updateOne(filter, update, { upsert: true, runValidators: true });
         } catch (error) {

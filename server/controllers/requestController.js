@@ -1,4 +1,6 @@
+import mongoose from 'mongoose';
 import Request from '../models/Request.js';
+import User from '../models/User.js';
 import { reference } from '../utils/requestReference.js';
 import { getOrderUpiPayment } from '../services/upiPayment.js';
 
@@ -28,6 +30,49 @@ export async function submitFeedback(req, res, next) {
         }
         const request = await Request.create({ type: 'feedback', reference: reference('FB'), rating, reviewerRole, message: feedback });
         res.status(201).json({ reference: request.reference });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function publishBusinessReview(req, res, next) {
+    const { rating, message, publishConsent } = req.body ?? {};
+    const feedback = typeof message === 'string' ? message.trim() : '';
+    if (publishConsent !== true || !Number.isInteger(rating) || rating < 1 || rating > 5 ||
+        feedback.length < 10 || feedback.length > 600) {
+        return res.status(400).json({ message: 'Choose a rating, enter 10 to 600 characters, and confirm publication.' });
+    }
+    if (!mongoose.isObjectIdOrHexString(req.user?.id)) {
+        return res.status(401).json({ message: 'Sign in to publish a business review.' });
+    }
+
+    try {
+        const account = await User.findOne({ _id: req.user.id, accountType: 'business', localAdmin: { $ne: true } })
+            .select('companyName credentialVersion').lean();
+        if (!account?.companyName) return res.status(403).json({ message: 'Sign in with a business account to publish a review.' });
+        if ((account.credentialVersion ?? 0) !== (req.user.credentialVersion ?? 0)) {
+            return res.status(401).json({ message: 'Your credentials changed. Sign in again.' });
+        }
+
+        const review = await Request.findOneAndUpdate({ businessReviewer: account._id }, {
+            $set: { organization: account.companyName, rating, message: feedback },
+            $setOnInsert: { type: 'feedback', reviewerRole: 'business', reference: reference('FB') },
+        }, { upsert: true, returnDocument: 'after', runValidators: true }).select('reference').lean();
+        res.json({ reference: review.reference });
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function listBusinessReviews(req, res, next) {
+    try {
+        const reviews = await Request.find({ type: 'feedback', reviewerRole: 'business', businessReviewer: { $exists: true } })
+            .sort({ updatedAt: -1, _id: -1 }).limit(6).select('organization rating message').lean();
+        res.set('Cache-Control', 'no-cache').json({
+            reviews: reviews.map(({ _id, organization, rating, message }) => ({
+                id: _id, displayName: organization, stars: rating, body: message,
+            })),
+        });
     } catch (error) {
         next(error);
     }

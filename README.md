@@ -34,15 +34,15 @@ After pulling changes that update `package-lock.json`, stop the dev server and r
 
 Email and mobile-number sign-in with a password use MongoDB. To enable Google sign-in, add the public Firebase web app settings from `.env.example` to the root `.env`, set the matching `FIREBASE_PROJECT_ID` in `server/.env`, and enable Google and the site's allowed domains in Firebase Authentication. Account profiles are stored in MongoDB.
 
-The Express server imports the catalogue into MongoDB on startup. Existing products retain their prices, stock, publication status and identifiers. To run the import manually, use `npm run catalogue:import --workspace server`.
+The Express server imports the catalogue into MongoDB on startup. It copies bundled product photos into `productmedias` and links the products to `/api/product-media/:id`. The import reuses identical photos and preserves existing uploads, prices, stock, publication status and identifiers. To run it manually, use `npm run catalogue:import --workspace server`.
 
 ## Admin portal
 
 Open `/admin/login` on the running site. The administrator must have a password-backed MongoDB account with the admin role.
 
-To create or update a permanent administrator, enter `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env` and run `npm run admin:credentials --workspace server` from the project root. Use a password with at least 12 characters, including a letter and a number. Remove `ADMIN_PASSWORD` from the file after the command succeeds. The password is stored as a bcrypt hash in MongoDB.
+To create an administrator or reset an existing password, run `npm run admin:credentials` from the project root. Enter the administrator's email, then enter and confirm the password at the hidden prompts. The command stores the account and a scrypt password hash in MongoDB.
 
-To change the password again, rerun the command with the same `ADMIN_EMAIL` and a new `ADMIN_PASSWORD`. To change the email, set `ADMIN_CURRENT_EMAIL` to the old address and `ADMIN_EMAIL` to the new one. Both changes invalidate existing admin sessions. For an existing customer account, grant administrator access explicitly with `npm run admin:grant --workspace server -- admin@example.com`.
+For an email change, supply `ADMIN_CURRENT_EMAIL` with the old address for that command and enter the new address at the prompt. Email and password changes invalidate existing admin sessions. Automation can supply `ADMIN_EMAIL` and `ADMIN_PASSWORD` through the command environment. To promote an existing customer account, use `npm run admin:grant --workspace server -- admin@example.com`.
 
 The admin dashboard reads catalogue, customer, order, payment and request records from MongoDB. Workspace display preferences are saved for each administrator in their browser.
 
@@ -51,6 +51,8 @@ The sidebar opens the full-page views for orders, products, inventory, collectio
 Under **Marketing**, product promotions update catalogue prices for future orders. Newsletter subscribers can be searched and exported. **Content (CMS)** manages storefront announcements by page. Save a draft to keep it private, publish to display it on the storefront, or unpublish to remove the notice while retaining the draft.
 
 The admin product editor links to the product’s public review section. Each customer account can publish and update one review per product. The storefront calculates ratings from published MongoDB reviews, and the home page shows recent reviews when they exist.
+
+Signed-in business accounts can publish a business review from the homepage feedback form. The form asks before publishing the business name and review. Other submissions stay in the private feedback queue.
 
 ## Deploy
 
@@ -86,6 +88,8 @@ The admin product editor links to the product’s public review section. Each cu
 - `POST /api/payments/verify`
 - `POST /api/payments/razorpay/webhook`
 - `POST /api/requests/feedback`
+- `GET /api/requests/business-reviews`
+- `PUT /api/requests/business-reviews`
 - `GET /api/tracking/:reference`
 - `POST /api/auth/register`
 - `POST /api/auth/login`

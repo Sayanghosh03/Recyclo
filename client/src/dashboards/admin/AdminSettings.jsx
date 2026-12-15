@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
-import { AdminButton, SectionHeader, StatusPill, useAdminData } from './AdminUI';
+import { AdminAccessSteps, AdminButton, SectionHeader, StatusPill, useAdminData } from './AdminUI';
 
 export const settingsAreas = [
     ['', 'General', 'settings'], ['roles', 'Users & Roles', 'users'], ['approvals', 'Approval Workflows', 'checkCircle'],
@@ -14,7 +14,7 @@ const links = {
     logistics: ['pickups/assignments', 'Review pickup schedules, collection routes, and staff assignments.', 'Open Assignments'],
     pricing: ['marketing/promotions', 'Manage storefront discounts and restore regular pricing.', 'Open Promotions'],
     integrations: ['payments', 'Review online payment captures and cash-on-delivery orders. Gateway credentials are configured on the server.', 'Open Payments'],
-    security: ['customers/roles', 'Review administrator access. Credential changes are managed through the server’s administrator credential command.', 'Review Admin Access'],
+    security: ['customers/roles', 'Review your current account details and administrator access.', 'Review administrator access'],
     activity: ['activity', 'Review the latest changes across orders, pickups, waste requests, and support.', 'View Activity'],
 };
 
@@ -57,9 +57,12 @@ export default function AdminSettings({ area, settings, onSave, to, token, user 
                 <Icon name={icon} size={17} />{label}</NavLink>)}</nav>
             {related ? <section className="ops-settings-pane"><h2>{active}</h2><p>{related[1]}</p>
                 {area === 'integrations' && <IntegrationStatus token={token} />}
-                {area === 'security' && <dl className="ops-detail">
-                    <div><dt>Signed in as</dt><dd>{user.email}</dd></div><div><dt>Role</dt><dd>Administrator</dd></div>
-                </dl>}
+                {area === 'security' && <>
+                    <dl className="ops-detail">
+                        <div><dt>Signed in as</dt><dd>{user.email}</dd></div><div><dt>Role</dt><dd>Administrator</dd></div>
+                    </dl>
+                    <AdminAccessSteps />
+                </>}
                 {area === 'approvals' && <div className="ops-actions">
                     <AdminButton to={to('orders?status=submitted')}>Pending Orders</AdminButton>
                     <AdminButton to={to('waste?status=under_review')}>Waste Verification</AdminButton>

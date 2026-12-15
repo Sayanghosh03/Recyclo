@@ -20,6 +20,7 @@ export const paths = {
     activity: 'M2 12h5l3-8 4 16 3-8h5',
     more: 'M5 12h.1m6.9 0h.1m6.9 0h.1',
     plus: 'M12 4v16M4 12h16',
+    camera: 'M3 7h4l2-3h6l2 3h4v13H3zM16 13a4 4 0 1 0-8 0 4 4 0 0 0 8 0Z',
     left: 'm15 6-6 6 6 6',
     home: 'm3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9',
     chevronRight: 'm9 6 6 6-6 6',

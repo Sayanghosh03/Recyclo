@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api';
 import Icon from '../common/Icon';
 import StarRating from '../common/StarRating';
@@ -7,17 +8,21 @@ import './home-feedback.css';
 const minLength = 10;
 const maxLength = 600;
 
-export default function HomeFeedback() {
+export default function HomeFeedback({ onBusinessReviewPublished }) {
+    const { user, token } = useAuth();
     const dialogRef = useRef(null);
     const resultRef = useRef(null);
     const [rating, setRating] = useState(0);
     const [sending, setSending] = useState(false);
-    const [reference, setReference] = useState('');
+    const [receipt, setReceipt] = useState(null);
     const [error, setError] = useState('');
+    const [publishingAccount, setPublishingAccount] = useState(null);
+    const canPublishReview = Boolean(token && user?.accountType === 'business' && user.companyName);
+    const publishReview = canPublishReview && publishingAccount === user.id;
 
     useEffect(() => {
-        if (reference) resultRef.current?.focus();
-    }, [reference]);
+        if (receipt) resultRef.current?.focus();
+    }, [receipt]);
 
     async function submitFeedback(event) {
         event.preventDefault();
@@ -36,13 +41,20 @@ export default function HomeFeedback() {
 
         setSending(true);
         try {
-            const result = await apiRequest('/requests/feedback', {
-                method: 'POST',
-                body: JSON.stringify({ rating, reviewerRole: fields.get('reviewerRole'), message }),
-            });
+            const result = publishReview
+                ? await apiRequest('/requests/business-reviews', {
+                    method: 'PUT',
+                    headers: { Authorization: `Bearer ${token}` },
+                    body: JSON.stringify({ rating, message, publishConsent: true }),
+                })
+                : await apiRequest('/requests/feedback', {
+                    method: 'POST',
+                    body: JSON.stringify({ rating, reviewerRole: fields.get('reviewerRole'), message }),
+                });
             if (!result.reference) throw new Error('Missing feedback reference');
+            if (publishReview) onBusinessReviewPublished?.();
             setRating(0);
-            setReference(result.reference);
+            setReceipt({ reference: result.reference, published: publishReview });
         } catch {
             setError('We couldn’t send your feedback. Your draft is still here. Please try again.');
         } finally {
@@ -51,8 +63,9 @@ export default function HomeFeedback() {
     }
 
     function openFeedback() {
-        setReference('');
+        setReceipt(null);
         setError('');
+        setPublishingAccount(null);
         dialogRef.current.showModal();
     }
 
@@ -80,29 +93,35 @@ export default function HomeFeedback() {
                     <button className="home-feedback-close" type="button" aria-label="Close feedback" disabled={sending}
                         onClick={() => dialogRef.current.close()}><Icon name="close" size={20} /></button>
                 </header>
-                {reference ? <div className="home-feedback-result">
+                {receipt ? <div className="home-feedback-result">
                     <Icon name="checkCircle" size={28} />
-                    <div><h3 ref={resultRef} tabIndex={-1}>Thanks for your feedback</h3>
-                        <p>Your reference is <strong>{reference}</strong>.</p></div>
+                    <div><h3 ref={resultRef} tabIndex={-1}>{receipt.published ? 'Business review published' : 'Thanks for your feedback'}</h3>
+                        <p>Your reference is <strong>{receipt.reference}</strong>.</p></div>
                     <button className="home-feedback-submit" type="button" onClick={() => dialogRef.current.close()}>Done</button>
                 </div> : <form className="home-feedback-form" onSubmit={submitFeedback} aria-busy={sending}>
                     <StarRating name="rating" label="Your rating (required)" value={rating} onChange={setRating} disabled={sending} />
-                    <label className="home-feedback-field">
+                    {!publishReview && <label className="home-feedback-field">
                         I am a
                         <select name="reviewerRole" defaultValue="buyer" disabled={sending}>
                             <option value="buyer">Buyer</option>
                             <option value="seller">Seller</option>
                         </select>
-                    </label>
+                    </label>}
                     <label className="home-feedback-field">
                         Your feedback
                         <textarea name="message" rows={3} minLength={minLength} maxLength={maxLength} required disabled={sending}
                             placeholder="What would you like us to know?" aria-describedby="home-feedback-limit" />
                         <small id="home-feedback-limit">{minLength}–{maxLength} characters</small>
                     </label>
+                    {canPublishReview && <label className="home-feedback-consent">
+                        <input type="checkbox" checked={publishReview} disabled={sending}
+                            onChange={event => setPublishingAccount(event.target.checked ? user.id : null)} />
+                        <span>Publish this review as {user.companyName} on the homepage.</span>
+                    </label>}
                     {error && <p className="home-feedback-error" role="alert">{error}</p>}
                     <button className="home-feedback-submit" type="submit" disabled={sending}>
-                        {sending ? 'Sending feedback…' : 'Submit feedback'}{!sending && <Icon name="arrow" size={17} />}
+                        {sending ? 'Saving…' : publishReview ? 'Publish business review' : 'Submit feedback'}
+                        {!sending && <Icon name="arrow" size={17} />}
                     </button>
                 </form>}
             </div>

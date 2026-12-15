@@ -19,33 +19,59 @@ const disposalPhotos = [
     ['ready-for-reuse', 'Refurbished monitors and a desktop computer on a test bench'],
 ];
 
-export function CustomerReviews() {
-    const [reviews, setReviews] = useState([]);
+const reviewSources = {
+    customer: {
+        id: 'home-reviews-title', title: 'Customer Reviews', endpoint: '/products/review-highlights',
+        empty: 'No customer reviews yet.',
+    },
+    business: {
+        id: 'home-business-reviews-title', title: 'Business Reviews', endpoint: '/requests/business-reviews',
+        empty: 'No business reviews yet.',
+    },
+};
+
+export function HomeReviews({ audience, refreshKey = 0 }) {
+    const { id, title, endpoint, empty } = reviewSources[audience];
+    const [reviews, setReviews] = useState(null);
+    const [error, setError] = useState(false);
     useEffect(() => {
         const controller = new AbortController();
-        apiRequest('/products/review-highlights', { signal: controller.signal })
-            .then(result => { if (!controller.signal.aborted) setReviews(result.reviews || []); })
-            .catch(() => { /* The product pages display their own review loading and error states. */ });
+        apiRequest(endpoint, { signal: controller.signal }).then(result => {
+            if (controller.signal.aborted) return;
+            setReviews(result.reviews || []);
+            setError(false);
+        }).catch(() => { if (!controller.signal.aborted) setError(true); });
         return () => controller.abort();
-    }, []);
+    }, [endpoint, refreshKey]);
 
-    if (!reviews.length) return null;
-
-    return <section className="home-customer-reviews" aria-labelledby="home-reviews-title">
-        <HorizontalRail labelledBy="home-reviews-title" listClassName="home-review-rail"
-            heading={<h2 id="home-reviews-title" className="home-section-title">Customer Reviews</h2>}>
-            {reviews.map(({ id, displayName, body, stars, productName, productId }) => <li key={id}>
+    return <section className="home-customer-reviews" aria-labelledby={id}>
+        <h2 id={id} className="home-section-title">{title}</h2>
+        {reviews?.length > 0 ? <HorizontalRail labelledBy={id} listClassName="home-review-rail">
+            {reviews.map(({ id: reviewId, displayName, body, stars, productName, productId, photo }) => <li key={reviewId}>
                 <figure className="home-customer-card">
-                    <blockquote><span className="home-story-quotation" aria-hidden="true">“</span><p>{body}</p></blockquote>
+                    <blockquote>
+                        <span className="home-story-quotation" aria-hidden="true">“</span>
+                        <div>
+                            <p>{body}</p>
+                            {photo && productId && <Link to={`/products/${encodeURIComponent(productId)}#pd-reviews`}>
+                                <img className="home-review-photo" src={photo} width="76" height="56" loading="lazy"
+                                    alt={`Customer photo for ${productName}`} />
+                            </Link>}
+                        </div>
+                    </blockquote>
                     <figcaption>
-                        <div><strong>{displayName}</strong><small><Link to={`/products/${encodeURIComponent(productId)}#pd-reviews`}>{productName}</Link></small></div>
+                        <div><strong>{displayName}</strong>
+                            {productId && <small><Link to={`/products/${encodeURIComponent(productId)}#pd-reviews`}>{productName}</Link></small>}
+                        </div>
                         <span className="home-review-stars" aria-label={stars + ' out of 5 stars'} role="img">
                             {'★'.repeat(stars)}{'☆'.repeat(5 - stars)}
                         </span>
                     </figcaption>
                 </figure>
             </li>)}
-        </HorizontalRail>
+        </HorizontalRail> : <p className="home-review-empty">
+            {error ? 'Reviews are temporarily unavailable.' : reviews ? empty : 'Loading reviews…'}
+        </p>}
     </section>;
 }
 

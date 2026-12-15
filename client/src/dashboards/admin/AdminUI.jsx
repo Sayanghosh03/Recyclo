@@ -92,6 +92,18 @@ export function EmptyState({ title = 'No records found', children }) {
     return <div className="ops-empty"><Icon name="file" size={27} /><strong>{title}</strong>{children && <p>{children}</p>}</div>;
 }
 
+export function AdminAccessSteps() {
+    return <div className="ops-access-steps">
+        <p>Ask the person who manages the server to set up or reset your account.</p>
+        <ol>
+            <li>Open a terminal at the project root and run <code>npm run admin:credentials</code>.</li>
+            <li>Enter the admin email address.</li>
+            <li>Enter and confirm your password at the hidden prompts, then sign in with that email and password.</li>
+        </ol>
+        <p>To reset a password, repeat the steps with the same email.</p>
+    </div>;
+}
+
 export function AdminModal({ title, onClose, children }) {
     const ref = useRef(null);
     const titleId = useId();

@@ -13,7 +13,7 @@ const sections = {
     payments: { model: Request, match: { type: 'order' }, search: ['reference', 'name', 'email', 'order.gatewayPaymentId'] },
     customers: { model: User, match: { localAdmin: { $ne: true } }, search: ['name', 'email', 'mobile', 'companyName'], select: 'name email mobile accountType companyName role createdAt' },
     marketing: { model: NewsletterSubscription, match: {}, search: ['email'], select: 'email createdAt' },
-    content: { model: Request, match: { type: 'feedback' }, search: ['reference', 'message', 'reviewerRole'] },
+    content: { model: Request, match: { type: 'feedback' }, search: ['reference', 'message', 'reviewerRole', 'organization'] },
     activity: { model: Request, match: { type: { $in: ['order', 'valuation', 'quotation', 'pickup', 'contact'] } },
         search: ['reference', 'name', 'type'], select: 'reference type name status updatedAt createdAt' },
 };
@@ -135,7 +135,7 @@ export async function overview(req, res) {
     const inRange = { $gte: start, $lte: end };
     const sales = [{ $match: { type: 'order', status: { $in: ['confirmed', 'completed'] }, createdAt: inRange } }, { $unwind: '$order.lines' }];
     const [orderGroups, revenue, chart, orderChart, latest, activity, stock, popular, customers, volume, counts,
-        latestBulk, latestPayments, soldByUnit, openTickets] = await Promise.all([
+        latestBulk, latestPayments, soldByUnit, openTickets, outOfStock] = await Promise.all([
         Request.aggregate([{ $match: { type: 'order', createdAt: { $gte: prior, $lte: end } } },
             { $group: { _id: { status: '$status', current: { $gte: ['$createdAt', start] } }, count: { $sum: 1 } } }]),
         Request.aggregate([{ $match: { type: 'order', 'order.paymentMode': { $ne: 'test' }, ...paid } }, { $set: { received: { $ifNull: ['$order.paidAt', '$order.upiPaidAt'] } } },
@@ -150,7 +150,7 @@ export async function overview(req, res) {
         Request.find({ type: 'order', createdAt: inRange }).select('reference name status order.lines order.totalPaise createdAt').sort({ createdAt: -1 }).limit(5).lean(),
         Request.find({ type: { $in: ['order', 'valuation', 'quotation', 'pickup', 'contact'] }, updatedAt: inRange })
             .select('reference type status updatedAt').sort({ updatedAt: -1 }).limit(4).lean(),
-        Product.find({ active: true, stock: { $lte: 15 } }).select('slug name sku stock unit image listingImage').sort({ stock: 1 }).limit(3).lean(),
+        Product.find({ active: true, stock: { $gt: 0, $lte: 15 } }).select('slug name sku stock unit image listingImage').sort({ stock: 1 }).limit(3).lean(),
         Request.aggregate([...sales, { $group: { _id: '$order.lines.productId', name: { $first: '$order.lines.name' },
             unit: { $first: '$order.lines.unit' }, sold: { $sum: '$order.lines.quantity' }, totalPaise: { $sum: '$order.lines.totalPaise' } } },
             { $sort: { sold: -1 } }, { $limit: 60 }]),
@@ -167,6 +167,7 @@ export async function overview(req, res) {
             { $project: { reference: 1, 'order.paymentMethod': 1, 'order.totalPaise': 1, 'order.paidAt': 1, 'order.upiPaidAt': 1 } }]),
         Request.aggregate([...sales, { $group: { _id: '$order.lines.unit', count: { $sum: '$order.lines.quantity' } } }]),
         Request.countDocuments({ type: 'contact', status: { $in: ['submitted', 'under_review', 'confirmed'] } }),
+        Product.countDocuments({ active: true, stock: 0 }),
     ]);
     const products = popular.length ? await Product.find({ $or: [
         { slug: { $in: popular.map(item => item._id) } },
@@ -179,5 +180,5 @@ export async function overview(req, res) {
         if (kilograms && material) weights[material] = (weights[material] || 0) + Number(kilograms[1]);
     }
     res.set('Cache-Control', 'no-store').json({ start, end, days, orderGroups, revenue, chart, orderChart, latest, activity, stock, top, customers,
-        weights, counts, latestBulk, latestPayments, soldByUnit, openTickets });
+        weights, counts, latestBulk, latestPayments, soldByUnit, openTickets, outOfStock });
 }

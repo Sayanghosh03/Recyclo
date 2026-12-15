@@ -10,7 +10,7 @@ import ProductStory from '../components/marketplace/ProductStory';
 import { useProductReviews } from '../components/marketplace/ProductReviews';
 import { bulkPriceFor, formatBulkPrice, isBulkPriced } from '../features/products/bulkPricing';
 import { detailContent, productReviewKey } from '../features/products/productDetailContent';
-import { departments, productBadge, productDiscount, shopDepartment, shopUrl } from '../features/products/shopCatalogue';
+import { departments, productBadge, productDiscount, shopDepartment, shopUrl, stockLabel as getStockLabel } from '../features/products/shopCatalogue';
 import { formatPrice, formatQuantity } from '../features/products/productFormatting';
 import { openSection, useProductOverviewScroll } from '../features/products/productNavigation';
 import NotFound from './NotFound';
@@ -51,7 +51,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMateria
     const actualBulkItem = bulkMaterials.find(product => product._id === item._id);
     const stock = item.stock;
     const inStock = !Number.isFinite(stock) || stock >= 1;
-    const stockLabel = inStock ? (Number.isFinite(stock) ? 'In Stock' : 'Available to Order') : 'Out of Stock';
+    const stockLabel = getStockLabel(item);
     const unit = item.unit ?? 'kg';
     const discount = productDiscount(item);
     const selectedWeight = Number(quantity);

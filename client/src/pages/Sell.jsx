@@ -236,7 +236,7 @@ function SellingGuidePreview() {
 
 export default function Sell() {
     return <div className="sell-page">
-        <SellHero valuationUrl={reuseUrl} />
+        <SellHero electronicsUrl={reuseUrl} wasteUrl={scrapUrl} />
         <div className="sell-sections shell">
             <SellingNavigation />
             <SellElectronicsSection />

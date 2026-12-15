@@ -317,8 +317,7 @@ function BusinessContact() {
 export default function Business() {
     const pageRef = useSectionReveal();
     return <div className="b2b-page" ref={pageRef}>
-        <BusinessHero enquiry={enquiry} pickup={pickup} bulkOrder={bulkOrder}
-            materialCount={accepted.length} serviceCount={capabilities.length} stepCount={steps.length} />
+        <BusinessHero enquiry={enquiry} pickup={pickup} bulkOrder={bulkOrder} />
         <div className="shell b2b-content">
             <WaysToWork />
             <SupplyCapabilities />

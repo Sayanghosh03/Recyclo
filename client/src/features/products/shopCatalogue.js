@@ -66,6 +66,16 @@ export function availableToOrder(item) {
     return item.stock !== 0;
 }
 
+export function stockStatus(item) {
+    if (!availableToOrder(item)) return 'out';
+    return item.stock <= 15 ? 'low' : 'in';
+}
+
+export function stockLabel(item) {
+    if (!Number.isFinite(item.stock)) return 'Available to Order';
+    return { out: 'Out of Stock', low: 'Low Stock', in: 'In Stock' }[stockStatus(item)];
+}
+
 export function productDiscount(item) {
     return item.previousPrice > item.price ? Math.floor((item.previousPrice - item.price) * 100 / item.previousPrice) : 0;
 }

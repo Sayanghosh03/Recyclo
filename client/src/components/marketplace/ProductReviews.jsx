@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import AuthDialog from '../../features/auth/AuthDialog';
+import { productPhoto } from '../../features/products/shopCatalogue';
 import { apiRequest } from '../../services/api';
 import encodePhoto from '../../utils/encodePhoto';
 import Icon from '../common/Icon';
@@ -51,7 +52,7 @@ export function useProductReviews(productKey) {
     return { endpoint, result, loading, error, query, setQuery, updateVote };
 }
 
-function ReviewComposer({ endpoint, dialogRef, onSave }) {
+function ReviewComposer({ item, endpoint, dialogRef, onSave }) {
     const { user, token, checking, signIn } = useAuth();
     const [showLogin, setShowLogin] = useState(false);
     const [pending, setPending] = useState(false);
@@ -59,8 +60,14 @@ function ReviewComposer({ endpoint, dialogRef, onSave }) {
     const [photos, setPhotos] = useState([]);
     const [error, setError] = useState('');
     const [rating, setRating] = useState(0);
+    const [writingTitle, setWritingTitle] = useState(false);
+    const titleInputRef = useRef(null);
     const resumeAfterSignIn = useRef(false);
+    const photo = productPhoto(item, 'listing');
 
+    useEffect(() => {
+        if (writingTitle) titleInputRef.current?.focus();
+    }, [writingTitle]);
     useEffect(() => {
         if (user && token && resumeAfterSignIn.current) {
             resumeAfterSignIn.current = false;
@@ -106,6 +113,7 @@ function ReviewComposer({ endpoint, dialogRef, onSave }) {
             form.reset();
             setPhotos([]);
             setRating(0);
+            setWritingTitle(false);
             dialogRef.current.close();
             onSave();
         } catch (failure) {
@@ -121,25 +129,44 @@ function ReviewComposer({ endpoint, dialogRef, onSave }) {
             onClick={event => { if (event.target === event.currentTarget && !pending && !preparingPhotos) event.currentTarget.close(); }}>
             <div className="pd-review-panel">
                 <header className="pd-review-dialog-head">
-                    <div><h3 id="pd-review-dialog-title">Write a review</h3><p>Share your experience with this product.</p></div>
+                    {photo && <img className="pd-review-product-photo" src={photo} alt="" />}
+                    <div><h3 id="pd-review-dialog-title">How was the item?</h3><p>{item.name}</p></div>
                     <button className="pd-round" type="button" aria-label="Close review" disabled={pending || preparingPhotos}
                         onClick={() => dialogRef.current.close()}><Icon name="close" size={19} /></button>
                 </header>
                 {user && token ? <form onSubmit={publish}>
                     <StarRating name="stars" label="Rating (required)" value={rating} onChange={setRating} disabled={pending} />
-                    <label>Review title<input name="title" maxLength={100} required /></label>
-                    <label>Your experience<textarea name="body" required minLength={10} maxLength={1500} rows={4} /></label>
-                    <label><span>Photos <span className="pd-muted">(optional, up to 3)</span></span>
-                        <input className="pd-photo-input" type="file" accept="image/jpeg,image/png,image/webp" multiple
-                            disabled={photos.length >= 3 || preparingPhotos || pending} onChange={selectPhotos} />
-                    </label>
+                    <label>Write a review<textarea name="body" placeholder="What should other customers know?"
+                        required minLength={10} maxLength={1500} rows={4} /></label>
+                    <div className="pd-review-upload">
+                        <label htmlFor="pd-review-photos">Share photos <span className="pd-muted">(optional, up to 3)</span></label>
+                        <label className="pd-review-photo-picker">
+                            <input className="sr-only" id="pd-review-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple
+                                disabled={photos.length >= 3 || preparingPhotos || pending} onChange={selectPhotos} />
+                            <Icon name="camera" size={24} />
+                            <span>{photos.length === 3 ? '3 photos added' : 'Add photos'}</span>
+                        </label>
+                    </div>
                     {photos.length > 0 && <div className="pd-review-thumbnails">{photos.map((src, index) => <div key={src}>
                         <img src={src} alt={`Photo ${index + 1} to upload`} />
                         <button type="button" className="pd-round" aria-label={`Remove photo ${index + 1}`} disabled={pending}
                             onClick={() => setPhotos(current => current.filter(value => value !== src))}><Icon name="close" size={14} /></button>
                     </div>)}</div>}
-                    <button className="pd-button pd-primary" type="submit" disabled={pending || preparingPhotos}>
-                        {pending ? 'Publishing…' : preparingPhotos ? 'Preparing photos…' : 'Publish review'}
+                    <div className="pd-review-title">
+                        <div className="pd-review-title-bar">
+                            <span id="pd-review-title-label">
+                                Title your review <span className="pd-muted">(optional)</span>
+                            </span>
+                            {!writingTitle && <button className="pd-text-button" type="button" onClick={() => setWritingTitle(true)}>
+                                Add your own
+                            </button>}
+                        </div>
+                        {writingTitle && <input ref={titleInputRef} aria-labelledby="pd-review-title-label" name="title" maxLength={100}
+                            placeholder="What's most important to know?" />}
+                        <p className="pd-muted">AI-suggested titles are planned for a future update.</p>
+                    </div>
+                    <button className="pd-button pd-primary pd-review-submit" type="submit" disabled={pending || preparingPhotos}>
+                        {pending ? 'Publishing…' : preparingPhotos ? 'Preparing photos…' : 'Submit'}
                     </button>
                 </form> : <><p>Sign in to share your experience and photos.</p>
                     <button className="pd-button pd-outline" type="button" disabled={checking} onClick={signInToReview}>Sign in to review</button>
@@ -175,7 +202,7 @@ function ReviewEntry({ review, item, showPhoto, onVote }) {
             <span className="pd-review-avatar" aria-hidden="true">{initials}</span>
             <strong>{review.displayName}</strong>
         </div>
-        <div className="pd-review-headline"><ReviewStars value={review.stars} /><h4>{review.title}</h4></div>
+        <div className="pd-review-headline"><ReviewStars value={review.stars} />{review.title && <h4>{review.title}</h4>}</div>
         <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
         <p>{review.body}</p>
         {review.photos.length > 0 && <div className="pd-review-thumbnails pd-review-attachments">
@@ -297,7 +324,7 @@ export default function ProductReviews({ item, feed }) {
             </div>
         </aside>
         <div className="pd-review-results" aria-busy={loading}>
-            <ReviewComposer endpoint={endpoint} dialogRef={composerRef}
+            <ReviewComposer item={item} endpoint={endpoint} dialogRef={composerRef}
                 onSave={() => { setReviewNotice('Your review is published.'); filter({ stars: 0, photos: 0, sort: 'latest' }); }} />
             {error && <div className="pd-review-error"><p role="alert">{error}</p>
                 <button className="pd-button pd-outline" type="button" onClick={() => setQuery({ ...query })}>Retry</button></div>}

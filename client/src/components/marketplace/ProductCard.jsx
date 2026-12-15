@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { availableToOrder, productBadge, productDiscount, productPhoto, productUrl } from '../../features/products/shopCatalogue';
+import { productBadge, productDiscount, productPhoto, productUrl, stockStatus } from '../../features/products/shopCatalogue';
 import { displayRating } from '../../features/products/productRatings';
 import Icon from '../common/Icon';
 import './shop-product-card.css';
@@ -10,7 +10,8 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
     const id = item.id ?? item._id;
     const unit = item.unit || 'kg';
     const isDevice = item.category === 'Refurbished';
-    const inStock = availableToOrder(item);
+    const availability = stockStatus(item);
+    const inStock = availability !== 'out';
     const merchandising = Boolean(photoView);
     const productPath = productUrl(item);
     const badge = productBadge(item);
@@ -51,6 +52,9 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
                     {inStock && <Icon name="cart" size={17} />} {inStock ? 'Add to Cart' : 'Out of stock'}
                 </button>}
                 {merchandising && !wishlistView && !inStock && <span className="shop-card-stock">Out of stock</span>}
+                {merchandising && !wishlistView && availability === 'low' && <span className="shop-card-stock">
+                    Only {item.stock}{unit === 'kg' ? ' kg' : ''} left
+                </span>}
             </div>
         </div>
     </article>;

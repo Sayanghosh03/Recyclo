@@ -70,11 +70,12 @@
 .pd-review-empty > svg { color: var(--pd-green); }
 .pd-review-error { display: flex; align-items: center; gap: .5rem; margin-bottom: .7rem; }
 .pd-review-form {
-    width: min(32rem, calc(100% - 1.5rem));
+    width: min(47rem, calc(100% - 1.5rem));
     max-height: calc(100dvh - 1.5rem);
     margin: auto;
     padding: 0;
     border: 1px solid var(--pd-line);
+    border-block-start: .4rem solid var(--pd-tint);
     border-radius: 1.15rem;
     background: var(--pd-panel);
     color: var(--pd-ink);
@@ -85,24 +86,34 @@
 @keyframes pd-review-enter { from { opacity: 0; transform: translateY(14px) scale(.975); } }
 @keyframes pd-review-backdrop { from { opacity: 0; } }
 .pd-review-panel { display: grid; gap: 1rem; padding: clamp(1rem, 4vw, 1.65rem); }
-.pd-review-dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
-.pd-review-dialog-head h3 { font-size: 1.4rem; margin-bottom: .22rem; }
-.pd-review-dialog-head p { color: var(--pd-muted); }
-.pd-review-dialog-head .pd-round { flex: 0 0 2.15rem; }
+.pd-review-dialog-head { display: flex; align-items: center; gap: .75rem; }
+.pd-review-dialog-head > div { flex: 1; min-width: 0; }
+.pd-review-product-photo { width: clamp(3rem, 9vw, 4.5rem); aspect-ratio: 1; object-fit: contain; border-radius: .55rem; background: var(--pd-soft); }
+.pd-review-form .pd-review-dialog-head h3 { font-size: clamp(1.16rem, 3vw, 1.48rem); margin-bottom: .2rem; }
+.pd-review-form .pd-review-dialog-head p { color: var(--pd-muted); font-size: .95rem; line-height: 1.35; }
+.pd-review-dialog-head .pd-round { flex: 0 0 2.15rem; align-self: flex-start; }
 .pd-review-form form, .pd-review-form form > label { display: grid; align-items: start; gap: .4rem; }
 .pd-review-form form { gap: .85rem; }
-.pd-review-form label { font-size: .8rem; font-weight: 680; }
-.pd-review-form :is(input:not([type="radio"]), textarea) { width: 100%; min-width: 0; padding: .55rem .65rem; border: 1px solid var(--pd-line); border-radius: .45rem; background: var(--pd-panel); color: var(--pd-ink); font-size: .9rem; font-weight: 450; }
+.pd-review-form label, .pd-review-title-bar > span { font-size: .9rem; font-weight: 700; }
+.pd-review-form :is(input[name="title"], textarea) { width: 100%; min-width: 0; padding: .65rem .7rem; border: 1px solid var(--pd-line); border-radius: .45rem; background: var(--pd-panel); color: var(--pd-ink); font-size: 1rem; font-weight: 450; }
 .pd-review-form .star-rating {
-    --star-border: var(--pd-line);
-    --star-surface: var(--pd-panel);
+    --star-border: transparent;
+    --star-surface: transparent;
+    --star-selected-border: transparent;
+    --star-selected-background: transparent;
     --star-focus: var(--pd-green);
 }
+.pd-review-form .star-rating-option > span { font-size: 2rem; }
 .pd-review-notice:empty { display: none; }
 .pd-review-notice { color: var(--pd-green); font-size: .84rem; }
 .pd-review-form textarea { resize: vertical; }
-.pd-photo-input::file-selector-button { margin-inline-end: .5rem; padding: .3rem .45rem; border: 0; border-radius: .26rem; background: var(--pd-tint); color: var(--pd-green); font: inherit; cursor: pointer; }
-.pd-review-form form > button { justify-self: start; }
+.pd-review-upload, .pd-review-title { display: grid; gap: .45rem; }
+.pd-review-photo-picker { display: grid; justify-items: center; gap: .28rem; padding: .65rem; border: 1px dashed var(--pd-line); border-radius: .45rem; background: var(--pd-soft); color: var(--pd-green); cursor: pointer; }
+.pd-review-photo-picker:focus-within { outline: 2px solid var(--pd-green); outline-offset: 2px; }
+.pd-review-photo-picker:has(input:disabled) { cursor: default; opacity: .7; }
+.pd-review-title-bar { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .3rem .65rem; }
+.pd-review-title p { font-size: .84rem; }
+.pd-review-form .pd-review-submit { justify-self: end; min-width: 8rem; border-radius: 2rem; }
 .pd-review-form .pd-form-error { color: var(--theme-error, #a12936); }
 
 @media (prefers-reduced-motion: reduce) {

@@ -5,7 +5,7 @@ const productReview = new mongoose.Schema({
     account: { type: mongoose.Schema.Types.ObjectId, required: true, select: false },
     displayName: { type: String, required: true },
     stars: { type: Number, required: true, min: 1, max: 5 },
-    title: { type: String, required: true, maxlength: 100 },
+    title: { type: String, maxlength: 100 },
     body: { type: String, required: true, minlength: 10, maxlength: 1500 },
     photos: { type: [Buffer], select: false, default: [] },
     photoCount: { type: Number, default: 0 },

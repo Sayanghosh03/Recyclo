@@ -6,13 +6,13 @@ import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api';
 import { submitAdminCredentials } from '../../services/authService';
 import { storefrontPages } from '../../../../shared/storefrontPages.mjs';
-import { adminNav, adminRequest, adminSections, loadPreferences } from './adminData';
+import { adminNavGroups, adminRequest, adminSections, loadPreferences } from './adminData';
 import AdminDashboard from './AdminDashboard';
 import AdminOperations, { AdminOperationPage } from './AdminOperations';
 import AdminProducts, { AdminProductPage } from './AdminProducts';
 import AdminSettings, { settingsAreas } from './AdminSettings';
 import { AdminContentIndex, AdminContentPage, AdminMarketing } from './AdminContent';
-import { AdminButton, AdminModal, AdminWorkspace, EmptyState, SearchField } from './AdminUI';
+import { AdminAccessSteps, AdminButton, AdminModal, AdminWorkspace, EmptyState, SearchField } from './AdminUI';
 import './admin.css';
 import './admin-executive.css';
 
@@ -21,7 +21,6 @@ function Brand({ name = 'Recyclo', badge = false, to = '/admin' }) {
 }
 
 function AdminLogin({ onSignIn, checking, otherAccount }) {
-    const { search } = useLocation();
     const [visible, setVisible] = useState(false);
     const [pending, setPending] = useState(false);
     const [help, setHelp] = useState(false);
@@ -41,71 +40,57 @@ function AdminLogin({ onSignIn, checking, otherAccount }) {
     }
     return <main className="ops-login">
         <div className="ops-login-shell">
-            <section className="ops-login-story" aria-labelledby="ops-login-story-title">
+            <aside className="ops-login-story" aria-label="Recyclo workspace">
                 <img className="ops-login-photo" src="/images/home/electronics-workshop-hd.webp" alt="" fetchPriority="high" />
-                <span className="ops-login-stripes" aria-hidden="true" />
-                <span className="ops-login-watermark"><Icon name="recycle" /></span>
-                <span className="ops-login-wave" aria-hidden="true" />
-                <div className="ops-login-story-content">
-                    <Brand to="/" />
-                    <p className="ops-login-platform">E-waste management platform</p>
-                    <div className="ops-login-intro">
-                        <h2 id="ops-login-story-title">Recover <span>·</span> Recycle <span>·</span> Reuse</h2>
-                        <p>Manage e-waste collections, material recovery, and marketplace operations.</p>
-                    </div>
-                    <nav className="ops-login-links" aria-label="Admin areas">
-                        <Link to={'/admin/pickups' + search}><Icon name="truck" size={32} /><span>Manage Collections</span></Link>
-                        <Link to={'/admin/activity' + search}><Icon name="boxes" size={32} /><span>Track Operations</span></Link>
-                        <Link to={'/admin/reports' + search}><Icon name="chart" size={32} /><span>View Reports</span></Link>
-                    </nav>
+                <Brand to="/" />
+                <div className="ops-login-intro">
+                    <h2>Marketplace &amp; collections</h2>
+                    <p>Manage orders, listings and waste pickups in the Recyclo workspace.</p>
                 </div>
-            </section>
+            </aside>
             <section className="ops-login-form" aria-labelledby="ops-login-title">
                 <div className="ops-login-card">
                     <header className="ops-login-heading">
-                        <span className="ops-login-badge"><Icon name="shieldUser" /></span>
-                        <h1 id="ops-login-title">Admin Login</h1>
-                        <p>Sign in to access the Recyclo administration portal.</p>
+                        <h1 id="ops-login-title">Admin sign-in</h1>
+                        <p>Use your administrator account to continue.</p>
                     </header>
                     <form onSubmit={login} aria-busy={pending}>
                         <div className="ops-login-field">
-                            <label htmlFor="ops-login-identifier"><Icon name="mail" size={17} />Email or username</label>
+                            <label htmlFor="ops-login-identifier">Admin email or mobile number</label>
                             <div className="ops-login-input">
-                                <Icon name="mail" size={21} />
+                                <Icon name="mail" size={18} />
                                 <input id="ops-login-identifier" type="text" name="identifier" autoComplete="username" autoCapitalize="none"
-                                    spellCheck={false} placeholder="Enter admin email or username" maxLength={254} required />
+                                    spellCheck={false} maxLength={254} required />
                             </div>
                         </div>
                         <div className="ops-login-field">
-                            <label htmlFor="ops-login-password"><Icon name="lock" size={17} />Password</label>
+                            <label htmlFor="ops-login-password">Password</label>
                             <div className="ops-login-input">
-                                <Icon name="lock" size={21} />
+                                <Icon name="lock" size={18} />
                                 <input id="ops-login-password" type={visible ? 'text' : 'password'} name="password"
-                                    autoComplete="current-password" placeholder="Enter password" required />
+                                    autoComplete="current-password" required />
                                 <button type="button" className="ops-icon-button" aria-controls="ops-login-password"
                                     aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(value => !value)}>
                                     <Icon name={visible ? 'eye' : 'eyeOff'} size={20} />
                                 </button>
                             </div>
                         </div>
-                        <div className="ops-login-options">
-                            <label><input type="checkbox" name="rememberMe" disabled={pending} /> Remember me</label>
-                            <button type="button" onClick={() => setHelp(true)}>Forgot password?</button>
-                        </div>
+                        <label className="ops-login-remember"><input type="checkbox" name="rememberMe" disabled={pending} /> Remember me</label>
                         {otherAccount && !error && <p className="ops-login-message">Sign in with an administrator account to continue.</p>}
                         {error && <p className="ops-error" role="alert">{error}</p>}
-                        <AdminButton type="submit" kind="green" icon="signIn" disabled={pending || checking}>
-                            {checking ? 'Checking session…' : pending ? 'Signing in…' : 'Sign In'}
+                        <AdminButton type="submit" kind="green" disabled={pending || checking}>
+                            {checking ? 'Checking session…' : pending ? 'Signing in…' : 'Sign in'}
                         </AdminButton>
                     </form>
-                    <p className="ops-login-access"><Icon name="lock" size={19} />Authorized personnel only</p>
+                    <div className="ops-login-footer">
+                        <button type="button" onClick={() => setHelp(true)}>Set up or recover access</button>
+                        <Link to="/">Back to storefront</Link>
+                    </div>
                 </div>
             </section>
         </div>
-        {help && <AdminModal title="Administrator access" onClose={() => setHelp(false)}>
-            <div className="ops-modal-body"><p>Contact the Recyclo team for help recovering access to your administrator account.</p>
-                <a className="ops-card-link" href="mailto:support@recyclo.in">Email support <Icon name="arrow" size={17} /></a>
-            </div>
+        {help && <AdminModal title="Set up or recover admin access" onClose={() => setHelp(false)}>
+            <div className="ops-modal-body"><AdminAccessSteps /></div>
         </AdminModal>}
     </main>;
 }
@@ -215,7 +200,8 @@ function OperationsShell({ page, path, user, token, signOut }) {
     const [popover, setPopover] = useState('');
     const [alerts, setAlerts] = useState(null);
     const [settings, setSettings] = useState(() => loadPreferences(user.id));
-    const title = page ? adminNav.find(([id]) => id === page.section)?.[1] || adminSections[page.section]?.title || 'Dashboard' : 'Admin';
+    const title = page ? adminNavGroups.flatMap(([, items]) => items).find(([id]) => id === page.section)?.[1] ||
+        adminSections[page.section]?.title || 'Overview' : 'Admin';
     function to(destination = '') {
         return '/admin' + (destination ? '/' + destination : '');
     }
@@ -246,12 +232,17 @@ function OperationsShell({ page, path, user, token, signOut }) {
         {mobileOpen && <button type="button" className="ops-mobile-scrim" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
         <aside className="ops-sidebar" id="ops-navigation">
             <Brand name={settings.name} badge to={to()} />
-            <p className="ops-sidebar-description">E-waste Recycling &amp;<br /> Refurbished Marketplace</p>
-            <nav aria-label="Admin navigation">{adminNav.map(([id, name, icon]) => <NavLink key={id} to={to(id)} end={!id}
-                title={name} onClick={() => { setMobileOpen(false); setPopover(''); }}>
-                <Icon name={icon} size={19} /><span>{name}</span>
-                {['products', 'reports', 'marketing'].includes(id) && <Icon name="chevronRight" size={13} />}
-            </NavLink>)}</nav>
+            <nav aria-label="Admin navigation">
+                {adminNavGroups.map(([label, entries]) => <ul className="ops-nav-group" key={label} aria-label={label || 'Overview'}>
+                    {label && <li className="ops-nav-label" aria-hidden="true">{label}</li>}
+                    {entries.map(([id, name, icon]) => <li key={id}>
+                        <NavLink to={to(id)} end={!id} title={name} aria-label={name}
+                            onClick={() => { setMobileOpen(false); setPopover(''); }}>
+                            <Icon name={icon} size={18} /><span>{name}</span>
+                        </NavLink>
+                    </li>)}
+                </ul>)}
+            </nav>
         </aside>
         <div className="ops-content">
             <header className="ops-topbar">
@@ -265,11 +256,13 @@ function OperationsShell({ page, path, user, token, signOut }) {
                         {popover === 'alerts' && <div className="ops-popover ops-alerts">
                             <h2>Notifications</h2>
                             {notifications?.error ? <p>Notifications could not be loaded.</p> : !notifications ? <p>Loading notifications…</p> : <>
+                                {settings.stock && notifications.outOfStock > 0 && <Link to={to('inventory?stock=out')} onClick={() => setPopover('')}>
+                                    <Icon name="alert" size={18} />Out of stock ({notifications.outOfStock})</Link>}
                                 {settings.stock && notifications.stock.length > 0 && <Link to={to('inventory?stock=low')} onClick={() => setPopover('')}>
-                                    <Icon name="alert" size={18} />{notifications.stock.length} products with low stock</Link>}
+                                    <Icon name="alert" size={18} />View low stock items</Link>}
                                 {notifications.latest.length > 0 && <Link to={to('orders')} onClick={() => setPopover('')}>
                                     <Icon name="cart" size={18} />View recent orders</Link>}
-                                {(!settings.stock || !notifications.stock.length) && !notifications.latest.length && <p>You’re all caught up.</p>}
+                                {(!settings.stock || (!notifications.stock.length && !notifications.outOfStock)) && !notifications.latest.length && <p>You’re all caught up.</p>}
                             </>}
                         </div>}
                     </div>
@@ -280,6 +273,7 @@ function OperationsShell({ page, path, user, token, signOut }) {
                             <span className="ops-avatar"><Icon name="user" size={22} /></span><span><strong>{accountName}</strong><small>Admin</small></span><Icon name="down" size={17} />
                         </button>
                         {popover === 'account' && <div className="ops-popover ops-account-menu">
+                            <Link to={to('settings/security')} onClick={() => setPopover('')}><Icon name="shieldCheck" size={17} />Account &amp; access</Link>
                             <Link to="/" onClick={() => setPopover('')}><Icon name="home" size={17} />Open storefront</Link>
                             <button type="button" onClick={signOut}><Icon name="logout" size={17} />Sign out</button>
                         </div>}

@@ -1,12 +1,18 @@
 import { apiRequest } from '../../services/api';
 
-export const adminNav = [
-    ['', 'Dashboard', 'home'], ['orders', 'Orders', 'cart'], ['products', 'Products', 'package'],
-    ['inventory', 'Inventory', 'warehouse'], ['pickups', 'Collections', 'layers'],
-    ['customers', 'Users & Customers', 'users'], ['waste', 'Waste Submissions', 'recycle'],
-    ['bulk', 'Bulk Collection', 'truck'], ['payments', 'Payments', 'paymentCard'],
-    ['reports', 'Reports & Analytics', 'chart'], ['marketing', 'Marketing', 'megaphone'],
-    ['content', 'Content (CMS)', 'file'], ['support', 'Support Tickets', 'headset'], ['settings', 'Settings', 'settings'],
+export const adminNavGroups = [
+    ['', [['', 'Overview', 'home']]],
+    ['Store', [
+        ['orders', 'Orders', 'cart'], ['products', 'Products', 'package'], ['inventory', 'Inventory', 'warehouse'],
+        ['customers', 'Customers', 'users'], ['payments', 'Payments', 'paymentCard'],
+    ]],
+    ['Collection services', [
+        ['pickups', 'Pickups', 'layers'], ['waste', 'Waste Submissions', 'recycle'], ['bulk', 'Bulk & B2B', 'truck'],
+    ]],
+    ['Administration', [
+        ['reports', 'Reports', 'chart'], ['marketing', 'Marketing', 'megaphone'], ['content', 'Storefront Content', 'file'],
+        ['support', 'Support Tickets', 'headset'], ['settings', 'Settings', 'settings'],
+    ]],
 ];
 
 export const statuses = {
@@ -90,7 +96,7 @@ export const adminSections = {
     },
     content: {
         title: 'Storefront Feedback', description: 'Review feedback submitted through the storefront.', all: 'Storefront Feedback', placeholder: 'Search by reference, feedback, or reviewer type…',
-        columns: [['Reference', r => r.reference], ['Feedback', r => r.message], ['Reviewer', r => titleCase(r.reviewerRole || 'customer')], ['Rating', r => r.rating ? r.rating + ' / 5' : '—'], ['Submitted', r => shortDate(r.createdAt)]],
+        columns: [['Reference', r => r.reference], ['Feedback', r => r.message], ['Reviewer', r => r.organization || titleCase(r.reviewerRole || 'customer')], ['Rating', r => r.rating ? r.rating + ' / 5' : '—'], ['Submitted', r => shortDate(r.createdAt)]],
     },
     activity: {
         title: 'Recent Activity', description: 'Review recent updates across orders, pickups, waste requests, and support.',
