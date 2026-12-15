@@ -7,7 +7,6 @@ import HomeFeedback from '../components/home/HomeFeedback';
 import { HomeAboutBanner, HomeCategories, HomeInsights, HomeOffers } from '../components/home/HomeHighlights';
 import { CustomerReviews, WhyRecyclo } from '../components/home/HomeSections';
 import SellBanner from '../components/home/SellBanner';
-import TrustedBrands from '../components/home/TrustedBrands';
 import { filterCatalogue } from '../features/products/catalogue';
 import useSectionReveal from '../hooks/useSectionReveal';
 import '../components/home/home-reference.css';
@@ -32,7 +31,6 @@ export default function Home({ products, accountType = 'individual', ...actions 
             {!showCatalogue && <HomeCategories />}
             <WhyRecyclo />
             <CustomerReviews />
-            <TrustedBrands />
             <HomeInsights />
             <HomeAboutBanner />
             <div className="home-reference-feedback"><HomeFeedback /><HomeFaq /></div>

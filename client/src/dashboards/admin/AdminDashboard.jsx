@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import { productPhoto } from '../../features/products/shopCatalogue';
 import { activityTypes, adminRequest, adminSections, dayKey, exportCsv, formatDate, money, number, paymentName, statuses } from './adminData';
-import { previewOverview } from './adminPreview';
 import { AdminButton, Card, CardLink, DataTable, EmptyState, SectionHeader, SelectField, useAdminData } from './AdminUI';
 
 const colors = ['#1d9e33', '#efcf35', '#4fa5ec', '#ee757f', '#9ba7b0'];
@@ -59,19 +58,17 @@ function Change({ value }) {
 }
 const changeFrom = (current, previous) => previous > 0 ? (current - previous) * 100 / previous : null;
 
-export function Metrics({ metrics, preview }) {
-    return <div className="ops-metrics">{metrics.map(([label, value, change, icon, tone, series], index) =>
+export function Metrics({ metrics }) {
+    return <div className="ops-metrics">{metrics.map(([label, value, change, icon, tone, series]) =>
         <article className="ops-metric" data-tone={tone} key={label}>
             <span className="ops-metric-icon"><Icon name={icon} size={25} /></span>
             <div><h2>{label}</h2><strong>{value}</strong><Change value={change} /></div>
-            {series?.length > 1 ? <Sparkline values={series} color={metricColors[tone]} />
-                : preview && <Sparkline values={change < 0 ? [21, 27, 15, 18, 13, 14, 8] : [3, 10, 8 + index, 7, 19, 15 + index, 25]} color={metricColors[tone]} />}
+            {series?.length > 1 && <Sparkline values={series} color={metricColors[tone]} />}
         </article>)}</div>;
 }
 
-function graphRows(data, preview) {
+function graphRows(data) {
     if (!data.start) return [];
-    if (preview) return data.chart.map(row => ({ ...row, orders: data.orderChart.find(item => item._id === row._id)?.count || 0 }));
     const source = new Map(data.chart.map(row => [row._id, row.total]));
     const orders = new Map((data.orderChart || []).map(row => [row._id, row.count]));
     const interval = Math.max(1, Math.ceil(data.days / 8));
@@ -158,16 +155,15 @@ function Impact({ data }) {
     </section>;
 }
 
-function PickupSummary({ token, preview, to }) {
+function PickupSummary({ token, to }) {
     const today = dayKey(new Date());
     const [month, setMonth] = useState(today.slice(0, 7));
-    const result = useAdminData(token, preview ? null : 'pickup-calendar?month=' + month);
+    const result = useAdminData(token, 'pickup-calendar?month=' + month);
     const [year, numberOfMonth] = month.split('-').map(Number);
     const first = new Date(Date.UTC(year, numberOfMonth - 1, 1));
     const lastDay = new Date(Date.UTC(year, numberOfMonth, 0)).getUTCDate();
-    const exampleDays = [1, 5, 8, 12, 14, 19, 22, 25, 27];
-    const dateKeys = new Set(preview ? exampleDays.map(day => month + '-' + String(day).padStart(2, '0')) : result.data?.days.map(row => row._id));
-    const totals = preview ? { confirmed: 132, under_review: 28, completed: 26 } : result.data?.totals;
+    const dateKeys = new Set(result.data?.days.map(row => row._id));
+    const totals = result.data?.totals;
     const total = totals && Object.values(totals).reduce((sum, count) => sum + count, 0);
 
     function step(direction) {
@@ -210,14 +206,13 @@ function OverviewTable({ title, icon, href, rows, columns, empty, className = ''
     </Card>;
 }
 
-export default function AdminDashboard({ token, preview, to, settings, reports = false }) {
+export default function AdminDashboard({ token, to, settings, reports = false }) {
     const [days, setDays] = useState('30');
-    const [data, setData] = useState(blank);
+    const [dashboard, setData] = useState(blank);
     const [error, setError] = useState('');
-    const [loading, setLoading] = useState(!preview);
+    const [loading, setLoading] = useState(true);
     const [mode, setMode] = useState('line');
     useEffect(() => {
-        if (preview) return;
         const controller = new AbortController();
         setLoading(true);
         setError('');
@@ -226,8 +221,7 @@ export default function AdminDashboard({ token, preview, to, settings, reports =
             .catch(error => { if (!controller.signal.aborted) setError(error.message); })
             .finally(() => { if (!controller.signal.aborted) setLoading(false); });
         return () => controller.abort();
-    }, [days, preview, token]);
-    const dashboard = preview ? previewOverview(Number(days)) : data;
+    }, [days, token]);
     const current = status => dashboard.orderGroups.filter(row => row._id.current && (!status || row._id.status === status)).reduce((sum, row) => sum + row.count, 0);
     const previous = status => dashboard.orderGroups.filter(row => !row._id.current && (!status || row._id.status === status)).reduce((sum, row) => sum + row.count, 0);
     const revenue = dashboard.revenue.find(row => row._id)?.total || 0;
@@ -237,7 +231,7 @@ export default function AdminDashboard({ token, preview, to, settings, reports =
     const sold = unit => dashboard.soldByUnit?.find(row => row._id === unit)?.count || 0;
     const today = dayKey(dashboard.end || new Date());
     const ordersToday = dashboard.orderChart.find(row => row._id === today)?.count || 0;
-    const trend = graphRows(dashboard, preview);
+    const trend = graphRows(dashboard);
     const metrics = reports ? [
         ['Total Revenue', money(revenue), change, 'rupee', 'blue', trend.map(row => row.total)],
         ['Total Orders', number(current()), changeFrom(current(), previous()), 'cart', 'green'],
@@ -245,20 +239,19 @@ export default function AdminDashboard({ token, preview, to, settings, reports =
         ['B2B Enquiries', number(counts('quotation')), null, 'truck', 'purple'],
     ] : [
         ['Total Revenue', money(revenue), change, 'coil', 'green', trend.map(row => row.total)],
-        ['Orders Today', number(ordersToday), preview ? 12.7 : null, 'cart', 'green'],
+        ['Orders Today', number(ordersToday), null, 'cart', 'green'],
         ['Pickup Requests', number(counts('pickup')), dashboard.pickupChange, 'truck', 'lime'],
-        [preview ? 'Active Users' : 'New Customers', number(customers), changeFrom(customers, dashboard.customers.find(row => !row._id)?.count), 'users', 'green'],
-        ['Materials Sold', number(sold('kg')) + ' kg', preview ? 21.2 : null, 'layers', 'green'],
-        [preview ? 'Refurbished Device Sales' : 'Units Sold', number(sold('each')) + ' units', preview ? 15.9 : null, 'laptop', 'green'],
-        ['Open Support Tickets', number(dashboard.openTickets), preview ? -27.3 : null, 'headset', preview ? 'red' : 'green'],
-        preview ? ['Pending Payouts', money(dashboard.pendingPayouts), null, 'paymentCard', 'amber']
-            : ['Total Orders', number(current()), changeFrom(current(), previous()), 'paymentCard', 'amber'],
+        ['New Customers', number(customers), changeFrom(customers, dashboard.customers.find(row => !row._id)?.count), 'users', 'green'],
+        ['Materials Sold', number(sold('kg')) + ' kg', null, 'layers', 'green'],
+        ['Units Sold', number(sold('each')) + ' units', null, 'laptop', 'green'],
+        ['Open Support Tickets', number(dashboard.openTickets), null, 'headset', 'green'],
+        ['Total Orders', number(current()), changeFrom(current(), previous()), 'paymentCard', 'amber'],
     ];
     const statusEntries = orderLabels.map(([key, label], index) => [label, current(key), colors[index]]);
     const materialEntries = Object.entries(dashboard.weights).sort((a, b) => b[1] - a[1])
         .map(([name, count], index) => [name, count, colors[index % colors.length]]);
     const dateOptions = ranges.map(([value, label]) => [value, value === days && dashboard.start ? label + ' (' + formatDate(dashboard.start) + ' – ' + formatDate(dashboard.end, { day: 'numeric', month: 'short', year: 'numeric' }) + ')' : label]);
-    const download = () => exportCsv((preview ? 'recyclo-illustrative-' : 'recyclo-') + (reports ? 'report' : 'revenue'),
+    const download = () => exportCsv('recyclo-' + (reports ? 'report' : 'revenue'),
         reports ? reportColumns : revenueColumns, trend);
     const revenuePanel = <Card title={reports ? 'Revenue & Orders' : 'Revenue Trend'} icon="chart" className="ops-revenue"
         action={reports ? <div className="ops-report-legend"><span>Revenue (₹)</span><span>Orders</span></div>
@@ -273,8 +266,8 @@ export default function AdminDashboard({ token, preview, to, settings, reports =
             {reports && <AdminButton icon="download" kind="orange" disabled={loading} onClick={download}>Export Report</AdminButton>}
         </SectionHeader>
         {error && <p className="ops-error" role="alert">{error}</p>}
-        {loading && !data.start && <p className="ops-loading" role="status">Loading dashboard…</p>}
-        <Metrics metrics={metrics} preview={preview} />
+        {loading && !dashboard.start && <p className="ops-loading" role="status">Loading dashboard…</p>}
+        <Metrics metrics={metrics} />
         <div className="ops-dashboard-row ops-dashboard-upper">
             {revenuePanel}
             <Card title={reports ? 'Materials Collected (by Weight)' : 'Order Status'} icon="layers">
@@ -283,7 +276,7 @@ export default function AdminDashboard({ token, preview, to, settings, reports =
                         total={reports ? materialEntries.slice(0, 6).reduce((sum, entry) => sum + entry[1], 0) : current()}
                         label={reports ? 'Kilograms' : 'Total Orders'} />}
             </Card>
-            {!reports && <PickupSummary token={token} preview={preview} to={to} />}
+            {!reports && <PickupSummary token={token} to={to} />}
         </div>
         {!reports && <>
             <div className="ops-dashboard-row ops-executive-pair">

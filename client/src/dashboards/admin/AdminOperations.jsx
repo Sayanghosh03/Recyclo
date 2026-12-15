@@ -2,18 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { priceCart } from '../../features/cart/cartPricing';
 import { checkoutAmounts, shippingMethods } from '../../../../shared/checkout.mjs';
-import { adminRequest, adminSections, dayKey, exportCsv, formatDate, number, paymentName, paymentState, shortDate, statuses } from './adminData';
-import { previewRows } from './adminPreview';
+import { adminRequest, adminSections, dayKey, exportCsv, formatDate, number, paymentName, shortDate, statuses } from './adminData';
 import { AdminButton, AdminWorkspace, AdminTabs, DataTable, EmptyState, RouteTabs, SearchField, SectionHeader, SelectField, StatusPill, useAdminData } from './AdminUI';
 
 const dateFilters = [['', 'Date: All'], ['7', 'Last 7 Days'], ['30', 'Last 30 Days'], ['90', 'Last 90 Days']];
 const writable = ['orders', 'waste', 'bulk', 'pickups', 'support'];
 const priorities = [['low', 'Low'], ['normal', 'Normal'], ['high', 'High'], ['urgent', 'Urgent']];
-const rowMatches = (row, text) => JSON.stringify(row).toLowerCase().includes(text.trim().toLowerCase());
 
 function statusOptions(section, config) {
     if (section === 'customers') return [['individual', 'Individuals'], ['business', 'Businesses'], ['admin', 'Admins']];
-    if (section === 'payments') return [['paid', 'Paid'], ['unpaid', 'Awaiting payment'], ['cod', 'Cash on delivery']];
+    if (section === 'payments') return [['paid', 'Paid'], ['unpaid', 'Awaiting payment'], ['cod', 'Cash on delivery'], ['test', 'Test payments']];
     return config.names ? Object.entries(statuses).map(([key, [label]]) => [key, config.names[key] || label]) : [];
 }
 
@@ -57,7 +55,7 @@ function PickupCalendar({ selected, onChange, month, setMonth, rows, onOpen, day
     </div>;
 }
 
-function Detail({ row, section, token, config, preview, onSaved }) {
+function Detail({ row, section, token, config, onSaved }) {
     const [status, setStatus] = useState(row.status);
     const appointment = row.preferredDate
         ? dayKey(row.preferredDate) + 'T' + new Intl.DateTimeFormat('en-GB', {
@@ -91,7 +89,7 @@ function Detail({ row, section, token, config, preview, onSaved }) {
             {[...config.columns.map(([label, get]) => [label, get(row)]), ...extra.filter(([, value]) => value)]
                 .map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value || '—'}</dd></div>)}
         </dl>
-        {writable.includes(section) && (preview ? <p>Changes can be saved when you switch to live data.</p> : <>
+        {writable.includes(section) && <>
             <div className="ops-form-grid">
                 <label>Request status<select value={status} onChange={event => setStatus(event.target.value)}>
                     {statusOptions(section, config).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -111,7 +109,7 @@ function Detail({ row, section, token, config, preview, onSaved }) {
                 <label className="ops-form-wide">Internal notes<textarea name="notes" rows={4} maxLength={1500} defaultValue={row.operations?.notes || ''} /></label>
             </div>
             <AdminButton type="submit" kind="green" disabled={busy}>{busy ? 'Saving…' : 'Save Changes'}</AdminButton>
-        </>)}
+        </>}
         {error && <p className="ops-error" role="alert">{error}</p>}
     </form>;
 }
@@ -127,7 +125,7 @@ const options = (name, label, values) => <label key={name}>{label}<select name={
 </select></label>;
 const choices = values => values.map(name => [name, name]);
 
-function CreateOperation({ section, token, preview, onSaved }) {
+function CreateOperation({ section, token, onSaved }) {
     const [products, setProducts] = useState([]);
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
@@ -135,13 +133,13 @@ function CreateOperation({ section, token, preview, onSaved }) {
     const orderKey = useRef(null);
     const needsProduct = section === 'orders' || section === 'bulk';
     useEffect(() => {
-        if (!needsProduct || preview) return;
+        if (!needsProduct) return;
         const controller = new AbortController();
         adminRequest(token, 'products', { signal: controller.signal }).then(({ products }) => {
             if (!controller.signal.aborted) setProducts(products.filter(item => item.active && (section !== 'bulk' || item.department === 'raw-materials')));
         }).catch(failure => { if (!controller.signal.aborted) setError(failure.message); });
         return () => controller.abort();
-    }, [needsProduct, preview, section, token]);
+    }, [needsProduct, section, token]);
 
     async function save(event) {
         event.preventDefault();
@@ -167,7 +165,6 @@ function CreateOperation({ section, token, preview, onSaved }) {
         finally { setPending(false); }
     }
 
-    if (preview) return <div className="ops-modal-body"><p>New records can be saved when you switch to live data.</p></div>;
     const product = needsProduct && options('productId', 'Product / Material', [['', 'Select product'], ...products.map(item => [item._id, item.name])]);
     const quantity = input('quantity', 'Quantity', 'number', { min: section === 'bulk' ? .01 : 1, step: section === 'bulk' ? '.01' : '1' });
     return <form className="ops-modal-body ops-form" onSubmit={save}>
@@ -199,28 +196,28 @@ function CreateOperation({ section, token, preview, onSaved }) {
     </form>;
 }
 
-export function AdminOperationPage({ section, recordId, back, to, token, preview }) {
+export function AdminOperationPage({ section, recordId, back, to, token }) {
     const config = adminSections[section];
     const navigate = useNavigate();
     const creating = recordId === 'new';
     const [saved, setSaved] = useState(null);
-    const request = useAdminData(token, creating || preview ? null : 'operations/' + section + '/' + encodeURIComponent(recordId));
-    const record = saved || (preview ? previewRows[section]?.find(row => row._id === recordId) : request.data?.record);
+    const request = useAdminData(token, creating ? null : 'operations/' + section + '/' + encodeURIComponent(recordId));
+    const record = saved || request.data?.record;
     return <AdminWorkspace title={creating ? config.action : record?.reference || record?.name || record?.email || config.title}
         back={to(back)} description={creating ? config.description : config.title}>
         <section className="ops-card ops-page-panel">
-            {creating ? <CreateOperation section={section} token={token} preview={preview} onSaved={notice => navigate(to(back), { state: { notice } })} />
+            {creating ? <CreateOperation section={section} token={token} onSaved={notice => navigate(to(back), { state: { notice } })} />
                 : request.loading ? <p className="ops-loading" role="status">Loading record…</p>
                     : request.error ? <p className="ops-error" role="alert">{request.error}</p>
                         : record ? <>
                             {saved && <p className="ops-notice" role="status">Changes saved.</p>}
-                            <Detail key={record.updatedAt} row={record} section={section} token={token} config={config} preview={preview} onSaved={setSaved} />
+                            <Detail key={record.updatedAt} row={record} section={section} token={token} config={config} onSaved={setSaved} />
                         </> : <EmptyState title="Record not found" />}
         </section>
     </AdminWorkspace>;
 }
 
-export default function AdminOperations({ section, base = section, mode, token, preview, settings, to }) {
+export default function AdminOperations({ section, base = section, mode, token, settings, to }) {
     const config = adminSections[section];
     const navigate = useNavigate();
     const { state } = useLocation();
@@ -235,7 +232,7 @@ export default function AdminOperations({ section, base = section, mode, token, 
     });
     const [month, setMonth] = useState(() => selectedDate.slice(0, 7));
     const [data, setData] = useState({ rows: [], total: 0, pageSize: 25 });
-    const [loading, setLoading] = useState(!preview);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [selected, setSelected] = useState([]);
     const q = params.get('q') || '';
@@ -244,10 +241,9 @@ export default function AdminOperations({ section, base = section, mode, token, 
     const calendar = section === 'pickups' && !mode;
     const assignments = section === 'pickups' && mode === 'assignments';
     const roles = section === 'customers' && mode === 'roles';
-    const calendarData = useAdminData(token, calendar && !preview ? 'pickup-calendar?month=' + month : null);
+    const calendarData = useAdminData(token, calendar ? 'pickup-calendar?month=' + month : null);
 
     useEffect(() => {
-        if (preview) return;
         const controller = new AbortController();
         setLoading(true);
         setError('');
@@ -261,17 +257,9 @@ export default function AdminOperations({ section, base = section, mode, token, 
                 .finally(() => { if (!controller.signal.aborted) setLoading(false); });
         }, q ? 180 : 0);
         return () => { window.clearTimeout(timer); controller.abort(); };
-    }, [preview, token, section, q, status, days, page, calendar, selectedDate, roles, assignments, priority]);
+    }, [token, section, q, status, days, page, calendar, selectedDate, roles, assignments, priority]);
 
-    const samples = previewRows[section] || [];
-    const previewData = samples.filter(row => rowMatches(row, q) &&
-        (!roles || row.role === 'admin') &&
-        (!status || status === row.status || status === row.accountType || status === row.role || section === 'payments' && paymentState(row) === status) &&
-        (!priority || (row.operations?.priority || 'normal') === priority) &&
-        (!days || +new Date(row.createdAt) >= Date.now() - Number(days) * 86400000) &&
-        (!assignments || row.preferredDate) &&
-        (!calendar || row.preferredDate && dayKey(row.preferredDate) === selectedDate));
-    const { rows, total, pageSize } = preview ? { rows: previewData, total: previewData.length, pageSize: 25 } : data;
+    const { rows, total, pageSize } = data;
     const pageCount = Math.max(1, Math.ceil(total / pageSize));
     function changeParam(key, value) {
         setParams(previous => {
@@ -314,8 +302,8 @@ export default function AdminOperations({ section, base = section, mode, token, 
                 <SelectField label="Date filter" value={days} onChange={value => { reset(); setDays(value); }} options={dateFilters} icon="calendar" />
             </div>}
             {calendar ? <PickupCalendar selected={selectedDate} onChange={value => { reset(); setSelectedDate(value); }} month={month} setMonth={setMonth}
-                rows={rows} days={new Set(preview ? samples.filter(row => row.preferredDate).map(row => dayKey(row.preferredDate))
-                    : (calendarData.data?.days || []).map(row => row._id))} onOpen={openRecord} total={total} loading={loading} pagination={pageCount > 1 && pagination} />
+                rows={rows} days={new Set((calendarData.data?.days || []).map(row => row._id))}
+                onOpen={openRecord} total={total} loading={loading} pagination={pageCount > 1 && pagination} />
                 : loading ? <p className="ops-loading" role="status">Loading {config.all.toLowerCase()}…</p>
                     : rows.length ? <DataTable columns={columns} rows={rows} checks selected={selected} onSelect={setSelected} onOpen={openRecord} compact={settings.compact} />
                         : <EmptyState title="No records found">Try another search or change the filters.</EmptyState>}

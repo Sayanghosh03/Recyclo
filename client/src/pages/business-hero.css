@@ -152,12 +152,11 @@
     .b2b-hero-benefits li:nth-child(3) { padding-inline-start: 0; border-inline-start: 0; }
 }
 @media (max-width: 44rem) {
-    .b2b-hero-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-inline-start: .4rem; }
+    .b2b-hero-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-inline: .45rem; }
     .b2b-hero-copy { padding-block: 1.25rem .9rem; }
-    .b2b-hero-inner { padding-inline: .45rem; }
-    .b2b-hero h1 { font-size: clamp(1.95rem, 7.9vw, 3.25rem); }
+    .b2b-hero h1 { font-size: clamp(1.95rem, 7.75vw, 2.85rem); }
     .b2b-hero .b2b-hero-eyebrow { letter-spacing: .115em; }
-    .b2b-hero-visual { --hero-art-height: clamp(7.8rem, 35vw, 13rem); min-height: 0; margin: 0; padding-top: var(--hero-art-height); }
+    .b2b-hero-visual { --hero-art-height: clamp(7.45rem, 31vw, 10rem); min-height: 0; margin: 0; padding-top: var(--hero-art-height); }
     .b2b-hero-art { inset: 0 0 auto; height: var(--hero-art-height); }
     .b2b-hero-photo { border-width: .15rem; border-radius: .7rem; }
     .b2b-photo-truck { inset-inline-start: 13%; }
@@ -177,6 +176,10 @@
     .b2b-hero-wave { height: 3.05rem; inset-block-end: calc(100% - 2px); }
     .b2b-hero .b2b-hero-metric-list { width: calc(100% - 1rem); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .48rem .12rem; margin-inline: auto; }
     .b2b-hero-metric-list li:nth-child(3) { border-inline-start: 0; }
+}
+@media (34rem < width <= 44rem) {
+    .b2b-hero .b2b-hero-benefits { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .b2b-hero-benefits li:nth-child(3) { padding-inline-start: clamp(.35rem, .8vw, .85rem); border-inline-start: 1px solid color-mix(in srgb, var(--hero-accent), transparent 55%); }
 }
 @media (max-width: 24rem) {
     .b2b-hero-actions { display: grid; grid-template-columns: auto auto; justify-content: start; }

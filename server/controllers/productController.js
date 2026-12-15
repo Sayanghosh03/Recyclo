@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 import ProductMedia from '../models/ProductMedia.js';
 import ProductReview from '../models/ProductReview.js';
-import { catalogueProduct } from '../services/catalogueProducts.js';
+import { catalogueProduct, catalogueReviewKeys } from '../services/catalogueProducts.js';
 
 export async function listProducts(req, res, next) {
     try {
@@ -16,10 +16,16 @@ export async function listProducts(req, res, next) {
         const products = await Product.find(query).sort({ position: 1, createdAt: 1, _id: 1 }).lean();
         const items = products.map(catalogueProduct);
         const ratings = new Map((await ProductReview.aggregate([
-            { $match: { productKey: { $in: items.map(item => item.reviewKey) } } },
-            { $group: { _id: '$productKey', rating: { $avg: '$stars' }, reviewCount: { $sum: 1 } } },
+            { $match: { productKey: { $in: items.flatMap(catalogueReviewKeys) } } },
+            { $group: { _id: '$productKey', stars: { $sum: '$stars' }, count: { $sum: 1 } } },
         ])).map(({ _id, ...summary }) => [_id, summary]));
-        res.json({ products: items.map(item => ({ ...item, ...ratings.get(item.reviewKey) })) });
+        res.json({ products: items.map(item => {
+            const reviewTotals = catalogueReviewKeys(item).reduce((totals, key) => {
+                const summary = ratings.get(key);
+                return summary ? { stars: totals.stars + summary.stars, count: totals.count + summary.count } : totals;
+            }, { stars: 0, count: 0 });
+            return { ...item, reviewCount: reviewTotals.count, rating: reviewTotals.count ? reviewTotals.stars / reviewTotals.count : 0 };
+        }) });
     } catch (error) {
         next(error);
     }

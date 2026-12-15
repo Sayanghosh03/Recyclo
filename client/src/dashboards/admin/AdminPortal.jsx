@@ -7,7 +7,6 @@ import { apiRequest } from '../../services/api';
 import { submitAdminCredentials } from '../../services/authService';
 import { storefrontPages } from '../../../../shared/storefrontPages.mjs';
 import { adminNav, adminRequest, adminSections, loadPreferences } from './adminData';
-import { previewOverview, previewProducts, previewRows } from './adminPreview';
 import AdminDashboard from './AdminDashboard';
 import AdminOperations, { AdminOperationPage } from './AdminOperations';
 import AdminProducts, { AdminProductPage } from './AdminProducts';
@@ -111,7 +110,7 @@ function AdminLogin({ onSignIn, checking, otherAccount }) {
     </main>;
 }
 
-function GlobalSearch({ token, preview, to }) {
+function GlobalSearch({ token, to }) {
     const [value, setValue] = useState('');
     const [open, setOpen] = useState(false);
     const [suggestions, setSuggestions] = useState([]);
@@ -128,11 +127,6 @@ function GlobalSearch({ token, preview, to }) {
             ];
         }
         setSuggestions([]);
-        if (preview) {
-            const match = rows => rows.filter(row => JSON.stringify(row).toLowerCase().includes(term)).slice(0, 3);
-            setSuggestions(results(match(previewRows.orders), match(previewProducts), match(previewRows.customers)));
-            return;
-        }
         const timer = window.setTimeout(async () => {
             const options = { signal: controller.signal };
             const query = new URLSearchParams({ q: term });
@@ -147,7 +141,7 @@ function GlobalSearch({ token, preview, to }) {
                 (customers.rows || []).slice(0, 3)));
         }, 220);
         return () => { window.clearTimeout(timer); controller.abort(); };
-    }, [term, open, preview, token]);
+    }, [term, open, token]);
     function submit(event) {
         event.preventDefault();
         if (!term) return;
@@ -204,7 +198,7 @@ function adminPage(path) {
 function AdminPage({ page, context, saveSettings }) {
     if (!page) return <AdminWorkspace title="Admin Page Not Found" back={context.to()}><EmptyState title="Choose a page from the sidebar" /></AdminWorkspace>;
     const { kind, section, recordId } = page;
-    if (kind === 'dashboard') return <AdminDashboard {...context} preview={context.preview || (!section && context.localOverview)} reports={section === 'reports'} />;
+    if (kind === 'dashboard') return <AdminDashboard {...context} reports={section === 'reports'} />;
     if (kind === 'settings') return <AdminSettings {...context} area={page.area} onSave={saveSettings} />;
     if (kind === 'marketing') return <AdminMarketing to={context.to} />;
     if (kind === 'content') return <AdminContentIndex {...context} />;
@@ -221,16 +215,9 @@ function OperationsShell({ page, path, user, token, signOut }) {
     const [popover, setPopover] = useState('');
     const [alerts, setAlerts] = useState(null);
     const [settings, setSettings] = useState(() => loadPreferences(user.id));
-    const local = import.meta.env.DEV && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
-    const preview = local && params.get('preview') === '1';
-    const localOverview = local && import.meta.env.VITE_ADMIN_OVERVIEW_FIXTURES !== 'false';
-    const illustrativeNotifications = preview || (!path && localOverview);
     const title = page ? adminNav.find(([id]) => id === page.section)?.[1] || adminSections[page.section]?.title || 'Dashboard' : 'Admin';
     function to(destination = '') {
-        const [path, query] = destination.split('?');
-        const next = new URLSearchParams(query);
-        if (preview) next.set('preview', '1');
-        return '/admin' + (path ? '/' + path : '') + (next.size ? '?' + next : '');
+        return '/admin' + (destination ? '/' + destination : '');
     }
     function openMenu() {
         if (window.matchMedia('(max-width: 800px)').matches) setMobileOpen(value => !value);
@@ -241,17 +228,17 @@ function OperationsShell({ page, path, user, token, signOut }) {
         try { localStorage.setItem('recyclo-admin:' + user.id, JSON.stringify(next)); } catch { /* Available for the current session. */ }
     }
     useEffect(() => {
-        if (popover !== 'alerts' || illustrativeNotifications) return;
+        if (popover !== 'alerts') return;
         const controller = new AbortController();
         setAlerts(null);
         adminRequest(token, 'overview?days=7', { signal: controller.signal })
             .then(result => { if (!controller.signal.aborted) setAlerts(result); })
             .catch(() => { if (!controller.signal.aborted) setAlerts({ error: true }); });
         return () => controller.abort();
-    }, [popover, illustrativeNotifications, token]);
-    const notifications = illustrativeNotifications ? previewOverview(7) : alerts;
+    }, [popover, token]);
+    const notifications = alerts;
     const accountName = user.name || 'Admin';
-    const context = { token, user: { ...user, name: accountName }, preview, localOverview, to, settings };
+    const context = { token, user: { ...user, name: accountName }, to, settings };
     if (params.get('new') === '1' && page?.canCreate && !page.recordId) return <Navigate to={to(page.back + '/new')} replace />;
     return <div className="ops-shell" data-collapsed={collapsed} data-menu={mobileOpen}
         onKeyDown={event => { if (event.key === 'Escape') { setPopover(''); setMobileOpen(false); } }}>
@@ -270,11 +257,11 @@ function OperationsShell({ page, path, user, token, signOut }) {
             <header className="ops-topbar">
                 <div className="ops-topbar-title"><button type="button" className="ops-icon-button" aria-label="Toggle navigation"
                     aria-controls="ops-navigation" onClick={openMenu}><Icon name="menu" size={24} /></button><strong>{title}</strong></div>
-                <GlobalSearch token={token} preview={preview} to={to} />
+                <GlobalSearch token={token} to={to} />
                 <div className="ops-topbar-actions">
                     <div className="ops-popover-anchor">
                         <button type="button" className="ops-icon-button ops-notification-button" aria-label="Notifications" aria-expanded={popover === 'alerts'}
-                            onClick={() => setPopover(popover === 'alerts' ? '' : 'alerts')}><Icon name="bell" size={24} />{illustrativeNotifications && <i />}</button>
+                            onClick={() => setPopover(popover === 'alerts' ? '' : 'alerts')}><Icon name="bell" size={24} /></button>
                         {popover === 'alerts' && <div className="ops-popover ops-alerts">
                             <h2>Notifications</h2>
                             {notifications?.error ? <p>Notifications could not be loaded.</p> : !notifications ? <p>Loading notifications…</p> : <>
@@ -300,7 +287,7 @@ function OperationsShell({ page, path, user, token, signOut }) {
                 </div>
             </header>
             <main id="ops-main" className="ops-main">
-                <AdminPage key={path + ':' + preview} page={page} context={context} saveSettings={saveSettings} />
+                <AdminPage key={path} page={page} context={context} saveSettings={saveSettings} />
             </main>
         </div>
     </div>;

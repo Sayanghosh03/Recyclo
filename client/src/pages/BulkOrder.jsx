@@ -1,10 +1,10 @@
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../components/common/Icon';
 import RequestPage from '../features/waste-listings/RequestPage';
 import './BulkOrder.css';
 
 const quoteFeatures = [
-    { icon: 'phone', title: 'Fast Response', text: 'Get a quote within 1 business day' },
+    { icon: 'phone', title: 'Quote Enquiries', text: 'Send your requirements to the business team' },
     { icon: 'layers', title: 'Bulk Pricing', text: 'Competitive rates for large volumes' },
     { icon: 'pin', title: 'Pan-India Supply', text: 'Reliable delivery across India' },
     { icon: 'user', title: 'Business Support', text: 'Dedicated procurement assistance' },
@@ -48,9 +48,7 @@ function BulkOrderAside() {
                     </div>
                     <span className="bulk-order-help-icon"><Icon name="phone" size={22} /></span>
                 </div>
-                <a href="tel:+919876543210"><Icon name="phone" size={17} />+91 98765 43210</a>
-                <a href="mailto:business@recyclo.in"><Icon name="mail" size={17} />business@recyclo.in</a>
-                <p className="bulk-order-hours"><span aria-hidden="true">◷</span> Mon – Fri, 9:30 AM – 6:30 PM (IST)</p>
+                <Link to="/contact?topic=Material+supply#support-contact-form"><Icon name="message" size={17} /> Contact the business team</Link>
             </section>
 
             <section className="bulk-order-reasons" aria-labelledby="bulk-order-reasons-title">

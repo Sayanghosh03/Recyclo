@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import Icon from '../components/common/Icon';
 import { priceCart } from '../features/cart/cartPricing';
@@ -36,7 +36,8 @@ function CheckoutForm({ entries, user, onSaveAddress, storageKey, resume }) {
     const [address, setAddress] = useState(() => getDeliveryAddress(user));
     const [step, setStep] = useState(() => resume ? 3 : isCheckoutAddress(address) ? 2 : 1);
     const [shippingId, setShippingId] = useState('standard');
-    const [paymentId, setPaymentId] = useState(resume?.method ?? 'upi');
+    const [chosenPayment, setPaymentId] = useState(resume?.method);
+    const [paymentOptions, setPaymentOptions] = useState({ methods: ['cod'], mode: null });
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
     const [codReference, setCodReference] = useState('');
@@ -47,12 +48,21 @@ function CheckoutForm({ entries, user, onSaveAddress, storageKey, resume }) {
     const submitting = useRef(false);
     const lines = priceCart(entries).lines;
     const shipping = shippingMethods.find(option => option.id === shippingId);
+    const paymentId = chosenPayment ?? (paymentOptions.methods.includes('upi') ? 'upi' : 'cod');
     const payment = paymentMethods.find(option => option.id === paymentId);
     const amounts = checkoutAmounts(lines, shipping);
     const checkout = { ...address,
         items: lines.map(({ item, quantity }) => ({ productId: item.id ?? item._id, quantity })),
         shippingMethod: shipping.id, paymentMethod: payment.id, expectedTotalPaise: amounts.totalPaise,
     };
+
+    useEffect(() => {
+        const controller = new AbortController();
+        apiRequest('/payments/options', { signal: controller.signal }).then(options => {
+            if (!controller.signal.aborted && Array.isArray(options.methods)) setPaymentOptions(options);
+        }).catch(() => { /* Cash on Delivery remains available while payment options are unavailable. */ });
+        return () => controller.abort();
+    }, []);
 
     function goToStep(nextStep) {
         setError('');
@@ -112,7 +122,9 @@ function CheckoutForm({ entries, user, onSaveAddress, storageKey, resume }) {
         <section className="shell checkout-complete" role="status">
             <span className="checkout-option-icon"><Icon name="check" size={27} /></span>
             <h2>{codReference ? 'Order request received' : 'Order placed'}</h2>
-            <p>{codReference ? 'Recyclo will confirm availability, delivery and payment with you.' : 'Your payment was received.'}</p>
+            <p>{codReference ? 'Recyclo will confirm availability, delivery and payment with you.'
+                : online.session?.mode === 'test' ? 'Your Razorpay test payment was confirmed. No money was charged.'
+                    : 'Your payment was received.'}</p>
             <strong>{reference}</strong>
             <Link className="checkout-primary" to={`/tracking?type=order&code=${encodeURIComponent(reference)}`}>
                 Track order <Icon name="arrow" size={16} />
@@ -131,7 +143,7 @@ function CheckoutForm({ entries, user, onSaveAddress, storageKey, resume }) {
                     <CheckoutAddress address={address} editing={step === 1} pending={pending} error={error}
                         onEdit={() => goToStep(1)} onSave={saveAddress} />
                     <CheckoutShipping selected={shippingId} onChange={setShippingId} />
-                    {step === 2 && <CheckoutPaymentOptions selected={paymentId} onChange={setPaymentId} pending={pending} />}
+                    {step === 2 && <CheckoutPaymentOptions selected={paymentId} onChange={setPaymentId} pending={pending} options={paymentOptions} />}
                 </div>
                 <CheckoutSummary lines={lines} amounts={amounts}>
                     {step === 1 ? <button type="submit" form="checkout-address-form" className="checkout-primary" disabled={pending}>

@@ -67,14 +67,15 @@ export function CheckoutShipping({ selected, onChange }) {
     </fieldset>;
 }
 
-export function CheckoutPaymentOptions({ selected, onChange, pending }) {
+export function CheckoutPaymentOptions({ selected, onChange, pending, options }) {
     const method = paymentMethods.find(option => option.id === selected);
     return <fieldset className="checkout-panel checkout-fieldset" disabled={pending}>
         <legend className="sr-only">Payment Methods</legend>
         <h2 className="checkout-section-title"><Icon name="paymentCard" size={22} /> Payment Methods</h2>
+        {options.mode === 'test' && <p className="checkout-payment-note">Online checkout is in Razorpay test mode.</p>}
         <div className="checkout-payment-inline">
             <div className="checkout-options">
-                {paymentMethods.map(option => <label key={option.id} className="checkout-option" data-selected={option.id === selected}>
+                {paymentMethods.filter(option => options.methods.includes(option.id)).map(option => <label key={option.id} className="checkout-option" data-selected={option.id === selected}>
                     <input type="radio" name="payment" value={option.id} checked={selected === option.id} onChange={() => onChange(option.id)} />
                     <span className="checkout-option-icon"><Icon name={option.icon} size={20} /></span>
                     <span className="checkout-option-copy"><strong>{option.label}</strong><small>{option.description}</small></span>

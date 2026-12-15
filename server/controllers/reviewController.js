@@ -1,8 +1,10 @@
 import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import { jwtSecret } from '../config/env.js';
+import Product from '../models/Product.js';
 import ProductReview from '../models/ProductReview.js';
 import User from '../models/User.js';
+import { catalogueReviewKeys } from '../services/catalogueProducts.js';
 import decodeWebpPhoto from '../utils/decodeWebpPhoto.js';
 
 const productKeyPattern = /^[a-z0-9][a-z0-9-]{0,95}$/;
@@ -30,6 +32,27 @@ function reviewViewer(req) {
     }
 }
 
+function findReviewProduct(key) {
+    const identifiers = [{ reviewKey: key }, { slug: key }];
+    if (mongoose.isObjectIdOrHexString(key)) identifiers.push({ _id: key });
+    return Product.findOne({ active: true, $or: identifiers }).select('reviewKey slug').lean();
+}
+
+export async function listReviewHighlights(req, res, next) {
+    try {
+        const products = await Product.find({ active: true }).select('name slug reviewKey').lean();
+        const byKey = new Map(products.flatMap(product => catalogueReviewKeys(product).map(key => [key, product])));
+        const reviews = await ProductReview.find({ productKey: { $in: [...byKey.keys()] } }).sort(reviewSorts.latest)
+            .limit(6).select('productKey displayName stars title body').lean();
+        res.json({ reviews: reviews.map(({ _id, productKey, ...review }) => {
+            const product = byKey.get(productKey);
+            return { ...review, id: _id, productName: product.name, productId: product.slug || String(product._id) };
+        }) });
+    } catch (error) {
+        next(error);
+    }
+}
+
 export async function listProductReviews(req, res, next) {
     const { productKey } = req.params;
     const page = Number(req.query.page ?? 1);
@@ -43,11 +66,14 @@ export async function listProductReviews(req, res, next) {
     }
 
     try {
-        const photoFilter = { productKey, photoCount: { $gt: 0 } };
-        const filter = { ...(photos === '1' ? photoFilter : { productKey }), ...(stars && { stars }) };
+        const product = await findReviewProduct(productKey);
+        if (!product) return res.status(404).json({ message: 'That product could not be found.' });
+        const productFilter = { productKey: { $in: catalogueReviewKeys(product) } };
+        const photoFilter = { ...productFilter, photoCount: { $gt: 0 } };
+        const filter = { ...(photos === '1' ? photoFilter : productFilter), ...(stars && { stars }) };
         const [entries, bins, galleryEntries] = await Promise.all([
             ProductReview.find(filter).sort(reviewSorts[sort]).skip((page - 1) * perPage).limit(perPage).lean(),
-            ProductReview.aggregate([{ $match: { productKey } }, { $group: {
+            ProductReview.aggregate([{ $match: productFilter }, { $group: {
                 _id: '$stars', count: { $sum: 1 }, withPhotos: { $sum: { $cond: [{ $gt: ['$photoCount', 0] }, 1, 0] } },
             } }]),
             ProductReview.find(photoFilter).sort(reviewSorts.latest).limit(10).select('photoCount updatedAt').lean(),
@@ -84,7 +110,9 @@ export async function setReviewHelpful(req, res, next) {
         return res.status(400).json({ message: 'Invalid helpful vote.' });
     }
     try {
-        const match = { productKey, _id: reviewId };
+        const product = await findReviewProduct(productKey);
+        if (!product) return res.status(404).json({ message: 'That product could not be found.' });
+        const match = { productKey: { $in: catalogueReviewKeys(product) }, _id: reviewId };
         const viewer = new mongoose.Types.ObjectId(req.user.id);
         const members = { $ifNull: ['$helpfulBy', []] };
         const update = [
@@ -115,11 +143,18 @@ export async function saveProductReview(req, res, next) {
     if (!mongoose.isValidObjectId(req.user?.id)) return res.status(401).json({ message: 'Sign in to post a review.' });
 
     try {
-        const account = await User.findById(req.user.id).select('name').lean();
+        const [account, product] = await Promise.all([
+            User.findById(req.user.id).select('name').lean(),
+            findReviewProduct(productKey),
+        ]);
         if (!account) return res.status(401).json({ message: 'Sign in to post a review.' });
+        if (!product) return res.status(404).json({ message: 'That product could not be found.' });
         const names = account.name.trim().split(/\s+/);
         const displayName = names.length > 1 ? `${names[0]} ${names.at(-1)[0]}.` : names[0];
-        const filter = { productKey, account: account._id };
+        const keys = catalogueReviewKeys(product);
+        const existing = await ProductReview.findOne({ productKey: { $in: keys }, account: account._id })
+            .sort(reviewSorts.latest).select('productKey').lean();
+        const filter = { productKey: existing?.productKey || product.reviewKey || String(product._id), account: account._id };
         const update = { $set: { displayName, stars, title: headline, body: message, photos: images, photoCount: images.length } };
         try {
             await ProductReview.updateOne(filter, update, { upsert: true, runValidators: true });
@@ -137,7 +172,9 @@ export async function getReviewPhoto(req, res, next) {
     const { productKey, reviewId, index } = req.params;
     if (!productKeyPattern.test(productKey) || !mongoose.isValidObjectId(reviewId) || !/^[0-2]$/.test(index)) return res.sendStatus(404);
     try {
-        const review = await ProductReview.findOne({ productKey, _id: reviewId }).select('+photos');
+        const product = await findReviewProduct(productKey);
+        if (!product) return res.sendStatus(404);
+        const review = await ProductReview.findOne({ productKey: { $in: catalogueReviewKeys(product) }, _id: reviewId }).select('+photos');
         const photo = review?.photos[Number(index)];
         if (!photo) return res.sendStatus(404);
         res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }).type('image/webp').send(photo);

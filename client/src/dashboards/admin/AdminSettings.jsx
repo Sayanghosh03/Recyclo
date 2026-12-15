@@ -18,11 +18,10 @@ const links = {
     activity: ['activity', 'Review the latest changes across orders, pickups, waste requests, and support.', 'View Activity'],
 };
 
-function IntegrationStatus({ token, preview }) {
-    const result = useAdminData(token, preview ? null : 'integrations');
+function IntegrationStatus({ token }) {
+    const result = useAdminData(token, 'integrations');
     const modules = [['checkout', 'Razorpay Checkout'], ['webhook', 'Razorpay Webhook'],
         ['inlineQr', 'Inline UPI QR'], ['google', 'Google Sign-in Server']];
-    if (preview) return <p>Switch to live data to check the server configuration.</p>;
     if (result.loading) return <p role="status">Checking configuration…</p>;
     if (result.error) return <p className="ops-error" role="alert">{result.error}</p>;
     return <dl className="ops-detail">{modules.map(([key, label]) => <div key={key}>
@@ -32,7 +31,7 @@ function IntegrationStatus({ token, preview }) {
     </div>)}</dl>;
 }
 
-export default function AdminSettings({ area, settings, onSave, to, token, preview, user }) {
+export default function AdminSettings({ area, settings, onSave, to, token, user }) {
     const active = settingsAreas.find(([id]) => id === area)?.[1];
     const [draft, setDraft] = useState(settings);
     const [notice, setNotice] = useState('');
@@ -57,7 +56,7 @@ export default function AdminSettings({ area, settings, onSave, to, token, previ
             <nav aria-label="Settings sections">{settingsAreas.map(([id, label, icon]) => <NavLink key={id} to={to('settings' + (id ? '/' + id : ''))} end>
                 <Icon name={icon} size={17} />{label}</NavLink>)}</nav>
             {related ? <section className="ops-settings-pane"><h2>{active}</h2><p>{related[1]}</p>
-                {area === 'integrations' && <IntegrationStatus token={token} preview={preview} />}
+                {area === 'integrations' && <IntegrationStatus token={token} />}
                 {area === 'security' && <dl className="ops-detail">
                     <div><dt>Signed in as</dt><dd>{user.email}</dd></div><div><dt>Role</dt><dd>Administrator</dd></div>
                 </dl>}

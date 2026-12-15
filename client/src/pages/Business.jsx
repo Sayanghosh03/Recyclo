@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import HorizontalRail from '../components/common/HorizontalRail';
 import Icon from '../components/common/Icon';
-import { businessCustomerReviews } from '../data/customerReviews';
 import useSectionReveal from '../hooks/useSectionReveal';
 import BusinessHero from './BusinessHero';
 import './business.css';
@@ -226,26 +225,11 @@ function ProcurementSupport() {
             <p>Source recovered materials, set delivery schedules and organise the records your team needs.</p>
             <img className="b2b-procurement-photo" src="/images/sell/guide/scrap-recovery-facility.webp" alt="" loading="lazy" decoding="async" />
         </header>
-        <div className="b2b-procurement-details">
-            <ul className="b2b-procurement-list">
-                {procurement.map(([icon, title, text]) => <li key={title} className="b2b-card">
-                    <Icon name={icon} size={26} /><h3>{title}</h3><p>{text}</p>
-                </li>)}
-            </ul>
-            <HorizontalRail label="Business customer reviews" listClassName="b2b-procurement-reviews" hold={6200}>
-                {businessCustomerReviews.map(({ name, photo, quote, role, rating }) => <li key={name}>
-                    <figure className="b2b-procurement-review">
-                        <blockquote><span aria-hidden="true">“</span><p>{quote}</p></blockquote>
-                        <figcaption>
-                            {photo ? <img src={`/images/home/reviews/${photo}.webp`} alt="" width="48" height="48" loading="lazy" />
-                                : <span className="b2b-review-initials" aria-hidden="true">{name.split(' ').map(part => part[0]).join('')}</span>}
-                            <div><strong>{name}</strong><small>{role}</small></div>
-                            <span className="b2b-review-rating" role="img" aria-label={`${rating} out of 5 stars`}>{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}</span>
-                        </figcaption>
-                    </figure>
-                </li>)}
-            </HorizontalRail>
-        </div>
+        <ul className="b2b-procurement-list">
+            {procurement.map(([icon, title, text]) => <li key={title} className="b2b-card">
+                <Icon name={icon} size={26} /><h3>{title}</h3><p>{text}</p>
+            </li>)}
+        </ul>
     </section>;
 }
 

@@ -7,7 +7,7 @@ A recycling and recovered-materials marketplace with a React storefront and an E
 - `client/` contains the Vite app and its public images. `client/src/App.jsx` sets up providers and declares the routes. Pages live in `client/src/pages`, shared state in `context`, and cart, catalogue and authentication logic in `features`. Components are grouped under `common`, `layout`, `marketplace` and `home`.
 - Keep source images in `client/public/images`. Vite serves them during development and copies them into `client/dist` when it creates a standalone deployment bundle. Git ignores that generated folder.
 - `server/` contains the Express API, with endpoint wiring in `routes`, request handlers in `controllers`, and MongoDB schemas in `models`. `app.js` configures Express, and `server.js` connects to MongoDB and starts the listener.
-- The root npm workspace manages both packages with one lockfile. Directories for dashboards and future features are reserved for when those workflows are implemented.
+- The root npm workspace manages both packages with one lockfile. Admin routes and views live in `client/src/dashboards/admin`.
 
 ## Frontend styles
 
@@ -38,19 +38,26 @@ The Express server imports the catalogue into MongoDB on startup. Existing produ
 
 ## Admin portal
 
-Open `http://localhost:5173/admin/login` after starting `npm run dev:full`. For temporary local access, set `ADMIN_DEV_LOGIN=true`, `ADMIN_DEV_EMAIL`, and `ADMIN_DEV_PASSWORD` in `server/.env` and restart the backend. Use the configured email and password to sign in. Set `ADMIN_DEV_LOGIN=false` and restart the backend when you are done with the demo.
+Open `/admin/login` on the running site. The administrator must have a password-backed MongoDB account with the admin role.
 
 To create or update a permanent administrator, enter `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `server/.env` and run `npm run admin:credentials --workspace server` from the project root. Use a password with at least 12 characters, including a letter and a number. Remove `ADMIN_PASSWORD` from the file after the command succeeds. The password is stored as a bcrypt hash in MongoDB.
 
 To change the password again, rerun the command with the same `ADMIN_EMAIL` and a new `ADMIN_PASSWORD`. To change the email, set `ADMIN_CURRENT_EMAIL` to the old address and `ADMIN_EMAIL` to the new one. Both changes invalidate existing admin sessions. For an existing customer account, grant administrator access explicitly with `npm run admin:grant --workspace server -- admin@example.com`.
 
-The admin dashboard uses catalogue and request data by default. Choose **Preview with sample data** from the admin account menu to review the layout with fictional records. Live product creation, order updates, and other record changes are available in the live view. Workspace display preferences are saved for each administrator in their browser.
+The admin dashboard reads catalogue, customer, order, payment and request records from MongoDB. Workspace display preferences are saved for each administrator in their browser.
 
 The sidebar opens the full-page views for orders, products, inventory, collections, users, waste submissions, bulk enquiries, payments, reports, marketing, content, support, and settings. Use a row’s action menu to open its dedicated record page. Collections includes a calendar, a pickup list, and routes and assignments.
 
 Under **Marketing**, product promotions update catalogue prices for future orders. Newsletter subscribers can be searched and exported. **Content (CMS)** manages storefront announcements by page. Save a draft to keep it private, publish to display it on the storefront, or unpublish to remove the notice while retaining the draft.
 
-The admin editor links to a labelled review preview for each published product. You can also open any product URL with `?reviewPreview=1`. Actual customer feedback and review photos use MongoDB.
+The admin product editor links to the product’s public review section. Each customer account can publish and update one review per product. The storefront calculates ratings from published MongoDB reviews, and the home page shows recent reviews when they exist.
+
+## Deploy
+
+1. Use a Node.js host and configure `NODE_ENV=production`, your MongoDB connection string in `MONGO_URI`, and a unique `JWT_SECRET` of at least 32 characters in the host environment.
+2. Run `npm ci --include=dev && npm run build` as the build command and `npm start` as the start command. Express serves the storefront and API together on the host’s assigned `PORT`.
+3. Open `/api/health` on the public HTTPS URL to confirm the database connection. Then open `/admin/login` and sign in with a database-backed administrator.
+4. If online checkout is enabled, enter the Razorpay credentials and register the webhook on the same public HTTPS URL. For a classroom walkthrough, use Razorpay test mode to avoid actual charges.
 
 ## Commands
 
@@ -65,6 +72,7 @@ The admin editor links to a labelled review preview for each published product. 
 
 - `GET /api/health`
 - `GET /api/products`
+- `GET /api/products/review-highlights`
 - `POST /api/newsletter`
 - `POST /api/requests/valuation`
 - `POST /api/requests/pickup`
@@ -73,6 +81,7 @@ The admin editor links to a labelled review preview for each published product. 
 - `POST /api/requests/contact`
 - `POST /api/requests/order`
 - `POST /api/payments/start`
+- `GET /api/payments/options`
 - `POST /api/payments/status`
 - `POST /api/payments/verify`
 - `POST /api/payments/razorpay/webhook`
@@ -93,7 +102,7 @@ The homepage uses scroll-driven photo layers and section reveals. The motion fol
 
 MongoDB supplies catalogue data, product photo uploads and customer reviews. Valuation, pickup and contact requests are saved in MongoDB and can be tracked by reference. Accounts use bcrypt password hashing and JWT sessions. The browser saves separate cart and wishlist lists for each account and for signed-out browsing. Cart prices come from the current catalogue.
 
-Checkout at `/checkout` places Cash on Delivery orders immediately. Online checkout saves a payment session, recalculates the total from the catalogue, and creates the order and tracking reference after Razorpay captures the matching payment. Customers enter card details in Razorpay Checkout.
+Checkout at `/checkout` records Cash on Delivery requests in MongoDB. Online checkout is available when Razorpay is configured. The server recalculates the total from the catalogue and creates the order and tracking reference after Razorpay captures the matching payment. Orders created with Razorpay test credentials are labeled as test orders and excluded from captured revenue.
 
 ### Razorpay setup
 

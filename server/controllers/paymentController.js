@@ -2,7 +2,12 @@ import { createHash } from 'node:crypto';
 import CheckoutAttempt from '../models/CheckoutAttempt.js';
 import Request from '../models/Request.js';
 import { checkoutError, createOrder, isOrderKey, orderReference, priceOrder, readCheckout } from '../services/orderCheckout.js';
-import { createGatewayPayment, gatewayMethods, isPaymentId, matchesSignature, razorpayCredentials, razorpayRequest } from '../services/razorpayCheckout.js';
+import { createGatewayPayment, gatewayMethods, isPaymentId, matchesSignature, paymentMode, razorpayCredentials, razorpayRequest } from '../services/razorpayCheckout.js';
+
+export function paymentOptions(req, res) {
+    const mode = paymentMode();
+    res.set('Cache-Control', 'no-store').json({ mode, methods: mode ? ['cod', ...Object.keys(gatewayMethods)] : ['cod'] });
+}
 
 function paymentReference(key) {
     if (!isOrderKey(key)) throw checkoutError(400, 'The payment session is invalid. Return to checkout.');
@@ -10,17 +15,17 @@ function paymentReference(key) {
 }
 
 function placed(order) {
-    return { state: 'placed', reference: order.reference };
+    return { state: 'placed', reference: order.reference, mode: order.order?.paymentMode };
 }
 
 function findOrder(reference) {
-    return Request.findOne({ reference, type: 'order' }).select('reference order.gatewayPaymentId').lean();
+    return Request.findOne({ reference, type: 'order' }).select('reference order.gatewayPaymentId order.paymentMode').lean();
 }
 
 function pending(attempt, state = 'pending') {
     const { channel, draft, gatewayId, imageUrl, expiresAt } = attempt;
     const { totalPaise, paymentMethod } = draft.order;
-    const status = { state, channel, totalPaise, paymentMethod };
+    const status = { state, channel, totalPaise, paymentMethod, mode: attempt.paymentMode };
     if (channel === 'qr') return { ...status, imageUrl, expiresAt };
     return { ...status, keyId: razorpayCredentials().keyId, gatewayId };
 }
@@ -49,20 +54,21 @@ export async function startPayment(req, res) {
     const order = await findOrder(reference);
     if (order) return res.json(placed(order));
 
-    const { keyId } = razorpayCredentials();
+    razorpayCredentials();
+    const mode = paymentMode();
     let attempt = await CheckoutAttempt.findById(reference).lean();
     if (!attempt) {
         const draft = await priceOrder(checkout);
-        const channel = checkout.paymentMethod === 'upi' && keyId.startsWith('rzp_live_') &&
+        const channel = checkout.paymentMethod === 'upi' && mode === 'live' &&
             process.env.RAZORPAY_UPI_QR_ENABLED === 'true' ? 'qr' : 'hosted';
         try {
-            attempt = (await CheckoutAttempt.create({ _id: reference, draft, fingerprint, channel })).toObject();
+            attempt = (await CheckoutAttempt.create({ _id: reference, draft, fingerprint, channel, paymentMode: mode })).toObject();
         } catch (error) {
             if (error.code !== 11000) throw error;
             attempt = await CheckoutAttempt.findById(reference).lean();
         }
     }
-    if (attempt.fingerprint !== fingerprint) {
+    if (attempt.fingerprint !== fingerprint || (attempt.paymentMode && attempt.paymentMode !== mode)) {
         throw checkoutError(409, 'This payment session belongs to a different order. Reopen checkout.');
     }
     if (attempt.gatewayId) return res.json(pending(attempt));
@@ -92,6 +98,8 @@ export async function paymentStatus(req, res) {
     const attempt = await loadAttempt(req.body?.orderKey);
     const order = await findOrder(attempt._id);
     if (order) return res.json(placed(order));
+    const mode = paymentMode();
+    if (!mode || (attempt.paymentMode && attempt.paymentMode !== mode)) return res.json({ state: 'expired' });
     if (!attempt.gatewayId) return res.json({ state: 'starting' });
 
     // The signed webhook can settle at any time. Throttle gateway lookups during browser polling.
@@ -105,7 +113,7 @@ export async function paymentStatus(req, res) {
         const result = await razorpayRequest(path + attempt.gatewayId + '/payments?count=25');
         if (!Array.isArray(result.items)) throw checkoutError(502, 'Could not check payment status. Please try again.');
         const paid = result.items.find(payment => captured(attempt, payment));
-        if (paid) return res.json(placed(await createOrder(attempt._id, attempt.draft, paid)));
+        if (paid) return res.json(placed(await createOrder(attempt._id, attempt.draft, paid, attempt.paymentMode ?? mode)));
         if (result.items.some(payment => samePayment(attempt, payment) && payment.status === 'authorized')) {
             return res.json(pending(attempt, 'processing'));
         }
@@ -121,6 +129,7 @@ export async function verifyPayment(req, res) {
     const { orderKey, razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body ?? {};
     const attempt = await loadAttempt(orderKey);
     if (attempt.channel !== 'hosted' || !attempt.gatewayId || attempt.gatewayId !== orderId || !isPaymentId(paymentId) ||
+        (attempt.paymentMode && attempt.paymentMode !== paymentMode()) ||
         !matchesSignature(attempt.gatewayId + '|' + paymentId, signature, razorpayCredentials().keySecret)) {
         throw checkoutError(400, 'The payment could not be verified.');
     }
@@ -131,7 +140,7 @@ export async function verifyPayment(req, res) {
     if (!samePayment(attempt, payment)) throw checkoutError(409, 'The payment details did not match this checkout.');
     if (payment.status === 'authorized') return res.json(pending(attempt, 'processing'));
     if (!captured(attempt, payment)) throw checkoutError(409, 'This payment has not been captured.');
-    return res.json(placed(await createOrder(attempt._id, attempt.draft, payment)));
+    return res.json(placed(await createOrder(attempt._id, attempt.draft, payment, attempt.paymentMode ?? paymentMode())));
 }
 
 export async function razorpayWebhook(req, res) {
@@ -152,6 +161,6 @@ export async function razorpayWebhook(req, res) {
     if (typeof gatewayId !== 'string' || !isPaymentId(payment?.id)) return res.sendStatus(204);
 
     const attempt = await CheckoutAttempt.findOne({ gatewayId, channel: isQr ? 'qr' : 'hosted' }).lean();
-    if (attempt && captured(attempt, payment)) await createOrder(attempt._id, attempt.draft, payment);
+    if (attempt && captured(attempt, payment)) await createOrder(attempt._id, attempt.draft, payment, attempt.paymentMode ?? paymentMode());
     return res.sendStatus(204);
 }

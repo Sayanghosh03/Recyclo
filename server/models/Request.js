@@ -36,6 +36,7 @@ const requestSchema = new mongoose.Schema({
         lines: [{ _id: false, productId: String, name: String, unit: String, quantity: Number, unitPricePaise: Number, totalPaise: Number }],
         shippingMethod: String,
         paymentMethod: String,
+        paymentMode: { type: String, enum: ['test', 'live'] },
         subtotalPaise: Number,
         discountPaise: Number,
         shippingPaise: Number,

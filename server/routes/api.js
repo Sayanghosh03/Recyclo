@@ -11,7 +11,7 @@ import quotationRoutes from './quotationRoutes.js';
 import requestRoutes from './requestRoutes.js';
 import { subscribe } from '../controllers/newsletterController.js';
 import { getProductMedia } from '../controllers/productController.js';
-import { paymentStatus, startPayment, verifyPayment } from '../controllers/paymentController.js';
+import { paymentOptions, paymentStatus, startPayment, verifyPayment } from '../controllers/paymentController.js';
 import { publishedContent } from '../controllers/storefrontContentController.js';
 
 const router = Router();
@@ -22,6 +22,7 @@ router.get('/health', async (req, res) => {
 });
 router.post('/newsletter', subscribe);
 router.get('/content/:page', publishedContent);
+router.get('/payments/options', paymentOptions);
 router.post('/payments/start', startPayment);
 router.post('/payments/status', paymentStatus);
 router.post('/payments/verify', verifyPayment);

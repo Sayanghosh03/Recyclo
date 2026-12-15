@@ -364,8 +364,7 @@
     color: var(--bulk-accent);
 }
 
-.bulk-order-help > a,
-.bulk-order-hours {
+.bulk-order-help > a {
     display: flex;
     align-items: center;
     gap: .55rem;
@@ -375,8 +374,7 @@
     line-height: 1.4;
 }
 
-.bulk-order-help > a svg,
-.bulk-order-hours > span {
+.bulk-order-help > a svg {
     display: grid;
     width: 1.5rem;
     height: 1.5rem;

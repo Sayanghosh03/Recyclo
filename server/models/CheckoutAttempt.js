@@ -5,6 +5,7 @@ const checkoutAttemptSchema = new mongoose.Schema({
     draft: { type: mongoose.Schema.Types.Mixed, required: true },
     fingerprint: { type: String, required: true },
     channel: { type: String, enum: ['qr', 'hosted'], required: true },
+    paymentMode: { type: String, enum: ['test', 'live'] },
     gatewayId: { type: String, unique: true, sparse: true },
     imageUrl: String,
     expiresAt: Date,

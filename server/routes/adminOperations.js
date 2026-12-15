@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { adminLogin, createCustomer } from '../controllers/authController.js';
 import { listOperations, overview, pickupCalendar, readOperation, updateOperation } from '../controllers/adminOperationsController.js';
 import { placeOrder } from '../controllers/orderController.js';
+import { paymentMode } from '../services/razorpayCheckout.js';
 import { requestPickup } from '../controllers/pickupController.js';
 import { requestBulkQuote } from '../controllers/quotationController.js';
 import { createContactRequest } from '../controllers/requestController.js';
@@ -18,10 +19,11 @@ router.get('/overview', overview);
 router.get('/pickup-calendar', pickupCalendar);
 router.get('/integrations', (req, res) => {
     const configured = name => Boolean(process.env[name]?.trim());
+    const mode = paymentMode();
     res.set('Cache-Control', 'no-store').json({
-        checkout: configured('RAZORPAY_KEY_ID') && configured('RAZORPAY_KEY_SECRET'),
+        checkout: Boolean(mode),
         webhook: configured('RAZORPAY_WEBHOOK_SECRET'),
-        inlineQr: process.env.RAZORPAY_UPI_QR_ENABLED === 'true' && Boolean(process.env.RAZORPAY_KEY_ID?.trim().startsWith('rzp_live_')),
+        inlineQr: mode === 'live' && process.env.RAZORPAY_UPI_QR_ENABLED === 'true',
         google: configured('FIREBASE_PROJECT_ID'),
     });
 });

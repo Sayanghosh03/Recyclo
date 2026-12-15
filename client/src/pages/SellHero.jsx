@@ -30,8 +30,8 @@ export default function SellHero({ valuationUrl }) {
         <div className="shell sell-hero-inner">
             <header className="sell-hero-copy">
                 <div className="sell-hero-eyebrow"><span><Icon name="recycle" size={21} /> Sell Waste &amp; Electronics</span></div>
-                <h1 id="sell-title">Turn Your Used Electronics <em>and Waste into Value <Icon name="sprout" size={47} /></em></h1>
-                <p>Get a valuation for used electronics or recoverable waste. We’ll assess what you have and confirm your options for pickup, reuse or recycling.</p>
+                <h1 id="sell-title">Turn Used Electronics <em>and Waste into Value <Icon name="sprout" size={42} /></em></h1>
+                <p>Request a valuation for used electronics or recoverable waste and check pickup availability for your PIN code.</p>
                 <div className="sell-hero-actions">
                     <Link className="sell-button" to="#sell-options"><Icon name="recycle" size={20} /> Choose What to Sell <Icon name="arrow" size={19} /></Link>
                     <Link className="sell-button sell-button-secondary" to="#sell-recovery">How It Works <Icon name="down" size={19} /></Link>

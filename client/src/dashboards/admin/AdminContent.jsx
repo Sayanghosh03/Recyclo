@@ -4,10 +4,6 @@ import { storefrontPages } from '../../../../shared/storefrontPages.mjs';
 import { adminRequest, shortDate } from './adminData';
 import { AdminButton, AdminWorkspace, Card, CardLink, DataTable, EmptyState, SearchField, useAdminData } from './AdminUI';
 
-const sampleContent = {
-    home: { draft: { title: 'Holiday collection hours', body: 'Check your pickup confirmation for the latest collection window.' }, published: null },
-};
-
 export function AdminMarketing({ to }) {
     return <AdminWorkspace title="Marketing" description="Manage storefront discounts and newsletter subscriptions.">
         <div className="ops-content-columns">
@@ -21,11 +17,11 @@ export function AdminMarketing({ to }) {
     </AdminWorkspace>;
 }
 
-export function AdminContentIndex({ to, token, preview, settings }) {
+export function AdminContentIndex({ to, token, settings }) {
     const [search, setSearch] = useState('');
     const navigate = useNavigate();
-    const request = useAdminData(token, preview ? null : 'content');
-    const entries = preview ? sampleContent : Object.fromEntries((request.data?.entries || []).map(item => [item._id, item]));
+    const request = useAdminData(token, 'content');
+    const entries = Object.fromEntries((request.data?.entries || []).map(item => [item._id, item]));
     const rows = storefrontPages.filter(([, name, path]) => (name + ' ' + path).toLowerCase().includes(search.trim().toLowerCase()))
         .map(([_id, name, path]) => ({ _id, name, path, entry: entries[_id] }));
     const columns = [
@@ -46,7 +42,7 @@ export function AdminContentIndex({ to, token, preview, settings }) {
     </AdminWorkspace>;
 }
 
-function ContentEditor({ page, firstVersion, token, preview }) {
+function ContentEditor({ page, firstVersion, token }) {
     const [item, setItem] = useState(firstVersion);
     const [title, setTitle] = useState(firstVersion?.draft?.title || '');
     const [body, setBody] = useState(firstVersion?.draft?.body || '');
@@ -71,14 +67,14 @@ function ContentEditor({ page, firstVersion, token, preview }) {
     return <div className="ops-content-columns">
         <section className="ops-card ops-page-panel">
             <form className="ops-form ops-modal-body" onSubmit={save}>
-                <label>Notice title<input value={title} onChange={event => setTitle(event.target.value)} maxLength={120} required readOnly={preview} /></label>
-                <label>Message<textarea value={body} onChange={event => setBody(event.target.value)} maxLength={1500} rows={7} required readOnly={preview} /></label>
+                <label>Notice title<input value={title} onChange={event => setTitle(event.target.value)} maxLength={120} required /></label>
+                <label>Message<textarea value={body} onChange={event => setBody(event.target.value)} maxLength={1500} rows={7} required /></label>
                 {error && <p className="ops-error" role="alert">{error}</p>}
                 {notice && <p className="ops-notice" role="status">{notice}</p>}
                 <div className="ops-actions">
-                    <AdminButton type="submit" value="draft" disabled={busy || preview}>Save Draft</AdminButton>
-                    <AdminButton type="submit" value="publish" kind="green" disabled={busy || preview}>Publish Notice</AdminButton>
-                    {item?.published && <AdminButton type="submit" value="unpublish" formNoValidate disabled={busy || preview}>Unpublish</AdminButton>}
+                    <AdminButton type="submit" value="draft" disabled={busy}>Save Draft</AdminButton>
+                    <AdminButton type="submit" value="publish" kind="green" disabled={busy}>Publish Notice</AdminButton>
+                    {item?.published && <AdminButton type="submit" value="unpublish" formNoValidate disabled={busy}>Unpublish</AdminButton>}
                 </div>
             </form>
         </section>
@@ -89,13 +85,13 @@ function ContentEditor({ page, firstVersion, token, preview }) {
     </div>;
 }
 
-export function AdminContentPage({ page, to, token, preview }) {
+export function AdminContentPage({ page, to, token }) {
     const [, name, route, productDetail] = storefrontPages.find(([id]) => id === page);
-    const request = useAdminData(token, preview ? null : 'content/' + page);
+    const request = useAdminData(token, 'content/' + page);
     return <AdminWorkspace title={name} description={'Storefront notice for ' + route + (productDetail ? '/…' : '')} back={to('content')}
         action={!productDetail && <AdminButton to={route} target="_blank" rel="noopener noreferrer" icon="arrow">View Storefront Page</AdminButton>}>
         {request.loading ? <p className="ops-loading" role="status">Loading page content…</p>
             : request.error ? <p className="ops-error" role="alert">{request.error}</p>
-                : <ContentEditor page={page} firstVersion={preview ? sampleContent[page] : request.data?.item} token={token} preview={preview} />}
+                : <ContentEditor page={page} firstVersion={request.data?.item} token={token} />}
     </AdminWorkspace>;
 }

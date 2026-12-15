@@ -4,7 +4,6 @@ import Icon from '../../components/common/Icon';
 import { CatalogueEditor } from '../../pages/AdminCatalogue';
 import { departments, productDiscount, productPhoto } from '../../features/products/shopCatalogue';
 import { adminRequest, exportCsv, money, number } from './adminData';
-import { previewProducts } from './adminPreview';
 import { AdminButton, AdminTabs, AdminWorkspace, DataTable, EmptyState, SearchField, SectionHeader, SelectField, useAdminData } from './AdminUI';
 
 const names = [['Product / Material', row => row.name], ['SKU', row => row.sku], ['Category', row => row.type || row.category],
@@ -15,7 +14,7 @@ const shown = row => <div className="ops-table-product"><span className="ops-thu
     {row.image ? <img src={productPhoto(row, 'listing')} alt="" loading="lazy" /> : <Icon name="package" size={20} />}
 </span><span><strong>{row.name}</strong>{row.sku && <small>{row.sku}</small>}</span></div>;
 
-export default function AdminProducts({ token, preview, inventory, promotions, settings, to, base }) {
+export default function AdminProducts({ token, inventory, promotions, settings, to, base }) {
     const [params, setParams] = useSearchParams();
     const { state } = useLocation();
     const navigate = useNavigate();
@@ -23,12 +22,12 @@ export default function AdminProducts({ token, preview, inventory, promotions, s
     const [group, setGroup] = useState('');
     const [status, setStatus] = useState('');
     const [selected, setSelected] = useState([]);
-    const [loading, setLoading] = useState(!preview);
+    const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [page, setPage] = useState(1);
     const q = params.get('q') || '';
     const stock = params.get('stock') || '';
-    const catalogue = preview ? previewProducts : items;
+    const catalogue = items;
 
     function param(key, value) {
         setParams(current => {
@@ -40,7 +39,6 @@ export default function AdminProducts({ token, preview, inventory, promotions, s
     }
 
     useEffect(() => {
-        if (preview) return;
         const controller = new AbortController();
         setLoading(true);
         adminRequest(token, 'products', { signal: controller.signal })
@@ -48,7 +46,7 @@ export default function AdminProducts({ token, preview, inventory, promotions, s
             .catch(error => { if (!controller.signal.aborted) setError(error.message); })
             .finally(() => { if (!controller.signal.aborted) setLoading(false); });
         return () => controller.abort();
-    }, [preview, token]);
+    }, [token]);
 
     const rows = catalogue.filter(row => (!group || group === row.department) && (!stock || (stock === 'low' ? row.stock <= 15 : row.stock > 15)) &&
         (!status || (promotions ? isPromoted(row) === (status === 'discounted') : row.active === (status === 'active'))) &&
@@ -101,7 +99,7 @@ export default function AdminProducts({ token, preview, inventory, promotions, s
     </div>;
 }
 
-function PromotionEditor({ item, token, preview, onSaved }) {
+function PromotionEditor({ item, token, onSaved }) {
     const discounted = isPromoted(item);
     const regularPrice = discounted ? item.previousPrice : item.price;
     const [busy, setBusy] = useState(false);
@@ -124,23 +122,23 @@ function PromotionEditor({ item, token, preview, onSaved }) {
     }
     return <form className="ops-form ops-modal-body" onSubmit={save}>
         <div className="ops-form-grid">
-            <label>Regular price (₹)<input name="regular" type="number" min="0" max="100000000" step=".01" required defaultValue={regularPrice} readOnly={preview} /></label>
-            <label>Promotional price (₹)<input name="price" type="number" min="0" max="100000000" step=".01" required defaultValue={discounted ? item.price : ''} readOnly={preview} /></label>
+            <label>Regular price (₹)<input name="regular" type="number" min="0" max="100000000" step=".01" required defaultValue={regularPrice} /></label>
+            <label>Promotional price (₹)<input name="price" type="number" min="0" max="100000000" step=".01" required defaultValue={discounted ? item.price : ''} /></label>
         </div>
         <p>Saving updates the product’s displayed price and the price used for new orders.</p>
         {error && <p className="ops-error" role="alert">{error}</p>}
         <div className="ops-actions">
-            <AdminButton type="submit" kind="green" disabled={busy || preview}>Save Promotion</AdminButton>
-            {discounted && <AdminButton type="submit" value="remove" formNoValidate disabled={busy || preview}>Restore Regular Price</AdminButton>}
+            <AdminButton type="submit" kind="green" disabled={busy}>Save Promotion</AdminButton>
+            {discounted && <AdminButton type="submit" value="remove" formNoValidate disabled={busy}>Restore Regular Price</AdminButton>}
         </div>
     </form>;
 }
 
-export function AdminProductPage({ token, preview, to, base, recordId, promotions }) {
+export function AdminProductPage({ token, to, base, recordId, promotions }) {
     const navigate = useNavigate();
     const creating = recordId === 'new';
-    const result = useAdminData(token, creating || preview ? null : 'products/' + encodeURIComponent(recordId));
-    const item = preview ? previewProducts.find(entry => entry._id === recordId) : result.data?.product;
+    const result = useAdminData(token, creating ? null : 'products/' + encodeURIComponent(recordId));
+    const item = result.data?.product;
     function saved(product) { navigate(to(base), { state: { notice: product.name + ' saved.' } }); }
     return <AdminWorkspace title={creating ? 'Add Product' : item?.name || (promotions ? 'Product Promotion' : 'Product Details')} back={to(base)}
         description={promotions ? 'Set the regular and promotional prices for this product.' : 'Manage catalogue details, pricing, inventory, and photos.'}>
@@ -148,9 +146,8 @@ export function AdminProductPage({ token, preview, to, base, recordId, promotion
             {result.loading ? <p className="ops-loading" role="status">Loading product…</p>
                 : result.error ? <p className="ops-error" role="alert">{result.error}</p>
                     : !item && !creating ? <EmptyState title="Product not found" />
-                        : promotions ? <PromotionEditor item={item} token={token} preview={preview} onSaved={saved} />
-                            : preview ? <p>Switch to live data to save product changes.</p>
-                                : <CatalogueEditor item={item} token={token} onSaved={saved} />}
+                        : promotions ? <PromotionEditor item={item} token={token} onSaved={saved} />
+                            : <CatalogueEditor item={item} token={token} onSaved={saved} />}
         </section>
     </AdminWorkspace>;
 }

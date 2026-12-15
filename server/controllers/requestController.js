@@ -41,9 +41,10 @@ export async function trackRequest(req, res, next) {
 
         const { reference, type, status, updatedAt } = request;
         const paidAt = type === 'order' ? request.order?.paidAt : undefined;
+        const paymentMode = type === 'order' ? request.order?.paymentMode : undefined;
         const upiPayment = type === 'order' && !paidAt && request.order?.paymentMethod === 'upi'
             ? await getOrderUpiPayment(request) : undefined;
-        res.set('Cache-Control', 'no-store').json({ reference, type, status, updatedAt, paidAt, upiPayment });
+        res.set('Cache-Control', 'no-store').json({ reference, type, status, updatedAt, paidAt, paymentMode, upiPayment });
     } catch (error) {
         next(error);
     }

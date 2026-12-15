@@ -74,7 +74,6 @@
 .ops-topbar-title > strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
 .ops-icon-button { position: relative; display: inline-grid; flex: 0 0 auto; place-items: center; width: 35px; height: 35px; padding: 0; border-radius: 8px; color: #182231; }
 .ops-icon-button:hover { background: #eaf0ee; }
-.ops-notification-button i { position: absolute; inset: 4px 3px auto auto; width: 10px; height: 10px; border: 1px solid white; border-radius: 50%; background: #eb3c3b; }
 .ops-notification-button > svg { transform-origin: 50% 18%; }
 @media (prefers-reduced-motion: no-preference) {
     .ops-notification-button[aria-expanded="false"]:has(i) > svg { animation: ops-bell-ring 5.5s ease-in-out .35s infinite; }

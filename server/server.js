@@ -7,10 +7,10 @@ try {
     const { connection } = await connectDatabase();
     console.log(`MongoDB connected to database ${connection.name}`);
     await seedCatalogue();
-    app.listen(port, () => console.log(`Recyclo API listening on http://localhost:${port}`));
+    app.listen(port, () => console.log(`Recyclo listening on port ${port}`));
 } catch (error) {
     const message = error.message.replace(/mongodb(?:\+srv)?:\/\/\S+/gi, '[MongoDB URI]');
     console.error('Could not initialize MongoDB:', message);
-    console.error('Check MONGO_URI in server/.env and confirm the database is reachable.');
+    console.error('Check MONGO_URI and confirm the database is reachable from this server.');
     process.exit(1);
 }

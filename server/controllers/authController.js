@@ -5,7 +5,6 @@ import User from '../models/User.js';
 import { verifyFirebaseIdentity } from '../services/firebaseIdentity.js';
 import { clearRememberedCookie, findRememberedSession, updateRememberedSession } from '../services/rememberedSession.js';
 import accountProfile from '../utils/accountProfile.js';
-import { allowsLocalAdmin, localAdminEmail, matchesLocalAdmin } from '../utils/localAdmin.js';
 
 const text = value => typeof value === 'string' ? value.trim() : '';
 
@@ -15,7 +14,6 @@ function createSession(user, expiresIn = '7d') {
         id: profile.id, name: profile.name, email: profile.email,
         role: profile.role, accountType: profile.accountType,
         credentialVersion: user.credentialVersion ?? 0,
-        ...(user.localAdmin ? { localAdmin: true } : {}),
     }, jwtSecret, { expiresIn });
     return { token, user: profile };
 }
@@ -34,7 +32,7 @@ export async function restoreRememberedSession(req, res, next) {
         const user = remembered && await User.findById(remembered.user).lean();
         const remaining = remembered && Math.floor((remembered.expiresAt.getTime() - Date.now()) / 1000);
         if (!user || remaining <= 0 || (scope === 'admin' && user.role !== 'admin') ||
-            (user.localAdmin && !allowsLocalAdmin(req)) || (user.credentialVersion ?? 0) !== remembered.credentialVersion) {
+            user.localAdmin || (user.credentialVersion ?? 0) !== remembered.credentialVersion) {
             clearRememberedCookie(req, res, scope);
             return res.status(401).json({ message: 'No active remembered session.' });
         }
@@ -63,7 +61,7 @@ function registration(body, identity = {}) {
     const mobile = text(identity.mobile || body.mobile);
     const companyName = accountType === 'business' ? text(body.companyName) : '';
     if (!firstName || !lastName || firstName.length > 80 || lastName.length > 80 ||
-        email === localAdminEmail || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+        email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
         !/^\+?[0-9][0-9\s().-]{6,24}$/.test(mobile)) {
         return { error: 'Enter your name, a valid email address and a mobile number.' };
     }
@@ -107,11 +105,6 @@ function passwordLogin(adminOnly = false) {
         try {
             const { identifier, email, password, accountType } = req.body ?? {};
             const value = text(identifier || email);
-            if (adminOnly && matchesLocalAdmin(req, value, password)) {
-                const localAdmin = await User.findOneAndUpdate({ email: localAdminEmail, localAdmin: true },
-                    { $setOnInsert: { name: 'Admin', role: 'admin' } }, { upsert: true, returnDocument: 'after' });
-                return await signInAccount(req, res, localAdmin, 'admin');
-            }
             const user = await User.findOne({ $or: [{ email: value.toLowerCase() }, { mobile: value }] });
             if (!user?.passwordHash || user.localAdmin || typeof password !== 'string' || !await bcrypt.compare(password, user.passwordHash)) {
                 return res.status(401).json({ message: adminOnly ? 'Invalid administrator credentials.' : 'Invalid email, mobile number or password.' });

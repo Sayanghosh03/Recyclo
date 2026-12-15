@@ -2,12 +2,11 @@ import bcrypt from 'bcryptjs';
 import mongoose from 'mongoose';
 import { connectDatabase } from '../config/db.js';
 import User from '../models/User.js';
-import { localAdminEmail } from '../utils/localAdmin.js';
 
 const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
 const currentEmail = process.env.ADMIN_CURRENT_EMAIL?.trim().toLowerCase();
 const password = process.env.ADMIN_PASSWORD;
-const validEmail = value => value && value !== localAdminEmail && value.length <= 254 &&
+const validEmail = value => value && value.length <= 254 &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 async function setCredentials() {

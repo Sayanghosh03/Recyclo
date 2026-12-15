@@ -202,44 +202,14 @@
     mask-image: linear-gradient(0deg, #000 25%, transparent 94%), linear-gradient(90deg, #000 54%, transparent 100%);
     mask-composite: intersect;
 }
-.b2b-procurement-details { display: grid; grid-template-rows: 1fr auto; gap: .65rem; min-width: 0; }
-.b2b-procurement-details .horizontal-rail-viewport { container-type: inline-size; }
-.b2b-procurement-details .horizontal-rail-track { padding-block: 0; }
-.b2b-procurement-reviews { display: grid; grid-auto-flow: column; grid-auto-columns: 100cqw; gap: var(--rail-gap); }
-.b2b-procurement-reviews li { display: grid; min-width: 0; }
-.b2b-procurement-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.55rem, 1vw, .9rem); }
+.b2b-procurement-list { display: grid; min-width: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.55rem, 1vw, .9rem); }
 .b2b-procurement-list li { display: grid; align-content: start; gap: .45rem; padding: clamp(.7rem, 1.35vw, 1.35rem); }
 .b2b-procurement-list li:nth-child(2) { background: color-mix(in srgb, var(--b2b-surface) 91%, #8cb9d0); }
 .b2b-procurement-list li:nth-child(3) { background: color-mix(in srgb, var(--b2b-surface) 93%, #d5ac70); }
 .b2b-procurement-list svg { color: var(--b2b-accent); }
 .b2b-procurement-list h3 { font-size: clamp(.91rem, 1.16vw, 1.12rem); letter-spacing: -.02em; }
 .b2b-procurement-list p { font-size: clamp(.76rem, .93vw, .94rem); line-height: 1.38; }
-.b2b-procurement-review {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: .75rem 1rem;
-    margin: 0;
-    padding: .56rem clamp(.65rem, 1.35vw, 1.35rem);
-    border: 1px solid var(--b2b-border);
-    border-radius: .74rem;
-    background: var(--b2b-surface);
-}
-.b2b-procurement-review blockquote { display: flex; align-items: center; gap: .6rem; margin: 0; }
-.b2b-procurement-review blockquote > span { align-self: start; color: var(--b2b-accent); font-family: Georgia, serif; font-size: 2.5rem; line-height: .95; }
-.b2b-procurement-review blockquote p { font-size: clamp(.76rem, .93vw, .94rem); line-height: 1.35; }
-.b2b-procurement-review figcaption { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(.48rem, 1vw, 1rem); padding-inline-start: .85rem; border-inline-start: 1px solid var(--b2b-border); }
-.b2b-procurement-review figcaption img, .b2b-review-initials { width: 2.6rem; height: 2.6rem; border-radius: 50%; }
-.b2b-review-initials { display: grid; place-items: center; background: var(--b2b-tint); color: var(--b2b-accent); font-size: .77rem; font-weight: 780; }
-.b2b-procurement-review figcaption strong, .b2b-procurement-review figcaption small { display: block; font-size: .78rem; line-height: 1.25; }
-.b2b-procurement-review figcaption small { margin-top: .12rem; color: var(--b2b-muted); }
-.b2b-review-rating { color: var(--theme-rating); font-size: clamp(.88rem, 1.15vw, 1.08rem); letter-spacing: .08em; white-space: nowrap; }
 [data-theme="dark"] .b2b-procurement { background: linear-gradient(117deg, var(--theme-tint), var(--theme-raised)); }
-
-@media (prefers-reduced-motion: reduce) {
-    .b2b-procurement-details .horizontal-rail-viewport { scroll-snap-type: x mandatory; }
-    .b2b-procurement-reviews li { scroll-snap-align: start; }
-}
 
 .b2b-benefits-section h2 { margin-bottom: .9rem; }
 .b2b-benefits { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.55rem, 1.05vw, 1.15rem); }
@@ -387,8 +357,6 @@
     .b2b-benefits li:last-child { grid-column: 1 / -1; }
     .b2b-procurement .b2b-supply-heading { padding-inline-end: 24%; }
     .b2b-procurement .b2b-procurement-photo { width: 42%; opacity: .69; }
-    .b2b-procurement-review { grid-template-columns: minmax(0, 1fr); }
-    .b2b-procurement-review figcaption { padding: .55rem 0 0; border-inline-start: 0; border-block-start: 1px solid var(--b2b-border); }
     .b2b-recovery-symbol { inset-inline-start: 11%; }
     .b2b-cta { gap: .6rem .75rem; }
     .b2b-cta > svg { width: 2.2rem; height: 2.2rem; }

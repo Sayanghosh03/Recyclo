@@ -27,8 +27,9 @@ export const money = value => value == null ? '—' : new Intl.NumberFormat('en-
     style: 'currency', currency: 'INR', maximumFractionDigits: value % 100 ? 2 : 0, minimumFractionDigits: 0,
 }).format(value / 100);
 export const paymentName = method => ({ upi: 'UPI', card: 'Credit / Debit Card', cod: 'Cash on Delivery', 'net-banking': 'Net Banking' })[method] || '—';
-export const paymentState = row => row.order?.paidAt || row.order?.upiPaidAt ? 'paid' : row.order?.paymentMethod === 'cod' ? 'cod' : 'unpaid';
-const paymentLabel = { paid: 'Paid', cod: 'Cash on Delivery', unpaid: 'Awaiting Payment' };
+export const paymentState = row => row.order?.paymentMode === 'test' ? 'test'
+    : row.order?.paidAt || row.order?.upiPaidAt ? 'paid' : row.order?.paymentMethod === 'cod' ? 'cod' : 'unpaid';
+const paymentLabel = { paid: 'Paid', cod: 'Cash on Delivery', unpaid: 'Awaiting Payment', test: 'Test Payment' };
 const amount = row => money(row.operations?.estimatedPaise);
 export const orderStatus = status => ({ completed: 'Delivered', confirmed: 'Active' })[status] || statuses[status]?.[0];
 export const activityTypes = { order: 'Order', valuation: 'Waste submission', quotation: 'Bulk collection', pickup: 'Pickup', contact: 'Support ticket', product: 'Product' };
@@ -42,7 +43,7 @@ export const adminSections = {
         all: 'All Orders', placeholder: 'Search by order ID, customer, or product…',
         names: { submitted: 'Pending', under_review: 'Processing', confirmed: 'Shipped', completed: 'Delivered' },
         columns: [['Order ID', r => r.reference], ['Customer', customer], ['Items', items], ['Amount', r => money(r.order?.totalPaise)],
-            ['Status', r => orderStatus(r.status), 'status'], ['Approval', r => ({ completed: 'Approved', confirmed: 'Approved', cancelled: 'Cancelled' })[r.status] || 'Review', 'status'],
+            ['Status', r => r.order?.paymentMode === 'test' ? 'Test Order' : orderStatus(r.status), 'status'], ['Approval', r => ({ completed: 'Approved', confirmed: 'Approved', cancelled: 'Cancelled' })[r.status] || 'Review', 'status'],
             ['Date', r => shortDate(r.createdAt)]],
     },
     waste: {

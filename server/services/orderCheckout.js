@@ -80,10 +80,11 @@ export async function priceOrder({ contact, items, shippingMethod, paymentMethod
     return { ...contact, order: { ...amounts, shippingMethod, paymentMethod, lines: priced.map(({ line }) => line) } };
 }
 
-export async function createOrder(reference, draft, payment) {
+export async function createOrder(reference, draft, payment, paymentMode) {
     const order = payment ? {
         ...draft.order,
         gatewayPaymentId: payment.id,
+        paymentMode,
         paidAt: new Date(),
     } : draft.order;
     try {

@@ -11,7 +11,7 @@ const sections = {
     pickups: { model: Request, match: { type: 'pickup' }, search: ['reference', 'name', 'organization', 'material', 'address', 'operations.route', 'operations.assignee'] },
     support: { model: Request, match: { type: 'contact' }, search: ['reference', 'topic', 'name', 'email', 'message', 'operations.assignee'] },
     payments: { model: Request, match: { type: 'order' }, search: ['reference', 'name', 'email', 'order.gatewayPaymentId'] },
-    customers: { model: User, match: {}, search: ['name', 'email', 'mobile', 'companyName'], select: 'name email mobile accountType companyName role createdAt' },
+    customers: { model: User, match: { localAdmin: { $ne: true } }, search: ['name', 'email', 'mobile', 'companyName'], select: 'name email mobile accountType companyName role createdAt' },
     marketing: { model: NewsletterSubscription, match: {}, search: ['email'], select: 'email createdAt' },
     content: { model: Request, match: { type: 'feedback' }, search: ['reference', 'message', 'reviewerRole'] },
     activity: { model: Request, match: { type: { $in: ['order', 'valuation', 'quotation', 'pickup', 'contact'] } },
@@ -34,7 +34,8 @@ export async function listOperations(req, res) {
     if (section.model === User && ['individual', 'business'].includes(status)) match.accountType = status;
     if (section.model === User && status === 'admin') match.role = 'admin';
     if (req.params.section === 'payments') {
-        if (status === 'paid') match.$and = [paid];
+        if (status === 'paid') Object.assign(match, { 'order.paymentMode': { $ne: 'test' }, $and: [paid] });
+        if (status === 'test') match['order.paymentMode'] = 'test';
         if (status === 'cod') Object.assign(match, { 'order.paymentMethod': 'cod', $nor: [paid] });
         if (status === 'unpaid') Object.assign(match, { 'order.paymentMethod': { $ne: 'cod' }, $nor: [paid] });
     }
@@ -137,10 +138,10 @@ export async function overview(req, res) {
         latestBulk, latestPayments, soldByUnit, openTickets] = await Promise.all([
         Request.aggregate([{ $match: { type: 'order', createdAt: { $gte: prior, $lte: end } } },
             { $group: { _id: { status: '$status', current: { $gte: ['$createdAt', start] } }, count: { $sum: 1 } } }]),
-        Request.aggregate([{ $match: { type: 'order', ...paid } }, { $set: { received: { $ifNull: ['$order.paidAt', '$order.upiPaidAt'] } } },
+        Request.aggregate([{ $match: { type: 'order', 'order.paymentMode': { $ne: 'test' }, ...paid } }, { $set: { received: { $ifNull: ['$order.paidAt', '$order.upiPaidAt'] } } },
             { $match: { received: { $gte: prior, $lte: end } } },
             { $group: { _id: { $gte: ['$received', start] }, total: { $sum: '$order.totalPaise' } } }]),
-        Request.aggregate([{ $match: { type: 'order', ...paid } }, { $set: { received: { $ifNull: ['$order.paidAt', '$order.upiPaidAt'] } } },
+        Request.aggregate([{ $match: { type: 'order', 'order.paymentMode': { $ne: 'test' }, ...paid } }, { $set: { received: { $ifNull: ['$order.paidAt', '$order.upiPaidAt'] } } },
             { $match: { received: inRange } },
             { $group: { _id: { $dateToString: { date: '$received', format: '%Y-%m-%d', timezone: 'Asia/Kolkata' } }, total: { $sum: '$order.totalPaise' } } },
             { $sort: { _id: 1 } }]),
@@ -160,7 +161,7 @@ export async function overview(req, res) {
             { $group: { _id: '$type', count: { $sum: 1 } } }]),
         Request.find({ type: 'quotation', createdAt: inRange }).select('reference organization name material quantity preferredDate status')
             .sort({ createdAt: -1 }).limit(5).lean(),
-        Request.aggregate([{ $match: { type: 'order', ...paid } },
+        Request.aggregate([{ $match: { type: 'order', 'order.paymentMode': { $ne: 'test' }, ...paid } },
             { $set: { received: { $ifNull: ['$order.paidAt', '$order.upiPaidAt'] } } },
             { $match: { received: inRange } }, { $sort: { received: -1 } }, { $limit: 4 },
             { $project: { reference: 1, 'order.paymentMethod': 1, 'order.totalPaise': 1, 'order.paidAt': 1, 'order.upiPaidAt': 1 } }]),

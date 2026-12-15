@@ -7,7 +7,6 @@ import encodePhoto from '../../utils/encodePhoto';
 import Icon from '../common/Icon';
 import StarRating from '../common/StarRating';
 import { ProductPhotoDialog } from './ProductGallery';
-import { previewReviewFeed } from '../../features/products/reviewPreview';
 import './product-reviews.css';
 
 const dateFormat = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: 'Asia/Kolkata' });
@@ -18,7 +17,7 @@ export function ReviewStars({ value }) {
     </span>;
 }
 
-export function useProductReviews(productKey, item, forcePreview) {
+export function useProductReviews(productKey) {
     const { token } = useAuth();
     const [result, setResult] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -27,7 +26,6 @@ export function useProductReviews(productKey, item, forcePreview) {
     const endpoint = `/products/${encodeURIComponent(productKey)}/reviews`;
 
     useEffect(() => {
-        if (forcePreview) return;
         const controller = new AbortController();
         setLoading(true);
         setError('');
@@ -41,7 +39,7 @@ export function useProductReviews(productKey, item, forcePreview) {
             if (!controller.signal.aborted) setLoading(false);
         });
         return () => controller.abort();
-    }, [endpoint, query, token, forcePreview]);
+    }, [endpoint, query, token]);
 
     function updateVote(reviewId, vote) {
         setResult(current => current && {
@@ -50,9 +48,7 @@ export function useProductReviews(productKey, item, forcePreview) {
         });
     }
 
-    const preview = forcePreview || (!error && result?.count === 0);
-    return { endpoint, result: preview ? previewReviewFeed(item, query) : result,
-        loading: !preview && loading, error: forcePreview ? '' : error, query, setQuery, updateVote, preview, forcePreview };
+    return { endpoint, result, loading, error, query, setQuery, updateVote };
 }
 
 function ReviewComposer({ endpoint, dialogRef, onSave }) {
@@ -156,7 +152,7 @@ function ReviewComposer({ endpoint, dialogRef, onSave }) {
     </>;
 }
 
-function ReviewEntry({ review, item, showPhoto, onVote, preview }) {
+function ReviewEntry({ review, item, showPhoto, onVote }) {
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
     const date = review.createdAt || review.updatedAt;
@@ -186,13 +182,13 @@ function ReviewEntry({ review, item, showPhoto, onVote, preview }) {
             {review.photos.map((src, index) => <button type="button" key={src} aria-label={'Open photo ' + (index + 1) + ' from ' + review.displayName}
                 onClick={() => showPhoto(src)}><img src={src} alt="" loading="lazy" decoding="async" /></button>)}
         </div>}
-        {!preview && <div className="pd-review-actions">
+        <div className="pd-review-actions">
             <button type="button" aria-pressed={Boolean(review.helpful)} disabled={pending} onClick={vote}>
                 {review.helpful ? 'Marked helpful' : 'Helpful'}{review.helpfulCount > 0 && ' (' + review.helpfulCount.toLocaleString('en-IN') + ')'}
             </button>
             <Link to="/contact#support-contact-form"
                 state={{ message: 'I would like to report review ' + review.id + ' for ' + item.name + '. Reason: ' }}>Report</Link>
-        </div>}
+        </div>
         {error && <p role="alert">{error}</p>}
     </article>;
 }
@@ -234,7 +230,7 @@ function ReviewPhotos({ photos, showPhoto }) {
 }
 
 export default function ProductReviews({ item, feed }) {
-    const { endpoint, result, loading, error, query, setQuery, updateVote, preview, forcePreview } = feed;
+    const { endpoint, result, loading, error, query, setQuery, updateVote } = feed;
     const { token, user, signIn } = useAuth();
     const [photoIndex, setPhotoIndex] = useState(0);
     const [reviewNotice, setReviewNotice] = useState('');
@@ -294,19 +290,15 @@ export default function ProductReviews({ item, feed }) {
                 </div>
             </> : <p>{loading ? 'Loading reviews…' : !error ? 'No ratings yet' : 'Ratings unavailable'}</p>}
             <div className="pd-review-invitation">
-                {forcePreview ? <Link className="pd-text-button" to={`/products/${encodeURIComponent(item.id)}#pd-reviews`}>
-                    View product <Icon name="arrow" size={15} />
-                </Link> : <>
-                    <h3>Review this product</h3>
-                    <button className="pd-button pd-outline" type="button" aria-haspopup="dialog" aria-controls="pd-review-composer"
-                        onClick={() => { setReviewNotice(''); composerRef.current.showModal(); }}>Write a review</button>
-                    <span className="pd-review-notice" role="status">{reviewNotice}</span>
-                </>}
+                <h3>Review this product</h3>
+                <button className="pd-button pd-outline" type="button" aria-haspopup="dialog" aria-controls="pd-review-composer"
+                    onClick={() => { setReviewNotice(''); composerRef.current.showModal(); }}>Write a review</button>
+                <span className="pd-review-notice" role="status">{reviewNotice}</span>
             </div>
         </aside>
         <div className="pd-review-results" aria-busy={loading}>
-            {!forcePreview && <ReviewComposer endpoint={endpoint} dialogRef={composerRef}
-                onSave={() => { setReviewNotice('Your review is published.'); filter({ stars: 0, photos: 0, sort: 'latest' }); }} />}
+            <ReviewComposer endpoint={endpoint} dialogRef={composerRef}
+                onSave={() => { setReviewNotice('Your review is published.'); filter({ stars: 0, photos: 0, sort: 'latest' }); }} />
             {error && <div className="pd-review-error"><p role="alert">{error}</p>
                 <button className="pd-button pd-outline" type="button" onClick={() => setQuery({ ...query })}>Retry</button></div>}
             {photoGallery.length > 0 && <ReviewPhotos photos={photoGallery} showPhoto={showPhoto} />}
@@ -324,7 +316,7 @@ export default function ProductReviews({ item, feed }) {
                     </div>
                 </div>
                 {entries.length ? <div className="pd-review-list">{entries.map(review =>
-                    <ReviewEntry key={review.id} review={review} item={item} showPhoto={showPhoto} onVote={vote} preview={preview} />)}
+                    <ReviewEntry key={review.id} review={review} item={item} showPhoto={showPhoto} onVote={vote} />)}
                 </div> : !loading && !error && <p className="pd-review-empty">No reviews match these filters.</p>}
             </> : !loading && !error && <div className="pd-review-empty">
                 <Icon name="file" size={26} /><h3>Be the first to review {item.name}</h3>

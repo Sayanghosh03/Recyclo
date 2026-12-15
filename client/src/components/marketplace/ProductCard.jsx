@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { availableToOrder, productBadge, productDiscount, productPhoto, productUrl } from '../../features/products/shopCatalogue';
-import { displayRating } from '../../features/products/reviewPreview';
+import { displayRating } from '../../features/products/productRatings';
 import Icon from '../common/Icon';
 import './shop-product-card.css';
 
@@ -18,10 +18,10 @@ export default function ProductCard({ item, isFavorite, onFavorite, onAdd, index
     const summary = displayRating(item);
     const photo = <img src={productPhoto(item, photoView)} alt=""
         loading={photoView === 'listing' && index < 4 ? 'eager' : 'lazy'} decoding="async" />;
-    const rating = <Link className="shop-card-rating" to={productPath + '#pd-reviews'}
+    const rating = summary.count ? <Link className="shop-card-rating" to={productPath + '#pd-reviews'}
         aria-label={`${summary.rating.toFixed(1)} out of 5, ${summary.count} ${summary.count === 1 ? 'rating' : 'ratings'}`}>
         <span aria-hidden="true">★</span> <b>{summary.rating.toFixed(1)}</b> <small>({formatAmount(summary.count)})</small>
-    </Link>;
+    </Link> : <Link className="shop-card-rating" to={productPath + '#pd-reviews'}><small>No reviews yet</small></Link>;
 
     return <article className={`product${merchandising ? ' shop-product' : ''}${wishlistView ? ' wishlist-product' : ''}`}
         data-home-reveal style={{ '--reveal-delay': `${index % 4 * 55}ms` }}>

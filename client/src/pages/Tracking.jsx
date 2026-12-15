@@ -138,7 +138,7 @@ export default function Tracking() {
                         <h3>{result.reference}</h3>
                     </div>
                     {result.paidAt
-                        ? <p className="order-upi-status">Payment received.</p>
+                        ? <p className="order-upi-status">{result.paymentMode === 'test' ? 'Razorpay test payment confirmed.' : 'Payment received.'}</p>
                         : <OrderUpiPayment payment={result.upiPayment} />}
                 </>}
             </section>}

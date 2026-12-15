@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import Icon from '../components/common/Icon';
 import ProductGallery from '../components/marketplace/ProductGallery';
 import ProductInformation, { Specifications } from '../components/marketplace/ProductInformation';
@@ -30,7 +30,7 @@ function ProductBreadcrumb({ name, department, category }) {
     </nav>;
 }
 
-function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPreview, bulkMaterials = [] }) {
+function ProductPage({ item, products, favorites, onFavorite, onAdd, bulkMaterials = [] }) {
     const productId = item.id ?? item._id;
     const badge = productBadge(item);
     const department = shopDepartment(item);
@@ -44,10 +44,10 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPrevi
     const overviewRef = useProductOverviewScroll();
     const [savedPin, savePin] = useDeliveryPin();
     const content = detailContent(item, category?.[0]);
-    const feed = useProductReviews(reviewKey, item, reviewPreview);
+    const feed = useProductReviews(reviewKey);
     useEffect(() => {
         if (window.location.hash === '#pd-reviews') document.getElementById('pd-reviews')?.scrollIntoView({ block: 'start' });
-    }, [reviewKey, reviewPreview]);
+    }, [reviewKey]);
     const actualBulkItem = bulkMaterials.find(product => product._id === item._id);
     const stock = item.stock;
     const inStock = !Number.isFinite(stock) || stock >= 1;
@@ -138,10 +138,7 @@ function ProductPage({ item, products, favorites, onFavorite, onAdd, reviewPrevi
 
 export default function ProductDetails({ products, loading, ...actions }) {
     const { id } = useParams();
-    const [search] = useSearchParams();
-    const reviewPreview = search.get('reviewPreview') === '1';
     const item = products.find(product => String(product.id) === id || product._id === id);
     if (!item) return loading ? <p className="shell page-section" role="status">Loading product…</p> : <NotFound />;
-    return <ProductPage key={productReviewKey(item) + (reviewPreview ? '-preview' : '')}
-        item={item} products={products} reviewPreview={reviewPreview} {...actions} />;
+    return <ProductPage key={productReviewKey(item)} item={item} products={products} {...actions} />;
 }

@@ -3,10 +3,15 @@ import { checkoutError } from './orderCheckout.js';
 
 export const gatewayMethods = { upi: 'upi', card: 'card', 'net-banking': 'netbanking' };
 
+export function paymentMode() {
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    return process.env.RAZORPAY_KEY_SECRET?.trim() ? /^rzp_(live|test)_[a-z0-9]+$/i.exec(keyId ?? '')?.[1] ?? null : null;
+}
+
 export function razorpayCredentials() {
     const keyId = process.env.RAZORPAY_KEY_ID?.trim();
     const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
-    if (!keyId || !keySecret) {
+    if (!paymentMode()) {
         throw checkoutError(503, 'Online payment is currently unavailable. Choose Cash on Delivery or try again later.');
     }
     return { keyId, keySecret };

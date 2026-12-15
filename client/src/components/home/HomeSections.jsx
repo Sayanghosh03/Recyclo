@@ -1,4 +1,7 @@
-import { customerReviews } from '../../data/customerReviews';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import HorizontalRail from '../common/HorizontalRail';
+import { apiRequest } from '../../services/api';
 
 const disposalComparison = [
     { feature: 'Equipment details', recyclo: 'Material and quantity fields', others: 'Intake process varies' },
@@ -17,25 +20,32 @@ const disposalPhotos = [
 ];
 
 export function CustomerReviews() {
+    const [reviews, setReviews] = useState([]);
+    useEffect(() => {
+        const controller = new AbortController();
+        apiRequest('/products/review-highlights', { signal: controller.signal })
+            .then(result => { if (!controller.signal.aborted) setReviews(result.reviews || []); })
+            .catch(() => { /* The product pages display their own review loading and error states. */ });
+        return () => controller.abort();
+    }, []);
+
+    if (!reviews.length) return null;
+
     return <section className="home-customer-reviews" aria-labelledby="home-reviews-title">
-        <h2 id="home-reviews-title" className="home-section-title">Customer Success Stories</h2>
-        <div className="home-story-viewport home-scroll-viewport" tabIndex={0} role="group" aria-label="Customer stories">
-            <div className="home-scroll-track">
-                {[0, 1].map(copy => <div className="home-scroll-group" key={copy} aria-hidden={copy === 1 || undefined}>
-                    {customerReviews.map(({ name, photo, quote, rating, role }) => <figure className="home-customer-card" key={name}>
-                        <blockquote><span className="home-story-quotation" aria-hidden="true">“</span><p>{quote}</p></blockquote>
-                        <figcaption>
-                            {photo ? <img src={`/images/home/reviews/${photo}.webp`} width="54" height="54" loading="lazy" alt="" />
-                                : <span className="home-story-initials" aria-hidden="true">{name.split(' ').map(part => part[0]).join('')}</span>}
-                            <div><strong>{name}</strong><small>{role}</small></div>
-                            <span className="home-review-stars" aria-label={rating + ' out of 5 stars'} role="img">
-                                {'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
-                            </span>
-                        </figcaption>
-                    </figure>)}
-                </div>)}
-            </div>
-        </div>
+        <HorizontalRail labelledBy="home-reviews-title" listClassName="home-review-rail"
+            heading={<h2 id="home-reviews-title" className="home-section-title">Customer Reviews</h2>}>
+            {reviews.map(({ id, displayName, body, stars, productName, productId }) => <li key={id}>
+                <figure className="home-customer-card">
+                    <blockquote><span className="home-story-quotation" aria-hidden="true">“</span><p>{body}</p></blockquote>
+                    <figcaption>
+                        <div><strong>{displayName}</strong><small><Link to={`/products/${encodeURIComponent(productId)}#pd-reviews`}>{productName}</Link></small></div>
+                        <span className="home-review-stars" aria-label={stars + ' out of 5 stars'} role="img">
+                            {'★'.repeat(stars)}{'☆'.repeat(5 - stars)}
+                        </span>
+                    </figcaption>
+                </figure>
+            </li>)}
+        </HorizontalRail>
     </section>;
 }
 

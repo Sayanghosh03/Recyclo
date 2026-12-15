@@ -106,7 +106,7 @@ export function CatalogueEditor({ item, token, onSaved }) {
         <div className="admin-editor-heading">
             <div><h2>{draft._id ? 'Edit product' : 'New product'}</h2>
                 <p>{draft.name || 'Enter the catalogue and pricing details.'}</p></div>
-            {draft.id && draft.active && <Link to={`/products/${encodeURIComponent(draft.id)}?reviewPreview=1#pd-reviews`}>Preview review layout <Icon name="arrow" size={16} /></Link>}
+            {draft.id && draft.active && <Link to={`/products/${encodeURIComponent(draft.id)}#pd-reviews`}>View customer reviews <Icon name="arrow" size={16} /></Link>}
         </div>
         <fieldset disabled={busy}>
             <legend>Pricing and inventory</legend>

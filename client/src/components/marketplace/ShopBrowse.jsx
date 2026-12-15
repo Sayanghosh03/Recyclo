@@ -1,7 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../common/Icon';
 import { searchCatalogue } from '../../features/products/catalogue';
-import { displayRating } from '../../features/products/reviewPreview';
+import { displayRating } from '../../features/products/productRatings';
 import { availableToOrder, matchesShopCategory, shopDepartment, shopUrl } from '../../features/products/shopCatalogue';
 import useSectionReveal from '../../hooks/useSectionReveal';
 import FilterSidebar from './FilterSidebar';
