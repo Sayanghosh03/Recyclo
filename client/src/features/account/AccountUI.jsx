@@ -62,7 +62,8 @@ export function Thumb({ line, item }) {
     const p = line && products.find(p => String(p.id) === line.productId || p._id === line.productId);
     const name = item?.productName || item?.material || line?.name || '';
     const file = [['copper','guide/waste-copper'],['board','circuit-boards'],['plastic','plastics'],['laptop','laptop'],['phone','smartphone'],['desktop','desktop'],['scrap','electronic-scrap']].find(([key]) => name.toLowerCase().includes(key))?.[1];
-    return <img className="ac-thumb" src={p ? productPhoto(p, 'listing') : '/images/sell/' + (file || 'other-scrap') + '.webp'} alt="" />;
+    return <img className={line ? 'ac-thumb ac-order-thumb' : 'ac-thumb'}
+        src={p ? productPhoto(p, 'listing') : '/images/sell/' + (file || 'other-scrap') + '.webp'} alt="" />;
 }
 export function Empty({ children }) {
     return <p className="ac-empty">{children}</p>;

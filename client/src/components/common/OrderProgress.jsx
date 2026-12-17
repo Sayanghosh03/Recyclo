@@ -17,7 +17,7 @@ export default function OrderProgress({ status }) {
         {stages.map(([id, label], index) => {
             const done = index < current || status === 'completed';
             return <li key={id} data-done={done} aria-current={current === index ? 'step' : undefined}>
-                <span className="delivery-marker" aria-hidden="true">{done ? <Icon name="check" size={16} /> : index + 1}</span>
+                <span className="delivery-marker" aria-hidden="true">{done && <Icon name="check" size={11} />}</span>
                 <span>{label}</span>
                 <span className="sr-only">{done ? 'Completed' : current === index ? 'Current' : 'Upcoming'}</span>
             </li>;

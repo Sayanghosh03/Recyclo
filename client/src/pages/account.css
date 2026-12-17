@@ -160,6 +160,7 @@ button.ac-banner:nth-child(even):not(:hover) { background: var(--ac-amber); }
 .ac-row + .ac-row { border-top: 1px solid var(--ac-edge); }
 .ac-row:last-child { padding-bottom: 0; }
 .ac-thumb { width: 4.5rem; height: 3.45rem; border-radius: .55rem; object-fit: cover; }
+.ac-thumb.ac-order-thumb { flex: none; height: auto; aspect-ratio: 1; object-fit: contain; background: var(--ac-tint); }
 .ac-badge { display: inline-flex; align-items: center; gap: .32rem; padding: .3rem .65rem; border-radius: 1rem; background: var(--ac-accent); color: var(--ac-green); font-size: .88em; font-weight: 600; }
 .ac-quick { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; padding-top: .35rem; }
 .ac-quick a, .ac-topic, .ac-options a, .ac-panel details { border: 1px solid var(--ac-edge); padding: .8rem; border-radius: .64rem; font-size: .9em; }
@@ -184,8 +185,8 @@ button.ac-banner:nth-child(even):not(:hover) { background: var(--ac-amber); }
 .acct .ac-order header h2, .acct .ac-order-modal h2 { font-size: .98rem; }
 .acct .ac-order, .acct .ac-modal.ac-order-modal { font-size: .875rem; }
 .acct .ac-modal.ac-order-modal { width: min(35rem, calc(100% - 1.5rem)); }
-.ac-order > .delivery-steps { margin-block: 1.15rem; }
-.ac-order .delivery-steps + .ac-row { border-top: 1px solid var(--ac-edge); }
+.ac-order > :is(.delivery-steps, .delivery-stopped) { margin: .45rem 0 .8rem; }
+.ac-order :is(.delivery-steps, .delivery-stopped) + .ac-row { border-top: 1px solid var(--ac-edge); }
 .ac-order header .ac-actions { margin-left: auto; }
 .ac-order .ac-button { padding: .42rem .85rem; }
 .ac-table { overflow-x: auto; max-width: 100%; }
