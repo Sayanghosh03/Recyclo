@@ -26,7 +26,10 @@ function SellingOptions() {
                         <li>Working or repairable electronics of any type</li>
                         <li>Computers, tube lights, power supplies, adapters, audio equipment and more</li>
                     </ul>
-                    <a className="text-button" href="#electronics-valuation">Request an electronics valuation</a>
+                    <div className="electronics-action-links">
+                        <a className="text-button" href="#electronics-valuation">Request an electronics valuation</a>
+                        <Link className="text-button" to="/sell/what-belongs-where">Open the Selling Guide</Link>
+                    </div>
                 </div>
             </article>
         </div>
