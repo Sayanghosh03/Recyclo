@@ -16,7 +16,7 @@ export async function listProducts(req, res, next) {
         const products = await Product.find(query).sort({ position: 1, createdAt: 1, _id: 1 }).lean();
         const items = products.map(catalogueProduct);
         const ratings = new Map((await ProductReview.aggregate([
-            { $match: { productKey: { $in: items.flatMap(catalogueReviewKeys) } } },
+            { $match: { productKey: { $in: items.flatMap(catalogueReviewKeys) }, hidden: { $ne: true } } },
             { $group: { _id: '$productKey', stars: { $sum: '$stars' }, count: { $sum: 1 } } },
         ])).map(({ _id, ...summary }) => [_id, summary]));
         res.json({ products: items.map(item => {

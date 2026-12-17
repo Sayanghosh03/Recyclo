@@ -88,7 +88,7 @@
 
 .bulk-pickup-form-heading,
 .bulk-pickup-full,
-.bulk-pickup-form > .demo-note,
+.bulk-pickup-form > .request-error,
 .bulk-pickup-form > .request-submit-actions {
     grid-column: 1 / -1;
 }

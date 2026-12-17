@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api';
 
-const hostedMethods = { card: 'card', upi: 'upi', 'net-banking': 'netbanking' };
+import { gatewayMethods as hostedMethods } from '../../../../shared/checkout.mjs';
 let scriptLoading;
 
 function loadRazorpay() {
@@ -117,6 +117,10 @@ export default function useCheckoutPayment(storageKey, resume) {
             if (result.state === 'starting') throw new Error('Payment is still being prepared. Please try again in a moment.');
             if (result.state !== 'placed') rememberPayment(storageKey, { key: key.current, method: checkout.paymentMethod });
             setSession(result);
+            if (result.state === 'pending' && result.channel === 'hosted') {
+                busy.current = false;
+                await open(checkout, result);
+            }
         } catch (error) {
             setSession(null);
             setProblem(error.message);
@@ -125,19 +129,19 @@ export default function useCheckoutPayment(storageKey, resume) {
         }
     }
 
-    async function open(address) {
-        if (busy.current || session?.state !== 'pending') return;
+    async function open(address, attempt = session) {
+        if (busy.current || attempt?.state !== 'pending') return;
         busy.current = true;
         setOpening(true);
         setProblem('');
         try {
             const Razorpay = await loadRazorpay();
-            const method = hostedMethods[session.paymentMethod];
+            const method = hostedMethods[attempt.paymentMethod];
             const response = await new Promise(resolve => {
                 const checkout = new Razorpay({
-                    key: session.keyId,
-                    order_id: session.gatewayId,
-                    amount: session.totalPaise,
+                    key: attempt.keyId,
+                    order_id: attempt.gatewayId,
+                    amount: attempt.totalPaise,
                     currency: 'INR',
                     name: 'Recyclo',
                     prefill: { name: address.name, email: address.email, contact: address.phone },

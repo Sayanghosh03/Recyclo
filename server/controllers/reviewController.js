@@ -42,7 +42,7 @@ export async function listReviewHighlights(req, res, next) {
     try {
         const products = await Product.find({ active: true }).select('name slug reviewKey').lean();
         const byKey = new Map(products.flatMap(product => catalogueReviewKeys(product).map(key => [key, product])));
-        const reviews = await ProductReview.find({ productKey: { $in: [...byKey.keys()] } }).sort(reviewSorts.latest)
+        const reviews = await ProductReview.find({ productKey: { $in: [...byKey.keys()] }, hidden: { $ne: true } }).sort(reviewSorts.latest)
             .limit(6).select('productKey displayName stars title body photoCount updatedAt').lean();
         res.json({ reviews: reviews.map(({ _id, productKey, photoCount, updatedAt, ...review }) => {
             const product = byKey.get(productKey);
@@ -69,7 +69,7 @@ export async function listProductReviews(req, res, next) {
     try {
         const product = await findReviewProduct(productKey);
         if (!product) return res.status(404).json({ message: 'That product could not be found.' });
-        const productFilter = { productKey: { $in: catalogueReviewKeys(product) } };
+        const productFilter = { productKey: { $in: catalogueReviewKeys(product) }, hidden: { $ne: true } };
         const photoFilter = { ...productFilter, photoCount: { $gt: 0 } };
         const filter = { ...(photos === '1' ? photoFilter : productFilter), ...(stars && { stars }) };
         const [entries, bins, galleryEntries] = await Promise.all([
@@ -113,7 +113,7 @@ export async function setReviewHelpful(req, res, next) {
     try {
         const product = await findReviewProduct(productKey);
         if (!product) return res.status(404).json({ message: 'That product could not be found.' });
-        const match = { productKey: { $in: catalogueReviewKeys(product) }, _id: reviewId };
+        const match = { productKey: { $in: catalogueReviewKeys(product) }, _id: reviewId, hidden: { $ne: true } };
         const viewer = new mongoose.Types.ObjectId(req.user.id);
         const members = { $ifNull: ['$helpfulBy', []] };
         const update = [
@@ -177,7 +177,7 @@ export async function getReviewPhoto(req, res, next) {
     try {
         const product = await findReviewProduct(productKey);
         if (!product) return res.sendStatus(404);
-        const review = await ProductReview.findOne({ productKey: { $in: catalogueReviewKeys(product) }, _id: reviewId }).select('+photos');
+        const review = await ProductReview.findOne({ productKey: { $in: catalogueReviewKeys(product) }, _id: reviewId, hidden: { $ne: true } }).select('+photos');
         const photo = review?.photos[Number(index)];
         if (!photo) return res.sendStatus(404);
         res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }).type('image/webp').send(photo);

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { storefrontPages } from '../../../../shared/storefrontPages.mjs';
+import { NoticeStrip } from '../../components/layout/StorefrontNotice';
 import { adminRequest, shortDate } from './adminData';
 import { AdminButton, AdminWorkspace, Card, CardLink, DataTable, EmptyState, SearchField, useAdminData } from './AdminUI';
 
@@ -25,11 +26,14 @@ export function AdminContentIndex({ to, token, settings }) {
     const rows = storefrontPages.filter(([, name, path]) => (name + ' ' + path).toLowerCase().includes(search.trim().toLowerCase()))
         .map(([_id, name, path]) => ({ _id, name, path, entry: entries[_id] }));
     const columns = [
-        ['Page', row => row.name], ['Path', row => row.path], ['Notice Title', row => row.entry?.published?.title || row.entry?.draft?.title],
+        ['Page', row => row.name], ['Path', row => row.path], ['Notice', row => {
+            const text = row.entry?.published || row.entry?.draft;
+            return text?.title || text?.body?.slice(0, 72);
+        }],
         ['Status', row => row.entry?.published ? 'Published' : row.entry?.draft ? 'Draft' : 'No Notice', 'status'],
         ['Updated', row => shortDate(row.entry?.updatedAt)],
     ];
-    return <AdminWorkspace title="Content (CMS)" description="Manage announcements displayed on individual storefront pages."
+    return <AdminWorkspace title="Content (CMS)" description="Publish a scrolling notice across the storefront or choose one page."
         action={<AdminButton icon="file" to={to('content/feedback')}>Storefront Feedback</AdminButton>}>
         {request.error && <p className="ops-error" role="alert">{request.error}</p>}
         <section className="ops-records ops-card">
@@ -60,6 +64,11 @@ function ContentEditor({ page, firstVersion, token }) {
                 method: 'PUT', body: JSON.stringify({ title, body, intent, version: item?.version ?? null }),
             });
             setItem(saved);
+            if (intent !== 'draft' && window.BroadcastChannel) {
+                const channel = new BroadcastChannel('recyclo-notices');
+                channel.postMessage(page);
+                channel.close();
+            }
             setNotice({ draft: 'Draft saved.', publish: 'Notice published on the storefront.', unpublish: 'Notice removed from the storefront.' }[intent]);
         } catch (failure) { setError(failure.message); }
         finally { setBusy(false); }
@@ -67,7 +76,7 @@ function ContentEditor({ page, firstVersion, token }) {
     return <div className="ops-content-columns">
         <section className="ops-card ops-page-panel">
             <form className="ops-form ops-modal-body" onSubmit={save}>
-                <label>Notice title<input value={title} onChange={event => setTitle(event.target.value)} maxLength={120} required /></label>
+                <label>Notice title (optional)<input value={title} onChange={event => setTitle(event.target.value)} maxLength={120} /></label>
                 <label>Message<textarea value={body} onChange={event => setBody(event.target.value)} maxLength={1500} rows={7} required /></label>
                 {error && <p className="ops-error" role="alert">{error}</p>}
                 {notice && <p className="ops-notice" role="status">{notice}</p>}
@@ -79,6 +88,8 @@ function ContentEditor({ page, firstVersion, token }) {
             </form>
         </section>
         <article className="ops-card ops-page-panel">
+            <h2>Preview</h2>
+            {body.trim() ? <NoticeStrip notices={[{ title, body }]} /> : <p>Enter a message to preview the scrolling notice.</p>}
             <h2>Published Notice</h2>
             {item?.published ? <><strong>{item.published.title}</strong><p>{item.published.body}</p></> : <p>This page has no live notice.</p>}
         </article>
@@ -88,8 +99,8 @@ function ContentEditor({ page, firstVersion, token }) {
 export function AdminContentPage({ page, to, token }) {
     const [, name, route, productDetail] = storefrontPages.find(([id]) => id === page);
     const request = useAdminData(token, 'content/' + page);
-    return <AdminWorkspace title={name} description={'Storefront notice for ' + route + (productDetail ? '/…' : '')} back={to('content')}
-        action={!productDetail && <AdminButton to={route} target="_blank" rel="noopener noreferrer" icon="arrow">View Storefront Page</AdminButton>}>
+    return <AdminWorkspace title={name} description={page === 'all' ? 'Appears alongside each page’s own notice.' : 'Storefront notice for ' + route + (productDetail ? '/…' : '')} back={to('content')}
+        action={!productDetail && <AdminButton to={page === 'all' ? '/' : route} target="_blank" rel="noopener noreferrer" icon="arrow">View Storefront Page</AdminButton>}>
         {request.loading ? <p className="ops-loading" role="status">Loading page content…</p>
             : request.error ? <p className="ops-error" role="alert">{request.error}</p>
                 : <ContentEditor page={page} firstVersion={request.data?.item} token={token} />}

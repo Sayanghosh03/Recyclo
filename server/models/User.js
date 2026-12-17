@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import developmentRecords from './developmentRecords.js';
 
 const userSchema = new mongoose.Schema({
     name: {
@@ -62,6 +63,10 @@ const userSchema = new mongoose.Schema({
     methods: [{ kind: String, ending: String }],
     transactions: [{ kind: String, reference: String, relatedReference: String, amount: Number, date: Date, status: String }],
     preferences: { offers: Boolean, orders: Boolean, pickups: Boolean },
+    workspace: {
+        name: String, email: String, phone: String, compact: Boolean, impact: Boolean,
+        stock: Boolean, orders: Boolean, tickets: Boolean, pickups: Boolean,
+    },
     securityEvents: [{ title: String, date: Date }],
     passwordChangedAt: Date,
     secondFactor: { type: String, select: false },
@@ -74,4 +79,5 @@ const userSchema = new mongoose.Schema({
     }
 }, { timestamps: true });
 
+userSchema.plugin(developmentRecords);
 export default mongoose.model('User', userSchema);

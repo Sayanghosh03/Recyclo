@@ -1,5 +1,11 @@
 // Shared SVG icons keep the frontend lightweight and require no icon package.
 export const paths = {
+    bank: 'm2 8 10-6 10 6H2Zm3 3v7m5-7v7m4-7v7m5-7v7M2 21h20',
+    wallet: 'M20 8V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h16v11H5a3 3 0 0 1-3-3V7m19 7h-5a2 2 0 0 0 0 4h5',
+    cash: 'M2 5h20v14H2zM2 10a5 5 0 0 0 5-5m15 5a5 5 0 0 1-5-5M2 14a5 5 0 0 1 5 5m15-5a5 5 0 0 0-5 5M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+    tag: 'm3 3 9 0 10 10-9 9L3 12ZM8 8h.01',
+    pause: 'M8 5v14m8-14v14',
+    play: 'M6 4v16l13-8Z',
     pencil: 'm4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4',
     refresh: 'M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6',
     crossCircle: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM9 9l6 6m0-6-6 6',

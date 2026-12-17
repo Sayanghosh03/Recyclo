@@ -1,12 +1,18 @@
 import { createHash } from 'node:crypto';
 import CheckoutAttempt from '../models/CheckoutAttempt.js';
+import { checkoutSettings } from '../models/CheckoutSettings.js';
+import { directUpiRecipient } from '../services/upiPayment.js';
 import Request from '../models/Request.js';
 import { checkoutError, createOrder, isOrderKey, orderReference, priceOrder, readCheckout } from '../services/orderCheckout.js';
 import { createGatewayPayment, gatewayMethods, isPaymentId, matchesSignature, paymentMode, razorpayCredentials, razorpayRequest } from '../services/razorpayCheckout.js';
 
-export function paymentOptions(req, res) {
+export async function paymentOptions(req, res) {
     const mode = paymentMode();
-    res.set('Cache-Control', 'no-store').json({ mode, methods: mode ? ['cod', ...Object.keys(gatewayMethods)] : ['cod'] });
+    const { methods: enabled } = await checkoutSettings();
+    const directUpi = enabled.includes('upi') ? directUpiRecipient() : null;
+    const methods = mode ? enabled : directUpi ? ['upi'] : [];
+    const inlineQr = mode === 'live' && methods.includes('upi') && process.env.RAZORPAY_UPI_QR_ENABLED === 'true';
+    res.set('Cache-Control', 'no-store').json({ mode, methods: ['cod', ...methods], inlineQr, directUpi });
 }
 
 function paymentReference(key) {
@@ -59,7 +65,10 @@ export async function startPayment(req, res) {
     const mode = paymentMode();
     let attempt = await CheckoutAttempt.findById(reference).lean();
     if (!attempt) {
-        const draft = { ...await priceOrder(checkout), customer: req.customerId };
+        if (!(await checkoutSettings()).methods.includes(checkout.paymentMethod)) {
+            throw checkoutError(409, 'This payment method is unavailable. Please select another method.');
+        }
+        const draft = { ...await priceOrder(checkout, req.user?.accountType), customer: req.customerId };
         const channel = checkout.paymentMethod === 'upi' && mode === 'live' &&
             process.env.RAZORPAY_UPI_QR_ENABLED === 'true' ? 'qr' : 'hosted';
         try {

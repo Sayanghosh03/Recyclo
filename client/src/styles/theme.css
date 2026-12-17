@@ -170,7 +170,7 @@
     background: var(--theme-hover);
 }
 
-.demo-note[role="alert"] {
+.request-error[role="alert"] {
     color: var(--theme-error);
 }
 

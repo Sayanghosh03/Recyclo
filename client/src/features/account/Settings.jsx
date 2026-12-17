@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import { Badge, date, download, email, Empty, Go, money, Panel, pathFor, phone, Stats, status, useAccount } from './AccountUI';
 import { checkDelivery } from '../checkout/delivery';
@@ -154,14 +154,17 @@ const help = [
     ['shieldCheck','Account & Security','Profile, password and security','settings','How can I secure my account?','Use Security & Login to update your password, enable two-step verification or sign out another device.'],
 ];
 export function Support() {
-    const { tickets, open } = useAccount();
+    const { tickets, open, reload } = useAccount();
+    const { state } = useLocation();
     const [search, setSearch] = useState('');
     const [all, setAll] = useState(false);
     const matches = value => value.toLowerCase().includes(search.trim().toLowerCase());
     const topics = help.filter(row => matches(row.join(' ')));
-    const visible = tickets.filter(r => matches([r.reference,r.relatedReference,r.topic,r.message].join(' ')));
+    const visible = tickets.filter(r => matches([r.reference,r.relatedReference,r.topic,r.message,...(r.replies || []).map(reply => reply.body)].join(' ')))
+        .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
     const ticket = topic => open({ type:'ticket',title:'Raise New Ticket',topic });
     return <>
+        {state?.createdTicket && <p className="ac-banner" role="status">Ticket {state.createdTicket} submitted. Replies will appear here.</p>}
         <div className="ac-banner ac-help">
             <label className="ac-search"><Icon name="search" /><input type="search" aria-label="Search support" placeholder="Search help articles, tickets, orders and pickups…" value={search} onChange={e => setSearch(e.target.value)} /></label>
             <a className="ac-button" href="https://wa.me/919000056789" target="_blank" rel="noreferrer"><Icon name="message" />Chat with Support</a>
@@ -171,7 +174,10 @@ export function Support() {
             <button className="ac-banner" key={i} onClick={() => ticket(help[i][1])}><Icon name={help[i][0]} size={30} />
                 <div className="ac-grow"><b>{help[i][1]} Help</b><small>{help[i][2]}</small></div><Icon name="arrow" size={17} /></button>)}</div>
         <div className="ac-grid ac-wide">
-            <Panel title="Your Support Tickets" icon="headset" action={visible.length > 4 && <Go onClick={() => setAll(!all)}>{all ? 'Show Less' : 'View All Tickets'}</Go>}>
+            <Panel title="Your Support Tickets" icon="headset" action={<div className="ac-actions">
+                <button className="ac-go" onClick={reload}><Icon name="refresh" size={15} />Refresh</button>
+                {visible.length > 4 && <Go onClick={() => setAll(!all)}>{all ? 'Show Less' : 'View All Tickets'}</Go>}
+            </div>}>
                 {!visible.length ? <Empty>No matching tickets</Empty> : <div className="ac-table"><table><thead><tr>
                     {['Ticket ID','Subject','Related Item','Last Updated','Status'].map(t => <th key={t}>{t}</th>)}</tr></thead>
                     <tbody>{visible.slice(0,all ? visible.length : 4).map(r => <tr key={r.reference}>

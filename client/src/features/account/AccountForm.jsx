@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { useAccount } from './AccountUI';
+import { useNavigate } from 'react-router-dom';
+import { indiaDate } from '../../../../shared/indiaDate.mjs';
+import { pathFor, useAccount } from './AccountUI';
 import DeliveryAddressFields from '../checkout/DeliveryAddressFields';
 import { apiRequest } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +10,7 @@ export function AccountForm({ dialog, setCodes }) {
     const { type, record, action } = dialog;
     const { user, data, save, open, logout, reload } = useAccount();
     const { token } = useAuth();
+    const navigate = useNavigate();
     const [pending, setPending] = useState(false);
     const [error, setError] = useState('');
     const [setup, setSetup] = useState();
@@ -20,10 +23,11 @@ export function AccountForm({ dialog, setCodes }) {
         setError('');
         try {
             if (type === 'ticket') {
-                await apiRequest('/requests/contact', { token, method: 'POST', body: JSON.stringify({
+                const result = await apiRequest('/requests/contact', { token, method: 'POST', body: JSON.stringify({
                     ...body, name: user.name, email: user.email, phone: user.mobile,
                 }) });
                 reload();
+                navigate(pathFor('support'), { state: { createdTicket: result.reference } });
             } else if (type === 'security') {
                 if (!data.password) {
                     const { signInWithGoogle } = await import('../auth/providerAuth');
@@ -71,12 +75,12 @@ export function AccountForm({ dialog, setCodes }) {
             </>}
             {type === 'ticket' && <>
                 <label>Subject<input name="topic" required maxLength={120} defaultValue={dialog.topic} /></label>
-                <label>Order or request ID (optional)<input name="relatedReference" maxLength={80} defaultValue={record?.relatedReference || record?.reference} /></label>
+                <label>Order or request ID (optional)<input name="relatedReference" maxLength={80} defaultValue={record?.type ? record.reference : record?.relatedReference || record?.reference} /></label>
                 <label>How can we help?<textarea name="message" required maxLength={1200} rows={5} /></label>
             </>}
             {type === 'reschedule' && <>
                 <p>We’ll review your new pickup time and confirm availability.</p>
-                <label>Preferred date<input type="date" name="date" required min={new Date(Date.now() + 106200000).toISOString().slice(0,10)} /></label>
+                <label>Preferred date<input type="date" name="date" required min={indiaDate(1)} /></label>
                 <label>Time slot (IST)<select name="time"><option>10 AM – 1 PM</option><option>2 PM – 5 PM</option></select></label>
             </>}
             {type === 'security' && <>

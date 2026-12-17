@@ -6,6 +6,7 @@ import Request, { AccountHistory } from '../models/Request.js';
 import RememberedSession from '../models/RememberedSession.js';
 import ProductReview from '../models/ProductReview.js';
 import { isCheckoutAddress } from '../../shared/checkout.mjs';
+import { indiaDate, pickupDate } from '../../shared/indiaDate.mjs';
 import { verifyPassword } from '../services/passwordHash.js';
 import { verifyFirebaseIdentity } from '../services/firebaseIdentity.js';
 import { clearRememberedCookie } from '../services/rememberedSession.js';
@@ -18,10 +19,28 @@ function fail(message, status = 400) {
     throw Object.assign(new Error(message), { status });
 }
 
-const fields = 'reference type status createdAt updatedAt productName brandModel material quantity topic preferredDate preferredTime address pinCode relatedReference rescheduled message order.lines order.totalPaise order.shippingPaise order.paymentMethod order.paidAt order.upiPaidAt';
+const fields = 'reference type status createdAt updatedAt productName brandModel material quantity topic preferredDate preferredTime address pinCode relatedReference rescheduled message replies operations.estimatedPaise order.lines order.totalPaise order.shippingPaise order.shippingMethod order.discountPaise order.couponCode order.paymentMethod order.directUpi order.paidAt order.upiPaidAt';
+function accountRecord({ operations, ...record }, active = true) {
+    if (['valuation', 'quotation'].includes(record.type) && ['confirmed', 'completed'].includes(record.status)) {
+        record.estimatedPaise = operations?.estimatedPaise;
+    }
+    if (record.type === 'contact') record.canReply = active && ['submitted', 'under_review', 'confirmed'].includes(record.status);
+    return record;
+}
+function savedAddresses(user) {
+    if (user.addresses?.length) return user.addresses;
+    return user.address ? [{ ...user.deliveryContact, address: user.address, label: 'Home', _id: 'saved' }] : [];
+}
+
+export async function accountAddresses(req, res) {
+    const user = await User.findById(req.user.id).select('addresses deliveryContact address').lean();
+    if (!user) fail('Sign in again.', 401);
+    res.set('Cache-Control', 'no-store').json({ addresses: savedAddresses(user) });
+}
+
 export async function accountData(req, res) {
     const customer = req.user.id;
-    const match = { customer, type: { $in: ['valuation', 'order', 'pickup', 'contact'] } };
+    const match = { customer, type: { $in: ['valuation', 'order', 'pickup', 'contact', 'quotation'] } };
     const [user, live, history, devices] = await Promise.all([
         User.findById(customer).select('+secondFactor -profilePhoto').lean(),
         Request.find(match).select(fields).lean(),
@@ -34,10 +53,10 @@ export async function accountData(req, res) {
         id: d._id, device: d.device || 'Browser', date: d.createdAt || d._id.getTimestamp(), current: String(d._id) === req.user.sid,
     }));
     if (!req.user.sid) sessions.unshift({ current: true, device: 'This browser', date: new Date(req.user.iat * 1000) });
-    const addresses = user.addresses || [];
-    if (!addresses.length && user.address) addresses.push({ ...user.deliveryContact, address: user.address, label: 'Home', _id: 'saved' });
+    const addresses = savedAddresses(user);
     res.set('Cache-Control', 'no-store').json({
-        records: [...live, ...history].sort((a, b) => b.createdAt - a.createdAt),
+        records: [...live.map(row => accountRecord(row)), ...history.map(row => accountRecord(row, false))]
+            .sort((a, b) => b.createdAt - a.createdAt),
         addresses, methods: user.methods || [], transactions: user.transactions || [], preferences: user.preferences || {},
         sessions, events: (user.securityEvents || []).reverse(), passwordDate: user.passwordChangedAt || user.createdAt,
         password: !!user.passwordHash, twoStep: !!user.secondFactor,
@@ -96,6 +115,10 @@ export async function editAccount(req, res) {
             break;
         }
         case 'profile-photo': {
+            if (body.action === 'remove') {
+                user.profilePhoto = undefined;
+                break;
+            }
             const photo = decodeWebpPhoto(body.photo);
             if (!photo) fail('Choose a valid profile photo and try again.');
             user.profilePhoto = 'data:image/webp;base64,' + photo.toString('base64');
@@ -113,20 +136,35 @@ export async function editAccount(req, res) {
         if (error.code === 11000) fail('This mobile number is already registered.', 409);
         throw error;
     }
-    res.set('Cache-Control', 'no-store').json({ user: accountProfile(user) });
+    res.set('Cache-Control', 'no-store').json({ user: accountProfile(user),
+        ...(req.params.section === 'addresses' && { addresses: user.addresses }) });
 }
 
 export async function reschedule(req, res) {
     const { date, time } = req.body ?? {};
-    const day = new Date(date + 'T00:00:00Z');
-    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(+day) ||
-        day.toISOString().slice(0, 10) !== date || date <= new Date(Date.now() + 19800000).toISOString().slice(0, 10) ||
-        !['10 AM – 1 PM', '2 PM – 5 PM'].includes(time)) fail('Choose a future pickup date and a time slot.');
+    const day = pickupDate(date, indiaDate(1));
+    if (!day || !['10 AM – 1 PM', '2 PM – 5 PM'].includes(time)) fail('Choose a future pickup date and a time slot.');
     const match = { customer: req.user.id, type: 'pickup', reference: req.params.reference, status: { $in: ['submitted','confirmed','under_review'] } };
     const update = { preferredDate: day, preferredTime: time, rescheduled: true, status: 'submitted' };
     const result = await Request.updateOne(match, update);
     if (!result.matchedCount && !(await AccountHistory.updateOne(match, update)).matchedCount) fail('Pickup is unavailable.', 404);
     res.sendStatus(204);
+}
+
+export async function replyToTicket(req, res) {
+    const body = string(req.body?.message);
+    if (!mongoose.isObjectIdOrHexString(req.params.id) || !body || body.length > 1200) {
+        fail('Enter a message of up to 1,200 characters.');
+    }
+    const ticket = await Request.findOneAndUpdate({
+        _id: req.params.id, customer: req.user.id, type: 'contact',
+        status: { $in: ['submitted', 'under_review', 'confirmed'] },
+    }, {
+        $push: { replies: { sender: 'customer', body, sentAt: new Date() } },
+        $set: { status: 'submitted' },
+    }, { returnDocument: 'after', runValidators: true }).select(fields).lean();
+    if (!ticket) fail('This ticket is unavailable or closed. Refresh your tickets.', 404);
+    res.set('Cache-Control', 'no-store').json({ record: accountRecord(ticket) });
 }
 
 export async function endSessions(req, res) {

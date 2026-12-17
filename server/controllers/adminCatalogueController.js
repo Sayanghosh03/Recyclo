@@ -49,7 +49,19 @@ function parseProduct(body = {}) {
 
 export async function listCatalogue(req, res) {
     const products = await Product.find().sort({ position: 1, createdAt: 1, _id: 1 }).lean();
-    res.json({ products: products.map(catalogueProduct) });
+    res.set('Cache-Control', 'no-store').json({ products: products.map(catalogueProduct) });
+}
+
+export async function updateStock(req, res) {
+    const { stock, updatedAt } = req.body ?? {};
+    if (!mongoose.isObjectIdOrHexString(req.params.id) || !Number.isSafeInteger(stock) || stock < 0 ||
+        typeof updatedAt !== 'string' || !Number.isFinite(Date.parse(updatedAt))) {
+        return res.status(400).json({ message: 'Choose a product and enter a whole stock quantity of zero or more.' });
+    }
+    const product = await Product.findOneAndUpdate({ _id: req.params.id, updatedAt: new Date(updatedAt) },
+        { $set: { stock } }, { returnDocument: 'after', runValidators: true }).lean();
+    if (!product) return res.status(409).json({ message: 'Stock changed. Refresh the inventory and check the quantity.' });
+    res.set('Cache-Control', 'no-store').json({ product: catalogueProduct(product) });
 }
 
 export async function readProduct(req, res) {

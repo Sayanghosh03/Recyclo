@@ -40,6 +40,7 @@ export async function requestBulkQuote(req, res, next) {
         }
 
         const request = await Request.create({
+            customer: req.customerId,
             type: 'quotation',
             reference: reference('QT'),
             name, email, organization, message,

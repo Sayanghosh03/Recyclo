@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import developmentRecords from './developmentRecords.js';
 
 const requestSchema = new mongoose.Schema({
     customer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', index: true },
@@ -35,6 +36,15 @@ const requestSchema = new mongoose.Schema({
     reviewerRole: { type: String, enum: ['buyer', 'seller', 'business'] },
     businessReviewer: { type: mongoose.Schema.Types.ObjectId, unique: true, sparse: true, select: false },
     message: { type: String, trim: true },
+    replies: {
+        type: [{
+            _id: false,
+            sender: { type: String, enum: ['customer', 'support'], required: true },
+            body: { type: String, trim: true, required: true, maxlength: 1200 },
+            sentAt: { type: Date, default: Date.now },
+        }],
+        default: undefined,
+    },
     order: {
         lines: [{ _id: false, productId: String, name: String, unit: String, quantity: Number, unitPricePaise: Number, totalPaise: Number }],
         shippingMethod: String,
@@ -42,14 +52,27 @@ const requestSchema = new mongoose.Schema({
         paymentMode: { type: String, enum: ['test', 'live'] },
         subtotalPaise: Number,
         discountPaise: Number,
+        couponCode: String,
+        couponPaise: Number,
         shippingPaise: Number,
         totalPaise: Number,
         upiPaidAt: Date,
+        directUpi: Boolean,
+        upiRecipient: String,
+        upiReceipt: { type: String, unique: true, sparse: true },
+        upiVerifiedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
         gatewayPaymentId: { type: String, unique: true, sparse: true },
         paidAt: Date,
     },
 }, { timestamps: true });
 
+requestSchema.plugin(developmentRecords);
+requestSchema.index({ type: 1, status: 1, createdAt: -1 });
+requestSchema.index({ type: 1, preferredDate: 1 });
+
 // Imported personal history is private and never enters fulfilment or public tracking.
 export const AccountHistory = mongoose.model('AccountHistory', requestSchema.clone());
+requestSchema.index({ relatedReference: 1 }, {
+    unique: true, partialFilterExpression: { type: 'pickup', relatedReference: { $type: 'string' } },
+});
 export default mongoose.model('Request', requestSchema);

@@ -85,7 +85,7 @@ export async function trackRequest(req, res, next) {
         if (!request) return res.status(404).json({ message: 'No request was found for that reference.' });
 
         const { reference, type, status, updatedAt } = request;
-        const paidAt = type === 'order' ? request.order?.paidAt : undefined;
+        const paidAt = type === 'order' ? request.order?.paidAt || request.order?.upiPaidAt : undefined;
         const paymentMode = type === 'order' ? request.order?.paymentMode : undefined;
         const upiPayment = type === 'order' && !paidAt && request.order?.paymentMethod === 'upi'
             ? await getOrderUpiPayment(request) : undefined;

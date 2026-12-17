@@ -1,10 +1,12 @@
 import { apiRequest } from '../../services/api';
+import { paymentMethods } from '../../../../shared/checkout.mjs';
 
 export const adminNavGroups = [
     ['', [['', 'Overview', 'home']]],
     ['Store', [
         ['orders', 'Orders', 'cart'], ['products', 'Products', 'package'], ['inventory', 'Inventory', 'warehouse'],
         ['customers', 'Customers', 'users'], ['payments', 'Payments', 'paymentCard'],
+        ['reviews', 'Product Reviews', 'message'],
     ]],
     ['Collection services', [
         ['pickups', 'Pickups', 'layers'], ['waste', 'Waste Submissions', 'recycle'], ['bulk', 'Bulk & B2B', 'truck'],
@@ -32,13 +34,18 @@ export const number = value => new Intl.NumberFormat('en-IN', { maximumFractionD
 export const money = value => value == null ? '—' : new Intl.NumberFormat('en-IN', {
     style: 'currency', currency: 'INR', maximumFractionDigits: value % 100 ? 2 : 0, minimumFractionDigits: 0,
 }).format(value / 100);
-export const paymentName = method => ({ upi: 'UPI', card: 'Credit / Debit Card', cod: 'Cash on Delivery', 'net-banking': 'Net Banking' })[method] || '—';
+export const paymentName = method => paymentMethods.find(option => option.id === method)?.label || '—';
 export const paymentState = row => row.order?.paymentMode === 'test' ? 'test'
     : row.order?.paidAt || row.order?.upiPaidAt ? 'paid' : row.order?.paymentMethod === 'cod' ? 'cod' : 'unpaid';
-const paymentLabel = { paid: 'Paid', cod: 'Cash on Delivery', unpaid: 'Awaiting Payment', test: 'Test Payment' };
+const paymentLabel = { paid: 'Paid', cod: 'Due on delivery', unpaid: 'Awaiting Payment', test: 'Test Payment' };
+const paymentStatus = row => row.status === 'cancelled' && ['cod', 'unpaid'].includes(paymentState(row)) ? 'Cancelled' : paymentLabel[paymentState(row)];
 const amount = row => money(row.operations?.estimatedPaise);
-export const orderStatus = status => ({ completed: 'Delivered', confirmed: 'Active' })[status] || statuses[status]?.[0];
-export const activityTypes = { order: 'Order', valuation: 'Waste submission', quotation: 'Bulk collection', pickup: 'Pickup', contact: 'Support ticket', product: 'Product' };
+export const activityTypes = { order: 'Order', valuation: 'Valuation', quotation: 'Bulk enquiry', pickup: 'Pickup', contact: 'Support ticket' };
+const sectionsByType = { order: 'orders', valuation: 'waste', quotation: 'bulk', pickup: 'pickups', contact: 'support' };
+export const activityPath = row => sectionsByType[row.type] + '/record/' + row._id;
+export const activityStatus = row => state(row, adminSections[sectionsByType[row.type]]?.names);
+export const pickupTime = row => row.preferredTime || (row.preferredDate && !row.preferredDate.endsWith('T00:00:00.000Z')
+    ? formatDate(row.preferredDate, { hour: 'numeric', minute: '2-digit' }) : 'Time to confirm');
 const material = row => [row.productName || row.material, row.quantity].filter(Boolean).join(' · ');
 const customer = row => row.name || row.organization || row.phone || '—';
 const items = row => row.order?.lines?.map(line => line.name + ' (' + line.quantity + (line.unit === 'kg' ? ' kg' : '') + ')').join(', ');
@@ -49,11 +56,11 @@ export const adminSections = {
         all: 'All Orders', placeholder: 'Search by order ID, customer, or product…',
         names: { submitted: 'Pending', under_review: 'Processing', confirmed: 'Shipped', completed: 'Delivered' },
         columns: [['Order ID', r => r.reference], ['Customer', customer], ['Items', items], ['Amount', r => money(r.order?.totalPaise)],
-            ['Status', r => r.order?.paymentMode === 'test' ? 'Test Order' : orderStatus(r.status), 'status'], ['Approval', r => ({ completed: 'Approved', confirmed: 'Approved', cancelled: 'Cancelled' })[r.status] || 'Review', 'status'],
+            ['Status', r => activityStatus(r), 'status'], ['Method', r => r.order?.paymentMethod === 'cod' ? 'COD' : paymentName(r.order?.paymentMethod)], ['Payment', paymentStatus, 'status'],
             ['Date', r => shortDate(r.createdAt)]],
     },
     waste: {
-        title: 'Sell Waste Requests', description: 'Review, approve, and manage user requests to sell recyclable waste.', action: 'Add Request',
+        title: 'Waste & Electronics', description: 'Review submitted items, assess their condition and record a valuation.', action: 'Add Request',
         all: 'All Requests', placeholder: 'Search by request ID, user, or material…',
         names: { under_review: 'For Verification', confirmed: 'Approved', completed: 'Processed', cancelled: 'Rejected' },
         columns: [['Request ID', r => r.reference], ['User', customer], ['Material & Quantity', material], ['Condition', r => r.deviceCondition],
@@ -69,8 +76,8 @@ export const adminSections = {
     pickups: {
         title: 'Pickup & Collection Scheduling', description: 'Manage pickup requests, collection routes, and schedules.', action: 'Schedule Pickup',
         all: 'All Pickups', placeholder: 'Search by pickup ID, name, or address…',
-        names: { under_review: 'Planning', confirmed: 'Scheduled', completed: 'Collected' },
-        columns: [['Pickup ID', r => r.reference], ['Customer', customer], ['Collection', material], ['Address', r => r.address], ['Scheduled Date', r => shortDate(r.preferredDate)], ['Status', r => state(r, { under_review: 'Planning', confirmed: 'Scheduled', completed: 'Collected' }), 'status']],
+        names: { under_review: 'In Progress', confirmed: 'Scheduled', completed: 'Collected' },
+        columns: [['Pickup ID', r => r.reference], ['Customer', customer], ['Collection', material], ['Address', r => r.address], ['Scheduled (IST)', r => shortDate(r.preferredDate) + ' · ' + pickupTime(r)], ['Status', r => activityStatus(r), 'status']],
     },
     customers: {
         title: 'Customers / Users', description: 'Manage registered individuals, businesses, and administrators on Recyclo.', action: 'Add User',
@@ -88,7 +95,14 @@ export const adminSections = {
     payments: {
         title: 'Payments', description: 'Review captured payments and cash-on-delivery orders.', all: 'All Payments',
         placeholder: 'Search by order, customer, or payment ID…',
-        columns: [['Order ID', r => r.reference], ['Customer', customer], ['Amount', r => money(r.order?.totalPaise)], ['Payment Method', r => paymentName(r.order?.paymentMethod)], ['Payment Status', r => paymentLabel[paymentState(r)], 'status'], ['Paid On', r => shortDate(r.order?.paidAt || r.order?.upiPaidAt)]],
+        columns: [['Order ID', r => r.reference], ['Customer', customer], ['Amount', r => money(r.order?.totalPaise)], ['Payment Method', r => paymentName(r.order?.paymentMethod)], ['Payment Status', paymentStatus, 'status'], ['Paid On', r => shortDate(r.order?.paidAt || r.order?.upiPaidAt)]],
+    },
+    reviews: {
+        title: 'Product Reviews', description: 'Find shop reviews, inspect photos and manage storefront visibility.', all: 'All Reviews',
+        placeholder: 'Search by product, reviewer or review text…',
+        columns: [['Product', r => r.name || r.productKey], ['Reviewer', r => r.displayName], ['Rating', r => r.stars + ' / 5'],
+            ['Headline', r => r.title || r.body.slice(0, 68)], ['Visibility', r => r.hidden ? 'Hidden' : 'Visible', 'status'],
+            ['Submitted', r => shortDate(r.createdAt)]],
     },
     marketing: {
         title: 'Newsletter Subscribers', description: 'Review and export Recyclo newsletter subscribers.', all: 'Subscribers', placeholder: 'Search by email address…',
@@ -102,7 +116,7 @@ export const adminSections = {
         title: 'Recent Activity', description: 'Review recent updates across orders, pickups, waste requests, and support.',
         all: 'Activity', placeholder: 'Search by reference, customer, or type…',
         columns: [['Reference', r => r.reference], ['Type', r => activityTypes[r.type]], ['Customer', customer],
-            ['Status', r => state(r), 'status'], ['Updated', r => shortDate(r.updatedAt)]],
+            ['Status', activityStatus, 'status'], ['Updated', r => shortDate(r.updatedAt)]],
     },
 };
 
@@ -125,7 +139,7 @@ export function exportCsv(filename, columns, rows) {
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export const preferences = { name: 'Recyclo', email: '', phone: '', compact: false, stock: true, impact: true };
+export const preferences = { name: 'Recyclo', email: '', phone: '', compact: false, stock: true, impact: true, orders: true, tickets: true, pickups: true };
 export function loadPreferences(id) {
     try { return { ...preferences, ...JSON.parse(localStorage.getItem('recyclo-admin:' + id)) }; }
     catch { return preferences; }

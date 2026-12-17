@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import { adminRequest, statuses } from './adminData';
 
@@ -37,21 +37,46 @@ export function SelectField({ label, value, onChange, options, icon }) {
 export function StatusPill({ status, children }) {
     const tones = { Approved: 'green', Review: 'amber', Active: 'green', Inactive: 'grey', Paid: 'green', Admin: 'mint', Customer: 'grey',
         'Cash on Delivery': 'amber', 'Awaiting Payment': 'amber', 'Low Stock': 'red', 'In Stock': 'green', 'Out of Stock': 'red',
+        'Due on delivery': 'amber', Visible: 'green', Hidden: 'grey',
         Low: 'green', Normal: 'grey', High: 'amber', Urgent: 'red', Published: 'green', Draft: 'amber' };
     return <span className="ops-pill" data-tone={tones[children] || statuses[status]?.[1] || 'grey'}>{children || statuses[status]?.[0] || '—'}</span>;
 }
 
 export function AdminTabs({ tabs, active, onChange }) {
-    return <div className="ops-tabs" aria-label="Filter records">
-        {tabs.map(([id, label]) => <button type="button" key={id} aria-pressed={active === id}
-            onClick={() => onChange(id)}>{label}</button>)}
-    </div>;
+    return <>
+        <div className="ops-tabs ops-filter-tabs" role="group" aria-label="Filter records">
+            {tabs.map(([id, label]) => <button type="button" key={id} aria-pressed={active === id}
+                onClick={() => onChange(id)}>{label}</button>)}
+        </div>
+        {tabs.length > 1 && <div className="ops-mobile-filter">
+            <SelectField label="Filter records" value={active} options={tabs} onChange={onChange} />
+        </div>}
+    </>;
 }
 
 export function RouteTabs({ label, tabs, to }) {
     return <nav className="ops-tabs" aria-label={label}>
         {tabs.map(([path, text]) => <NavLink end key={path} to={to(path)}>{text}</NavLink>)}
     </nav>;
+}
+
+export function useListParams() {
+    const [params, setParams] = useSearchParams();
+    const [selected, setSelected] = useState([]);
+    const page = Math.max(1, Math.min(10000, parseInt(params.get('page'), 10) || 1));
+    function changeParam(key, value) {
+        const next = new URLSearchParams(params);
+        next.delete('page');
+        if (value && value !== 1) next.set(key, value);
+        else next.delete(key);
+        setParams(next, { replace: true });
+        setSelected([]);
+    }
+    function clearFilters() {
+        setParams({}, { replace: true });
+        setSelected([]);
+    }
+    return { params, page, selected, setSelected, changeParam, clearFilters };
 }
 
 export function AdminWorkspace({ title, description, back, action, children }) {
@@ -120,15 +145,16 @@ export function AdminModal({ title, onClose, children }) {
     </dialog>;
 }
 
-export function DataTable({ columns, rows, onOpen, checks, selected = [], onSelect, rowStatus, compact }) {
+export function DataTable({ columns, rows, onOpen, checks, selected = [], onSelect, rowStatus, compact, recordLink, action }) {
     const ids = rows.map(row => row._id);
     const all = ids.length > 0 && ids.every(id => selected.includes(id));
     return <div className="ops-table-scroll"><table className={compact ? 'ops-table ops-table-compact' : 'ops-table'}>
         <thead><tr>
             {checks && <th className="ops-check-cell"><input type="checkbox" aria-label="Select all visible rows" checked={all}
+                ref={element => { if (element) element.indeterminate = !all && ids.some(id => selected.includes(id)); }}
                 onChange={() => onSelect(all ? [] : ids)} /></th>}
             {columns.map(([label]) => <th key={label} scope="col">{label}</th>)}
-            {onOpen && <th className="ops-row-actions" scope="col">Actions</th>}
+            {(onOpen || action) && <th className="ops-row-actions" scope="col">Actions</th>}
         </tr></thead>
         <tbody>{rows.map(row => <tr key={row._id || row.reference} data-selected={selected.includes(row._id)}>
             {checks && <td className="ops-check-cell"><input type="checkbox" aria-label={'Select ' + (row.reference || row.name || row.email)}
@@ -136,14 +162,19 @@ export function DataTable({ columns, rows, onOpen, checks, selected = [], onSele
                 onChange={() => onSelect(selected.includes(row._id) ? selected.filter(id => id !== row._id) : [...selected, row._id])} /></td>}
             {columns.map(([label, get, type], index) => {
                 const value = get(row);
-                return <td key={label} data-type={type === 'numeric' ? type : undefined}>
-                    {type === 'status' ? <StatusPill status={rowStatus ? rowStatus(row) : row.status}>{value}</StatusPill>
+                const href = index === 0 && recordLink?.(row);
+                return <td key={label} data-label={label} data-type={type === 'numeric' ? type : undefined}>
+                    {href ? <Link className="ops-record-link" to={href}>{value}</Link> :
+                    index === 0 && onOpen && type !== 'person' ? <button type="button" className="ops-record-link" onClick={() => onOpen(row)}>{value}</button> :
+                    type === 'status' ? <StatusPill status={rowStatus ? rowStatus(row) : row.status}>{value}</StatusPill>
                         : type === 'person' ? <span className="ops-person"><span>{(value || '?').charAt(0)}</span>{value}</span>
                         : type === 'custom' ? value : index === 0 ? <strong>{value || '—'}</strong> : value || '—'}
                 </td>;
             })}
-            {onOpen && <td className="ops-row-actions"><button className="ops-icon-button" type="button" title="View record"
-                aria-label={'View ' + (row.reference || row.name || row.email)} onClick={() => onOpen(row)}><Icon name="eye" size={18} /></button></td>}
+            {(onOpen || action) && <td className="ops-row-actions"><div className="ops-row-buttons">{action?.(row)}
+                {onOpen && <button className="ops-icon-button" type="button" title="View record"
+                    aria-label={'View ' + (row.reference || row.name || row.email)} onClick={() => onOpen(row)}><Icon name="eye" size={18} /></button>}
+            </div></td>}
         </tr>)}</tbody>
     </table></div>;
 }

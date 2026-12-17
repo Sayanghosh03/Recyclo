@@ -12,6 +12,7 @@ import pickupRoutes from './pickupRoutes.js';
 import quotationRoutes from './quotationRoutes.js';
 import requestRoutes from './requestRoutes.js';
 import { subscribe } from '../controllers/newsletterController.js';
+import { checkCoupon } from '../controllers/settingsController.js';
 import { getProductMedia } from '../controllers/productController.js';
 import { paymentOptions, paymentStatus, startPayment, verifyPayment } from '../controllers/paymentController.js';
 import { publishedContent } from '../controllers/storefrontContentController.js';
@@ -24,6 +25,7 @@ router.get('/health', async (req, res) => {
     res.status(ok ? 200 : 503).json({ ok, service: 'recyclo-api', database: ok ? 'connected' : 'unavailable' });
 });
 router.post('/newsletter', subscribe);
+router.post('/checkout/coupon', checkCoupon);
 router.get('/content/:page', publishedContent);
 router.get('/payments/options', paymentOptions);
 router.post('/payments/start', optionalCustomer, startPayment);

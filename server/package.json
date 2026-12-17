@@ -7,6 +7,9 @@
         "dev": "nodemon server.js",
         "start": "node server.js",
         "catalogue:import": "node scripts/importCatalogue.js",
+        "activity:import": "node scripts/importActivity.js",
+        "marketplace:import": "node scripts/importMarketplace.js",
+        "test": "node --test tests/adminOperations.test.js",
         "admin:grant": "node scripts/grantAdmin.js",
         "admin:credentials": "node scripts/setAdminCredentials.js"
     },

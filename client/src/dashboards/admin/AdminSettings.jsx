@@ -1,4 +1,5 @@
 import { adminRequest } from './adminData';
+import { paymentMethods } from '../../../../shared/checkout.mjs';
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
@@ -19,13 +20,65 @@ const links = {
     activity: ['activity', 'Review the latest changes across orders, pickups, waste requests, and support.', 'View Activity'],
 };
 
+function CheckoutControls({ token, pricing }) {
+    const request = useAdminData(token, 'checkout-settings');
+    const [draft, setDraft] = useState();
+    const [error, setError] = useState('');
+    const [notice, setNotice] = useState('');
+    const [busy, setBusy] = useState(false);
+    const settings = draft || request.data;
+    if (!settings) return <p role="status">{request.error || 'Loading checkout settings…'}</p>;
+    const { methods, coupon } = settings;
+    function change(fields) {
+        setDraft({ ...settings, ...fields });
+        setNotice('');
+        setError('');
+    }
+    async function save(event) {
+        event.preventDefault();
+        setBusy(true);
+        setError('');
+        setNotice('');
+        try {
+            setDraft(await adminRequest(token, 'checkout-settings', { method: 'PUT',
+                body: JSON.stringify({ ...settings, coupon: { ...coupon, percent: Number(coupon.percent) } }) }));
+            setNotice(pricing ? 'Coupon settings saved.' : 'Payment methods saved.');
+        } catch (failure) { setError(failure.message); }
+        finally { setBusy(false); }
+    }
+    return <form className="ops-checkout-settings" onSubmit={save}>
+        <fieldset disabled={busy}>
+            <legend>{pricing ? 'Checkout coupon' : 'Online payment methods'}</legend>
+            {pricing ? <>
+                <p>One code can be active at a time. The discount applies to merchandise after price reductions, before shipping.</p>
+                <label className="ops-toggle">Enable coupon<input type="checkbox" role="switch" checked={coupon.enabled}
+                    onChange={event => change({ coupon: { ...coupon, enabled: event.target.checked } })} /></label>
+                <label>Coupon code<input value={coupon.code} required={coupon.enabled} minLength={3} maxLength={24}
+                    onChange={event => change({ coupon: { ...coupon, code: event.target.value.toUpperCase() } })} /></label>
+                <label>Discount (%)<input type="number" value={coupon.percent} min={1} max={99} required
+                    onChange={event => change({ coupon: { ...coupon, percent: event.target.value } })} /></label>
+            </> : <>
+                <p>UPI can receive direct transfers when Razorpay is off. Cards, net banking, wallets and EMI require Razorpay activation. Cash on delivery stays available.</p>
+                {paymentMethods.filter(row => row.id !== 'cod').map(({ id, label }) =>
+                    <label className="ops-toggle" key={id}>{label}<input type="checkbox" role="switch" checked={methods.includes(id)}
+                        onChange={event => change({ methods: event.target.checked ? [...methods, id] : methods.filter(method => method !== id) })} /></label>)}
+            </>}
+            {error && <p className="ops-error" role="alert">{error}</p>}
+            {notice && <p className="ops-notice" role="status">{notice}</p>}
+            <AdminButton type="submit" disabled={busy || !draft} kind="green">{busy ? 'Saving…' : pricing ? 'Save coupon' : 'Save payment methods'}</AdminButton>
+        </fieldset>
+    </form>;
+}
+
 function IntegrationStatus({ token }) {
     const result = useAdminData(token, 'integrations');
     const modules = [['checkout', 'Razorpay Checkout'], ['webhook', 'Razorpay Webhook'],
         ['inlineQr', 'Inline UPI QR'], ['google', 'Google Sign-in Server']];
     if (result.loading) return <p role="status">Checking configuration…</p>;
     if (result.error) return <p className="ops-error" role="alert">{result.error}</p>;
-    return <dl className="ops-detail">{modules.map(([key, label]) => <div key={key}>
+    return <dl className="ops-detail">
+        <div><dt>Direct UPI</dt><dd>{result.data?.directUpi ? result.data.directUpi.name + ' · ' + result.data.directUpi.id : 'Off'}</dd></div>
+        {modules.map(([key, label]) => <div key={key}>
         <dt>{label}</dt><dd><StatusPill status={result.data?.[key] ? 'completed' : 'submitted'}>
             {result.data?.[key] ? 'Configured' : 'Setup Required'}
         </StatusPill></dd>
@@ -78,27 +131,35 @@ export default function AdminSettings({ area, settings, onSave, to, token, user 
     const [notice, setNotice] = useState('');
     const change = (key, value) => { setDraft(previous => ({ ...previous, [key]: value })); setNotice(''); };
     const related = links[area];
-    function save(event) {
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    async function save(event) {
         event.preventDefault();
-        const next = { ...draft, name: draft.name.trim() || 'Recyclo' };
-        setDraft(next);
-        onSave(next);
-        setNotice('Admin preferences saved for this browser.');
+        setBusy(true);
+        setNotice('');
+        setError('');
+        try {
+            setDraft(await onSave({ ...draft, email: draft.email.trim(), phone: draft.phone.trim() }));
+            setNotice('Preferences saved to your admin account.');
+        } catch (failure) { setError(failure.message); }
+        finally { setBusy(false); }
     }
     const toggle = (key, label) => <label className="ops-toggle"><span>{label}</span>
         <input type="checkbox" role="switch" checked={draft[key]} onChange={event => change(key, event.target.checked)} />
     </label>;
     return <div className="ops-management">
         <SectionHeader title="Settings" description="Configure your admin workspace, workflows, and display preferences.">
-            {(active === 'General' || active === 'Notifications') && <AdminButton type="submit" form="ops-settings-form" kind="orange">Save Changes</AdminButton>}
+            {(active === 'General' || active === 'Notifications') && <AdminButton type="submit" form="ops-settings-form" disabled={busy} kind="green">{busy ? 'Saving…' : 'Save Changes'}</AdminButton>}
         </SectionHeader>
         {notice && <p className="ops-notice" role="status">{notice}</p>}
+        {error && <p className="ops-error" role="alert">{error}</p>}
         <div className="ops-settings ops-card">
             <nav aria-label="Settings sections">{settingsAreas.map(([id, label, icon]) => <NavLink key={id} to={to('settings' + (id ? '/' + id : ''))} end>
                 <Icon name={icon} size={17} />{label}</NavLink>)}</nav>
             {related ? <section className="ops-settings-pane"><h2>{active}</h2><p>{related[1]}</p>
                 {area === 'logistics' && <DeliveryCoverage token={token} />}
                 {area === 'integrations' && <IntegrationStatus token={token} />}
+                {['pricing', 'integrations'].includes(area) && <CheckoutControls token={token} pricing={area === 'pricing'} />}
                 {area === 'security' && <>
                     <dl className="ops-detail">
                         <div><dt>Signed in as</dt><dd>{user.email}</dd></div><div><dt>Role</dt><dd>Administrator</dd></div>
@@ -113,8 +174,8 @@ export default function AdminSettings({ area, settings, onSave, to, token, user 
                 <AdminButton to={to(related[0])} icon="arrow" kind="green">{related[2]}</AdminButton></section>
                 : <form id="ops-settings-form" onSubmit={save}>
                     {active === 'General' && <section className="ops-settings-pane">
-                        <h2>General Settings</h2><p>Workspace display and business information.</p>
-                        <label>Platform name<input value={draft.name} maxLength="32" required onChange={event => change('name', event.target.value)} /></label>
+                        <h2>General Settings</h2><p>These details are private to your admin workspace.</p>
+                        <label>Workspace name<input value={draft.name} maxLength="32" required onChange={event => change('name', event.target.value)} /></label>
                         <label>Business email<input type="email" value={draft.email} onChange={event => change('email', event.target.value)} placeholder="admin@recyclo.in" /></label>
                         <label>Contact number<input type="tel" value={draft.phone} onChange={event => change('phone', event.target.value)} placeholder="+91" /></label>
                         <label>Currency<input value="INR (₹)" readOnly /></label>
@@ -122,9 +183,16 @@ export default function AdminSettings({ area, settings, onSave, to, token, user 
                     </section>}
                     <section className="ops-settings-pane ops-setting-options">
                         <h2>{active === 'Notifications' ? 'Dashboard Alerts' : 'Workspace Options'}</h2>
-                        {toggle('stock', 'Show low stock alerts')}
-                        {toggle('impact', 'Show the recycling impact panel')}
-                        {toggle('compact', 'Use compact management tables')}
+                        {active === 'Notifications' ? <>
+                            <p>Choose which queues appear in the notification menu.</p>
+                            {toggle('stock', 'Low and unavailable stock')}
+                            {toggle('orders', 'Orders awaiting approval')}
+                            {toggle('pickups', 'New pickup requests')}
+                            {toggle('tickets', 'Unresolved support tickets')}
+                        </> : <>
+                            {toggle('impact', 'Show the recycling impact panel')}
+                            {toggle('compact', 'Use compact management tables')}
+                        </>}
                     </section>
                 </form>}
         </div>

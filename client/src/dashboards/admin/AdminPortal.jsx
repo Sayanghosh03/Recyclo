@@ -3,10 +3,9 @@ import { Link, NavLink, Navigate, useLocation, useNavigate, useSearchParams } fr
 import Icon from '../../components/common/Icon';
 import BrandMark from '../../components/layout/BrandMark';
 import { useAuth } from '../../context/AuthContext';
-import { apiRequest } from '../../services/api';
 import { submitAdminCredentials } from '../../services/authService';
 import { storefrontPages } from '../../../../shared/storefrontPages.mjs';
-import { adminNavGroups, adminRequest, adminSections, loadPreferences } from './adminData';
+import { activityPath, activityTypes, adminNavGroups, adminRequest, adminSections, loadPreferences } from './adminData';
 import AdminDashboard from './AdminDashboard';
 import AdminOperations, { AdminOperationPage } from './AdminOperations';
 import AdminProducts, { AdminProductPage } from './AdminProducts';
@@ -104,53 +103,49 @@ function GlobalSearch({ token, to }) {
     const [value, setValue] = useState('');
     const [open, setOpen] = useState(false);
     const [suggestions, setSuggestions] = useState([]);
+    const [message, setMessage] = useState('');
     const navigate = useNavigate();
     const term = value.trim().toLowerCase();
     useEffect(() => {
         if (!open || term.length < 2) return;
         const controller = new AbortController();
-        function results(orders, products, customers) {
-            return [
-                ...orders.map(row => ['orders', row.reference, row.name]),
-                ...products.map(row => ['products', row.name, row.type || row.category]),
-                ...customers.map(row => ['customers', row.name, row.email]),
-            ];
-        }
         setSuggestions([]);
+        setMessage('Searching…');
         const timer = window.setTimeout(async () => {
-            const options = { signal: controller.signal };
-            const query = new URLSearchParams({ q: term });
-            const responses = await Promise.allSettled([
-                adminRequest(token, 'operations/orders?' + query, options), adminRequest(token, 'products', options),
-                adminRequest(token, 'operations/customers?' + query, options),
-            ]);
-            if (controller.signal.aborted) return;
-            const [orders, products, customers] = responses.map(result => result.status === 'fulfilled' ? result.value : {});
-            setSuggestions(results((orders.rows || []).slice(0, 3),
-                (products.products || []).filter(row => [row.name, row.sku, row.type].join(' ').toLowerCase().includes(term)).slice(0, 3),
-                (customers.rows || []).slice(0, 3)));
+            try {
+                const { requests, products, customers } = await adminRequest(token, 'search?q=' + encodeURIComponent(term), { signal: controller.signal });
+                if (controller.signal.aborted) return;
+                setSuggestions([
+                    ...requests.map(row => [activityPath(row), row.reference, [activityTypes[row.type], row.organization || row.name || row.productName].filter(Boolean).join(' · '), 'file']),
+                    ...products.map(row => ['products/record/' + row._id, row.name, row.sku || row.type, 'package']),
+                    ...customers.map(row => ['customers/record/' + row._id, row.companyName || row.name, row.email, 'user']),
+                ]);
+                setMessage('No matching records');
+            } catch (error) {
+                if (!controller.signal.aborted) setMessage(error.message);
+            }
         }, 220);
         return () => { window.clearTimeout(timer); controller.abort(); };
     }, [term, open, token]);
     function submit(event) {
         event.preventDefault();
-        if (!term) return;
-        const [section, label] = suggestions[0] || ['orders', value.trim()];
+        if (term.length < 2 || !suggestions.length) return;
         setOpen(false);
-        navigate(to(section + '?q=' + encodeURIComponent(label)));
+        setValue('');
+        navigate(to(suggestions[0][0]));
     }
     return <form className="ops-global-search" onSubmit={submit}
         onFocus={() => setOpen(true)}
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
         onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}>
-        <SearchField label="Search orders, products and customers" placeholder="Search orders, products, customers…" value={value}
+        <SearchField label="Search requests, orders, products and customers" placeholder="Search requests, orders, products, customers…" value={value}
             onChange={text => { setValue(text); setOpen(true); }} />
         {open && term.length >= 2 && <div className="ops-popover ops-search-results">
-            {suggestions.length ? suggestions.map(([section, label, context]) => <Link key={section + label}
-                to={to(section + '?q=' + encodeURIComponent(label))} onClick={() => { setOpen(false); setValue(''); }}>
-                <Icon name={section === 'orders' ? 'cart' : section === 'products' ? 'package' : 'user'} size={18} />
-                <span><strong>{label}</strong><small>{context || section}</small></span>
-            </Link>) : <button type="submit">Search orders for “{value.trim()}” <Icon name="arrow" size={17} /></button>}
+            {suggestions.length ? suggestions.map(([path, label, context, icon]) => <Link key={path}
+                to={to(path)} onClick={() => { setOpen(false); setValue(''); }}>
+                <Icon name={icon} size={18} />
+                <span><strong>{label}</strong><small>{context}</small></span>
+            </Link>) : <p role="status">{message}</p>}
         </div>}
     </form>;
 }
@@ -205,6 +200,16 @@ function OperationsShell({ page, path, user, token, signOut }) {
     const [popover, setPopover] = useState('');
     const [alerts, setAlerts] = useState(null);
     const [settings, setSettings] = useState(() => loadPreferences(user.id));
+    const [preferences, setPreferences] = useState('loading');
+    useEffect(() => {
+        const controller = new AbortController();
+        adminRequest(token, 'preferences', { signal: controller.signal }).then(result => {
+            if (controller.signal.aborted) return;
+            setSettings(current => ({ ...current, ...result.settings }));
+            setPreferences('ready');
+        }).catch(() => { if (!controller.signal.aborted) setPreferences('error'); });
+        return () => controller.abort();
+    }, [token]);
     const title = page ? adminNavGroups.flatMap(([, items]) => items).find(([id]) => id === page.section)?.[1] ||
         adminSections[page.section]?.title || 'Overview' : 'Admin';
     function to(destination = '') {
@@ -214,9 +219,10 @@ function OperationsShell({ page, path, user, token, signOut }) {
         if (window.matchMedia('(max-width: 800px)').matches) setMobileOpen(value => !value);
         else setCollapsed(value => !value);
     }
-    function saveSettings(next) {
-        setSettings(next);
-        try { localStorage.setItem('recyclo-admin:' + user.id, JSON.stringify(next)); } catch { /* Available for the current session. */ }
+    async function saveSettings(next) {
+        const saved = await adminRequest(token, 'preferences', { method: 'PUT', body: JSON.stringify(next) });
+        setSettings(saved.settings);
+        return saved.settings;
     }
     useEffect(() => {
         if (popover !== 'alerts') return;
@@ -227,7 +233,21 @@ function OperationsShell({ page, path, user, token, signOut }) {
             .catch(() => { if (!controller.signal.aborted) setAlerts({ error: true }); });
         return () => controller.abort();
     }, [popover, token]);
-    const notifications = alerts;
+    const notifications = [
+        [settings.stock && alerts?.outOfStock, 'inventory?stock=out&status=active', 'alert', 'Out of stock'],
+        [settings.stock && alerts?.lowStock, 'inventory?stock=low&status=active', 'alert', 'Low stock'],
+        [settings.orders && alerts?.workload?.order, 'orders?status=submitted', 'cart', 'Pending orders'],
+        [settings.pickups && alerts?.workload?.pickup, 'pickups/list?status=submitted', 'truck', 'Pickup requests'],
+        [settings.tickets && alerts?.openTickets, 'support?status=open', 'headset', 'Unresolved tickets'],
+    ].filter(([count]) => count > 0);
+    useEffect(() => {
+        if (!popover) return;
+        function dismiss(event) {
+            if (!event.target.closest('.ops-popover-anchor')) setPopover('');
+        }
+        document.addEventListener('pointerdown', dismiss);
+        return () => document.removeEventListener('pointerdown', dismiss);
+    }, [popover]);
     const accountName = user.name || 'Admin';
     const context = { token, user: { ...user, name: accountName }, to, settings };
     if (params.get('new') === '1' && page?.canCreate && !page.recordId) return <Navigate to={to(page.back + '/new')} replace />;
@@ -260,15 +280,11 @@ function OperationsShell({ page, path, user, token, signOut }) {
                             onClick={() => setPopover(popover === 'alerts' ? '' : 'alerts')}><Icon name="bell" size={24} /></button>
                         {popover === 'alerts' && <div className="ops-popover ops-alerts">
                             <h2>Notifications</h2>
-                            {notifications?.error ? <p>Notifications could not be loaded.</p> : !notifications ? <p>Loading notifications…</p> : <>
-                                {settings.stock && notifications.outOfStock > 0 && <Link to={to('inventory?stock=out')} onClick={() => setPopover('')}>
-                                    <Icon name="alert" size={18} />Out of stock ({notifications.outOfStock})</Link>}
-                                {settings.stock && notifications.stock.length > 0 && <Link to={to('inventory?stock=low')} onClick={() => setPopover('')}>
-                                    <Icon name="alert" size={18} />View low stock items</Link>}
-                                {notifications.latest.length > 0 && <Link to={to('orders')} onClick={() => setPopover('')}>
-                                    <Icon name="cart" size={18} />View recent orders</Link>}
-                                {(!settings.stock || (!notifications.stock.length && !notifications.outOfStock)) && !notifications.latest.length && <p>You’re all caught up.</p>}
-                            </>}
+                            {alerts?.error ? <p>Notifications could not be loaded.</p> : !alerts ? <p>Loading notifications…</p> :
+                                notifications.length ? notifications.map(([count, link, icon, label]) =>
+                                    <Link key={link} to={to(link)} onClick={() => setPopover('')}>
+                                        <Icon name={icon} size={18} />{label} ({count})</Link>) : <p>You’re all caught up.</p>}
+                            <Link to={to('settings/notifications')} onClick={() => setPopover('')}>Manage alerts</Link>
                         </div>}
                     </div>
                     <Link className="ops-icon-button ops-help-link" aria-label="Support tickets" to={to('support')}><Icon name="help" size={24} /></Link>
@@ -286,7 +302,9 @@ function OperationsShell({ page, path, user, token, signOut }) {
                 </div>
             </header>
             <main id="ops-main" className="ops-main">
-                <AdminPage key={path} page={page} context={context} saveSettings={saveSettings} />
+                {page?.kind === 'settings' && preferences !== 'ready'
+                    ? <p role="status">{preferences === 'loading' ? 'Loading settings…' : 'Settings could not be loaded. Please reload the page.'}</p>
+                    : <AdminPage key={path} page={page} context={context} saveSettings={saveSettings} />}
             </main>
         </div>
     </div>;

@@ -1,7 +1,7 @@
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
 
-const envFiles = ['../.env', '../../.env'].map(file => fileURLToPath(new URL(file, import.meta.url)));
+const envFiles = ['../.env.local', '../.env', '../../.env'].map(file => fileURLToPath(new URL(file, import.meta.url)));
 dotenv.config({ path: envFiles, quiet: true });
 
 const production = process.env.NODE_ENV === 'production';

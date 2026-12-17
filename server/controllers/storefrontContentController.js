@@ -6,12 +6,13 @@ const clean = value => typeof value === 'string' ? value.trim() : '';
 
 export async function publishedContent(req, res) {
     if (!isPage(req.params.page)) return res.status(404).json({ message: 'Page not found.' });
-    const item = await StorefrontContent.findById(req.params.page).select('published').lean();
-    res.set('Cache-Control', 'no-cache').json({ notice: item?.published ?? null });
+    const items = await StorefrontContent.find({ _id: { $in: ['all', req.params.page] } }).select('published').lean();
+    const notices = items.sort((a, b) => a._id === 'all' ? -1 : 1).map(item => item.published).filter(Boolean);
+    res.set('Cache-Control', 'no-cache').json({ notices, notice: notices.at(-1) ?? null });
 }
 
 export async function contentIndex(req, res) {
-    const entries = await StorefrontContent.find().select('draft.title published.title updatedAt').lean();
+    const entries = await StorefrontContent.find().select('draft published updatedAt').lean();
     res.set('Cache-Control', 'no-store').json({ entries });
 }
 
@@ -28,9 +29,9 @@ export async function saveContent(req, res) {
     const title = clean(req.body?.title);
     const body = clean(req.body?.body);
     if (!['draft', 'publish', 'unpublish'].includes(intent) ||
-        (intent !== 'unpublish' && (!title || title.length > 120 || !body || body.length > 1500)) ||
+        (intent !== 'unpublish' && (title.length > 120 || !body || body.length > 1500)) ||
         (version !== null && (!Number.isSafeInteger(version) || version < 1))) {
-        return res.status(400).json({ message: 'Enter a title and message within the limits.' });
+        return res.status(400).json({ message: 'Enter a message of up to 1,500 characters. The optional title can be up to 120 characters.' });
     }
     if (version === null && intent === 'unpublish') return res.status(409).json({ message: 'There is no live notice to unpublish.' });
 

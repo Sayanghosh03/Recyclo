@@ -1,4 +1,5 @@
 node_modules/
 /.playwright-mcp/
 client/dist/
+/server/.env.local
 

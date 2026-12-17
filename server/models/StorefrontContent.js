@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 
 const copy = new mongoose.Schema({
-    title: { type: String, required: true, maxlength: 120 },
+    title: { type: String, default: '', maxlength: 120 },
     body: { type: String, required: true, maxlength: 1500 },
 }, { _id: false });
 

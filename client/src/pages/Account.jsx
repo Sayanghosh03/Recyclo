@@ -5,12 +5,12 @@ import Icon from '../components/common/Icon';
 import { rememberPin } from '../features/checkout/delivery';
 import { apiRequest } from '../services/api';
 import { AccountContext, tabs, pathFor, AccountDialog } from '../features/account/AccountUI';
-import { Overview, Orders, Selling, Pickups } from '../features/account/Activity';
+import { Overview, Orders, Selling, Pickups, Quotes } from '../features/account/Activity';
 import { Addresses, Payments, Security, Support } from '../features/account/Settings';
 import Wishlist from './Wishlist';
 import './account.css';
 
-const views = { dashboard: Overview, orders: Orders, waste: Selling, electronics: Selling, pickups: Pickups,
+const views = { dashboard: Overview, orders: Orders, waste: Selling, electronics: Selling, pickups: Pickups, quotes: Quotes,
     address: Addresses, payments: Payments, settings: Security, support: Support };
 
 export default function Account({ products, favorites, onFavorite, onAdd }) {
@@ -68,21 +68,24 @@ export default function Account({ products, favorites, onFavorite, onAdd }) {
     }
     const records = data?.records || [];
     const orders = records.filter(r => r.type === 'order');
-    const valuations = records.filter(r => r.type === 'valuation');
+    const pickups = records.filter(r => r.type === 'pickup');
+    const quotes = records.filter(r => r.type === 'quotation');
+    const sections = user.accountType === 'business' || quotes.length || view === 'quotes' ? tabs : tabs.filter(([id]) => id !== 'quotes');
+    const linkedPickups = new Map(pickups.filter(p => p.relatedReference).map(p => [p.relatedReference, p]));
+    const valuations = records.filter(r => r.type === 'valuation').map(r => ({ ...r, pickup: linkedPickups.get(r.reference) }));
     const electronics = valuations.filter(r => r.topic === 'Sell electronics');
     const waste = valuations.filter(r => r.topic !== 'Sell electronics');
-    const pickups = records.filter(r => r.type === 'pickup');
     const upcoming = pickups.filter(r => !['completed','cancelled'].includes(r.status))
         .sort((a,b) => new Date(a.preferredDate) - new Date(b.preferredDate));
-    const context = { data, user, view, open, logout, save, products, onAdd, orders, waste, electronics, pickups, upcoming,
+    const context = { data, user, view, open, logout, save, products, onAdd, orders, waste, electronics, pickups, upcoming, quotes, sections,
         reload: () => reload(n => n + 1), tickets: records.filter(r => r.type === 'contact') };
     return <AccountContext.Provider value={context}>
         <div className="acct shell">
             <aside className="ac-side">
                 <select className="ac-mobile" value={view} aria-label="Account sections" onChange={e => navigate(pathFor(e.target.value))}>
-                    {tabs.map(([id,,title]) => <option key={id} value={id}>{title}</option>)}
+                    {sections.map(([id,,title]) => <option key={id} value={id}>{title}</option>)}
                 </select>
-                <nav aria-label="Account navigation">{tabs.map(([id, icon, title]) =>
+                <nav aria-label="Account navigation">{sections.map(([id, icon, title]) =>
                     <Link key={id} to={pathFor(id)} aria-current={view === id ? 'page' : undefined}>
                         <Icon name={icon} size={26} />{title}
                     </Link>)}</nav>

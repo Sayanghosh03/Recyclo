@@ -23,7 +23,7 @@ export default function RequestPage({
     serializeValues = values => values,
     onSubmitted,
 }) {
-    const { token } = useAuth();
+    const { token, user } = useAuth();
     const [pending, setPending] = useState(false);
     const [reference, setReference] = useState('');
     const [error, setError] = useState('');
@@ -58,13 +58,15 @@ export default function RequestPage({
         <div className="success-card" role="status">
             <h2>Request received</h2>
             <p>Your reference is <strong>{reference}</strong>.</p>
-            <Link className="outline-green" to={'/tracking?code=' + encodeURIComponent(reference)}>Track this request</Link>
+            {endpoint === 'bulk-quote' && user?.role === 'user'
+                ? <Link className="outline-green" to="/account?view=quotes">View my enquiries</Link>
+                : <Link className="outline-green" to={'/tracking?code=' + encodeURIComponent(reference)}>Track this request</Link>}
             <button type="button" className="text-button" onClick={() => setReference('')}>Submit another request</button>
         </div>
     ) : (
         <form className={formClasses} onSubmit={submit} aria-busy={pending || submitDisabled}>
             {children}
-            {error && <p className="demo-note" role="alert">{error}</p>}
+            {error && <p className="request-error" role="alert">{error}</p>}
             {submitAccessory ? <div className="request-submit-actions">{submitButton}{submitAccessory}</div> : submitButton}
         </form>
     );

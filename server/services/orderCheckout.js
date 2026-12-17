@@ -2,9 +2,10 @@ import { deliveryStatus } from './delivery.js';
 import { createHash } from 'node:crypto';
 import mongoose from 'mongoose';
 import { bulkPriceFor } from '../../shared/bulkPricing.mjs';
-import { checkoutAmounts, isCheckoutAddress, paymentMethods, shippingMethods } from '../../shared/checkout.mjs';
+import { canOrderProduct, checkoutAmounts, isCheckoutAddress, paymentMethods, shippingMethods } from '../../shared/checkout.mjs';
 import Product from '../models/Product.js';
 import Request from '../models/Request.js';
+import { activeCoupon } from '../models/CheckoutSettings.js';
 
 export function checkoutError(status, message) {
     return Object.assign(new Error(message), { status });
@@ -36,10 +37,11 @@ export function readCheckout(body = {}) {
     return {
         contact, items: items.map(({ productId, quantity }) => ({ productId, quantity })),
         shippingMethod, paymentMethod, expectedTotalPaise, orderKey,
+        ...(body.couponCode && { couponCode: body.couponCode }),
     };
 }
 
-export async function priceOrder({ contact, items, shippingMethod, paymentMethod, expectedTotalPaise }) {
+export async function priceOrder({ contact, items, shippingMethod, paymentMethod, expectedTotalPaise, couponCode }, accountType) {
     const delivery = await deliveryStatus(contact.pinCode);
     if (!delivery.available) throw checkoutError(400, delivery.message);
     const ids = items.map(item => item.productId);
@@ -56,10 +58,10 @@ export async function priceOrder({ contact, items, shippingMethod, paymentMethod
     const priced = [];
     for (const { productId, quantity } of items) {
         const item = catalogue.get(productId);
-        if (!item || seen.has(String(item._id))) {
+        if (!item || !canOrderProduct(item, accountType) || seen.has(String(item._id))) {
             throw checkoutError(409, 'Your product selection changed. Refresh the cart and try again.');
         }
-        if (paymentMethod !== 'cod' && quantity > (item.stock ?? 0)) {
+        if (quantity > (item.stock ?? 0)) {
             throw checkoutError(409, `There is insufficient stock for ${item.name}. Update your cart before paying.`);
         }
         seen.add(String(item._id));
@@ -76,7 +78,9 @@ export async function priceOrder({ contact, items, shippingMethod, paymentMethod
         } });
     }
 
-    const amounts = checkoutAmounts(priced, shippingMethods.find(option => option.id === shippingMethod));
+    const coupon = await activeCoupon(couponCode);
+    if (couponCode && !coupon) throw checkoutError(409, 'This coupon is no longer active. Remove it and review your order.');
+    const amounts = checkoutAmounts(priced, shippingMethods.find(option => option.id === shippingMethod), coupon);
     if (amounts.totalPaise !== expectedTotalPaise || !Number.isSafeInteger(amounts.subtotalPaise) || amounts.totalPaise <= 0) {
         throw checkoutError(409, 'Your order total changed. Refresh the cart and try again.');
     }

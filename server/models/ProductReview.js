@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import developmentRecords from './developmentRecords.js';
 
 const productReview = new mongoose.Schema({
     productKey: { type: String, required: true },
@@ -11,8 +12,11 @@ const productReview = new mongoose.Schema({
     photoCount: { type: Number, default: 0 },
     helpfulBy: { type: [mongoose.Schema.Types.ObjectId], default: [], select: false },
     helpfulCount: { type: Number, default: 0 },
+    hidden: Boolean,
+    moderationReason: { type: String, maxlength: 250 },
 }, { timestamps: true });
 
+productReview.plugin(developmentRecords);
 productReview.index({ productKey: 1, account: 1 }, { unique: true });
 productReview.index({ productKey: 1, updatedAt: -1 });
 

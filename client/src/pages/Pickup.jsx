@@ -1,4 +1,5 @@
 import { useSearchParams } from 'react-router-dom';
+import { indiaDate } from '../../../shared/indiaDate.mjs';
 import Icon from '../components/common/Icon';
 import RequestPage from '../features/waste-listings/RequestPage';
 import MaterialSelect from '../features/waste-listings/MaterialSelect';
@@ -108,7 +109,7 @@ export default function Pickup() {
             </label>
             <label>
                 <span>Preferred collection date <b>*</b></span>
-                <span className="bulk-pickup-control"><Icon name="calendar" size={17} /><input name="preferredDate" type="date" min={new Date().toISOString().slice(0, 10)} required /></span>
+                <span className="bulk-pickup-control"><Icon name="calendar" size={17} /><input name="preferredDate" type="date" min={indiaDate()} required /></span>
             </label>
             <label>
                 <span>Preferred time slot <b>*</b></span>
@@ -141,7 +142,7 @@ export default function Pickup() {
         <MaterialSelect />
         <label>Estimated quantity<input name="quantity" required /></label>
         <label>Pickup address<textarea name="address" autoComplete="street-address" required rows={3} /></label>
-        <label>Preferred date<input name="preferredDate" type="date" required /></label>
+        <label>Preferred date<input name="preferredDate" type="date" min={indiaDate()} required /></label>
         <label>Phone number<input name="phone" type="tel" autoComplete="tel" /></label>
     </RequestPage>;
 }

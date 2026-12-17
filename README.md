@@ -44,9 +44,13 @@ To create an administrator or reset an existing password, run `npm run admin:cre
 
 For an email change, supply `ADMIN_CURRENT_EMAIL` with the old address for that command and enter the new address at the prompt. Email and password changes invalidate existing admin sessions. Automation can supply `ADMIN_EMAIL` and `ADMIN_PASSWORD` through the command environment. To promote an existing customer account, use `npm run admin:grant --workspace server -- admin@example.com`.
 
-The admin dashboard reads catalogue, customer, order, payment and request records from MongoDB. Workspace display preferences are saved for each administrator in their browser.
+The admin dashboard reads catalogue, customer, order, payment and request records from MongoDB. Workspace and alert preferences are saved to each administrator’s account. In Settings, Marketplace & Pricing manages the checkout coupon and Integrations manages online payment methods. Gateway credentials stay on the server. In Storefront Content, select All storefront pages or a specific page to publish a scrolling message with an optional title.
 
-The sidebar opens the full-page views for orders, products, inventory, collections, users, waste submissions, bulk enquiries, payments, reports, marketing, content, support, and settings. Use a row’s action menu to open its dedicated record page. Collections includes a calendar, a pickup list, and routes and assignments.
+Use **Needs attention** to open filtered lists across all dates. The reporting period applies to the charts and daily CSV export. Search by reference, product, SKU or customer in the top bar. Open a record using its reference or the eye button. To process several pending records, select them and confirm the action. **Inventory → Adjust stock** changes the quantity without opening the product editor.
+
+Open **Customers** and select a customer to create a linked order, valuation, pickup, bulk enquiry or support ticket. An approved valuation can be scheduled for collection from its record. In **Pickups → Routes & Assignments**, filter by pickup date or choose **Unassigned**. Select pickups to assign a collector and optionally change their route.
+
+Customers can see confirmed quotes in **My Account → Bulk Enquiries** and approved valuations in their selling requests. **Reply to customer** posts to the signed-in customer’s ticket. Internal notes, route assignments and unconfirmed amounts stay private. Guest submissions remain separate from customer accounts.
 
 Under **Marketing**, product promotions update catalogue prices for future orders. Newsletter subscribers can be searched and exported. **Content (CMS)** manages storefront announcements by page. Save a draft to keep it private, publish to display it on the storefront, or unpublish to remove the notice while retaining the draft.
 
@@ -69,6 +73,9 @@ Signed-in business accounts can publish a business review from the homepage feed
 - `npm run build` — Build the frontend into `client/dist`
 - `npm run preview` — Preview the frontend after building
 - `npm start` — Serve the built frontend and API from Express after running `npm run build`
+- `npm test --workspace server` — Run the admin and account integration checks against a temporary database on local MongoDB at port 27017
+- `npm run marketplace:import --workspace server` — With `NODE_ENV=development`, insert 96 customers, 720 operational records and 24 reviews per active product. Imported rows are tagged `developmentOnly` and filtered from application queries and reports in other environments. Use a separate development database. The import skips existing records and does not initiate payments or change stock.
+- `npm run activity:import --workspace server` — Add two customers and 17 linked requests to the configured development database after catalogue setup. Set `NODE_ENV=development` and supply unique passwords in `ACTIVITY_INDIVIDUAL_PASSWORD` and `ACTIVITY_BUSINESS_PASSWORD` on first use. The importer skips existing records and never resets credentials, alters stock or records payment captures.
 
 ## API
 
@@ -97,9 +104,14 @@ Signed-in business accounts can publish a business review from the homepage feed
 - `PUT /api/auth/address`
 - `GET /api/delivery/:pin`
 - `GET /api/admin/delivery` and `PATCH /api/admin/delivery`
+- `GET /api/admin/search?q=...` and `GET /api/admin/overview`
+- `GET /api/admin/operations/:section` and `GET /api/admin/operations/:section/:id`
+- `PATCH /api/admin/operations/:section/:id` and `POST /api/admin/operations/waste/:id/pickup`
+- `PATCH /api/admin/products/:id/stock`
 - `GET /api/auth/account`
 - `PATCH /api/auth/account/:section` for profile, addresses, methods and preferences
 - `PATCH /api/auth/account/pickups/:reference`
+- `POST /api/auth/account/tickets/:id/replies`
 - `DELETE /api/auth/account/sessions/:id`
 - `POST /api/auth/account/security/:action` for password, enable, disable and recovery
 - `DELETE /api/auth/account/security/delete`
@@ -114,7 +126,7 @@ The homepage uses scroll-driven photo layers and section reveals. The motion fol
 
 MongoDB supplies catalogue data, product photo uploads and customer reviews. Valuation, pickup and contact requests are saved in MongoDB and can be tracked by reference. Accounts use bcrypt password hashing and JWT sessions. The browser saves separate cart and wishlist lists for each account and for signed-out browsing. Cart prices come from the current catalogue.
 
-Checkout at `/checkout` records Cash on Delivery requests in MongoDB. Online checkout is available when Razorpay is configured. The server recalculates the total from the catalogue and creates the order and tracking reference after Razorpay captures the matching payment. Orders created with Razorpay test credentials are labeled as test orders and excluded from captured revenue.
+Checkout at `/checkout` records cash on delivery and direct UPI orders in MongoDB. The server recalculates the total from the catalogue. With Razorpay, it creates the order and tracking reference after the gateway captures the matching payment. Orders created with Razorpay test credentials are labeled as test orders and excluded from captured revenue.
 
 ### Shop delivery
 
@@ -126,14 +138,23 @@ Signed-in orders, valuations, pickup requests and support tickets are linked to 
 
 **My Account → Security & Login** shows active sessions, sign-in activity and privacy preferences. Password accounts can set up an authenticator app and single-use recovery codes. Keep the server JWT secret stable and confidential because the authenticator secrets are encrypted using a key derived from it. Changing the password or verification setup signs out existing sessions. Account deletion requires reauthentication and explicit confirmation. It removes the account, private history, reviews and sessions. Previously submitted operational records remain available for fulfilment. Notification preferences are stored in MongoDB. Sending notifications requires a delivery service.
 
+### Direct UPI setup
+
+Use the Git-ignored `server/.env.local` for local payment settings. The server reads process variables first, followed by `server/.env.local`, `server/.env` and the root `.env`. Restart the API after changing settings. Use your hosting provider’s private environment variables on a deployed server.
+
+1. Set `UPI_DIRECT_ENABLED=true`, `UPI_MERCHANT_ID` to the receiving UPI ID and `UPI_MERCHANT_NAME` to the payee name. Leave the Razorpay keys empty. Check that UPI is enabled under **Admin → Settings → Integrations**.
+2. Customers who choose UPI receive an order-specific QR and app link on the tracking page. The amount and reference come from the saved order. Direct transfers can move real money even on localhost. Verify the beneficiary in the banking app before paying.
+3. Open **Admin → Payments → Awaiting payment**. Match the order with the bank credit, then enter the credited amount and the bank’s 12-digit UPI reference. Select **Confirm bank credit** only after verifying receipt in your account. A screenshot or a submitted order does not establish payment. Each reference can be recorded once. Orders awaiting direct UPI verification cannot be shipped.
+4. Valid Razorpay keys switch new online orders to the gateway automatically, even in test mode. Keep the previous UPI ID configured until outstanding direct orders have been reconciled.
+
 ### Razorpay setup
 
-1. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `server/.env`. Restart the API after changing them. Start with test credentials and use Razorpay's test card, UPI, or Net Banking flow.
-2. Enable automatic capture and the payment methods you offer in the Razorpay Dashboard.
-3. Register `https://YOUR-DOMAIN/api/payments/razorpay/webhook` with the `payment.captured` and `qr_code.credited` events. Set the matching `RAZORPAY_WEBHOOK_SECRET` in `server/.env`. Use a public HTTPS URL so Razorpay can confirm orders even after shoppers leave checkout.
+1. Complete [Razorpay activation](https://razorpay.com/blog/instant-payment-gateway-activation-india/) and generate keys under Accounts & Settings → API Keys. Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `server/.env.local`. Start with test credentials. Keep secrets out of client variables and Git.
+2. Enable automatic capture and request UPI, credit and debit cards, net banking, wallets and EMI in the Razorpay Dashboard. Availability depends on provider approval and transaction eligibility. Select approved methods in **Admin → Settings → Integrations** and save.
+3. Under [Accounts & Settings → Webhooks](https://razorpay.com/docs/payments/payments/dashboard/), register `https://YOUR-DOMAIN/api/payments/razorpay/webhook` with `payment.captured` and, for inline QR, `qr_code.credited`. Set the matching `RAZORPAY_WEBHOOK_SECRET` in `server/.env.local`. Use a public HTTPS URL so Razorpay can confirm orders even after shoppers leave checkout.
 4. To show a scannable QR directly on the payment step, activate the Razorpay QR Code API for your live account and set `RAZORPAY_UPI_QR_ENABLED=true` with live keys. With test keys or without inline QR enabled, UPI opens in Razorpay Checkout.
 
-Older confirmed UPI orders can still use their existing tracking QR with the optional `UPI_MERCHANT_*` settings. Record verified receipts for those orders in `order.upiPaidAt`.
+5. Restart the API, test successful and cancelled transactions, then configure live keys and the live webhook on your host when approved. Cash on delivery stays available.
 
 Newsletter signups are stored in MongoDB. Sending campaigns requires an email delivery service.
 

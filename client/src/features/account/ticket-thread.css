@@ -1,0 +1,5 @@
+.ticket-thread { display: grid; gap: .65rem; min-width: 0; }
+.ticket-thread article { padding: .8rem 1rem; border-radius: .65rem; background: var(--ac-tint, #f3f6f8); overflow-wrap: anywhere; }
+.ticket-thread article[data-sender="support"] { background: var(--ac-accent, #e6f6eb); }
+.ticket-thread time { display: inline-block; margin-left: .65rem; font-size: .84em; }
+.ticket-thread p { margin-top: .35rem; white-space: pre-wrap; }

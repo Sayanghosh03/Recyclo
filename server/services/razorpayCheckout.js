@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { checkoutError } from './orderCheckout.js';
 
-export const gatewayMethods = { upi: 'upi', card: 'card', 'net-banking': 'netbanking' };
+export { gatewayMethods } from '../../shared/checkout.mjs';
 
 export function paymentMode() {
     const keyId = process.env.RAZORPAY_KEY_ID?.trim();

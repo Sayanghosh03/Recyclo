@@ -195,7 +195,7 @@
 
 .bulk-quote-form > .bulk-quote-form-heading,
 .bulk-quote-form > .bulk-field-full,
-.bulk-quote-form > .demo-note,
+.bulk-quote-form > .request-error,
 .bulk-quote-form > button {
     grid-column: 1 / -1;
 }

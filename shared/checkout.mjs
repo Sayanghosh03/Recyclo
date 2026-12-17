@@ -5,11 +5,20 @@ export const shippingMethods = [
 ];
 
 export const paymentMethods = [
-    { id: 'upi', label: 'UPI', description: 'Pay using a UPI app', icon: 'bolt' },
-    { id: 'card', label: 'Credit / Debit Card', description: 'Pay using a card', icon: 'paymentCard' },
-    { id: 'cod', label: 'Cash on Delivery', description: 'Pay at your doorstep', icon: 'boxes' },
-    { id: 'net-banking', label: 'Net Banking', description: 'Pay through your bank', icon: 'file' },
+    { id: 'upi', label: 'UPI', description: 'Pay securely using a UPI app', icon: 'bolt' },
+    { id: 'card', label: 'Credit / Debit Card', description: 'Pay with Visa, Mastercard or RuPay', icon: 'paymentCard' },
+    { id: 'net-banking', label: 'Net Banking', description: 'Pay through your bank account', icon: 'bank' },
+    { id: 'wallet', label: 'Wallets', description: 'Choose an eligible digital wallet', icon: 'wallet' },
+    { id: 'emi', label: 'EMI', description: 'Check eligibility and monthly instalments', icon: 'calendar' },
+    { id: 'cod', label: 'Cash on Delivery', description: 'Pay in cash when your order is delivered', icon: 'cash' },
 ];
+
+export const gatewayMethods = { upi: 'upi', card: 'card', 'net-banking': 'netbanking', wallet: 'wallet', emi: 'emi' };
+
+export function canOrderProduct(item, accountType) {
+    const department = item.department || (item.category === 'Refurbished' ? 'refurbished' : 'raw-materials');
+    return accountType !== 'business' || (department === 'raw-materials' && (item.unit ?? 'kg') === 'kg');
+}
 
 export function isCheckoutAddress({ name, email, phone, address, pinCode }) {
     return typeof name === 'string' && name.trim().length > 0 && name.length <= 160 &&
@@ -19,7 +28,7 @@ export function isCheckoutAddress({ name, email, phone, address, pinCode }) {
         typeof pinCode === 'string' && /^[1-9][0-9]{5}$/.test(pinCode);
 }
 
-export function checkoutAmounts(entries, shipping) {
+export function checkoutAmounts(entries, shipping, coupon = null) {
     let subtotalPaise = 0;
     let itemsPaise = 0;
     for (const { item, quantity, total } of entries) {
@@ -27,8 +36,10 @@ export function checkoutAmounts(entries, shipping) {
         subtotalPaise += Math.round(reference * 100) * quantity;
         itemsPaise += Math.round(total * 100);
     }
+    const couponPaise = coupon ? Math.round(itemsPaise * coupon.percent / 100) : 0;
     return {
-        subtotalPaise, discountPaise: subtotalPaise - itemsPaise,
-        shippingPaise: shipping.feePaise, totalPaise: itemsPaise + shipping.feePaise,
+        subtotalPaise, discountPaise: subtotalPaise - itemsPaise + couponPaise,
+        ...(coupon && { couponCode: coupon.code, couponPaise }),
+        shippingPaise: shipping.feePaise, totalPaise: itemsPaise - couponPaise + shipping.feePaise,
     };
 }

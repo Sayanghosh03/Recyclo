@@ -1,4 +1,6 @@
 export const storefrontPages = [
+    ['all', 'All storefront pages', '*'],
+    ['sell-guide', 'Sorting guide', '/sell/what-belongs-where'],
     ['home', 'Home', '/'], ['shop', 'Shop', '/shop'], ['products', 'Product details', '/products', true],
     ['sell', 'Sell Waste & Electronics', '/sell'], ['sell-waste', 'Sell Waste', '/sell-waste'], ['sell-electronics', 'Sell Electronics', '/sell-electronics'],
     ['businesses', 'Business', '/businesses'], ['bulk-order', 'Bulk Order', '/businesses/bulk-order'],

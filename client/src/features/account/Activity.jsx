@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
+import OrderProgress from '../../components/common/OrderProgress';
 import encodePhoto from '../../utils/encodePhoto';
-import { Badge, date, download, email, Empty, Go, money, Panel, pathFor, phone, Stats, status, tabs, Thumb, useAccount } from './AccountUI';
+import { Badge, date, download, email, Empty, Go, money, Panel, pathFor, phone, Stats, status, Thumb, useAccount } from './AccountUI';
 
 const count = (rows, state) => rows.filter(r => status(r) === state).length;
 const openDetails = (open, record, title) => open({ type: 'details', title, record });
@@ -20,22 +21,21 @@ function ProfileSummary() {
     const { user, open, save } = useAccount();
     const picker = useRef(null);
     const [uploading, setUploading] = useState(false);
+    const [confirming, setConfirming] = useState(false);
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
     const photoAction = user.profilePhoto ? 'Change profile photo' : 'Add profile photo';
 
-    async function uploadPhoto(event) {
-        const file = event.currentTarget.files[0];
-        event.currentTarget.value = '';
-        if (!file || uploading) return;
-
+    async function updatePhoto(file) {
+        if (uploading) return;
+        setConfirming(false);
         setUploading(true);
-        setMessage('Uploading profile photo…');
+        setMessage(file ? 'Uploading profile photo…' : 'Removing profile photo…');
         setError('');
         try {
-            const photo = await encodePhoto(file, { maxDimension: 320 });
-            await save('profile-photo', { photo });
-            setMessage('Profile photo updated.');
+            const change = file ? { photo: await encodePhoto(file, { maxDimension: 320 }) } : { action: 'remove' };
+            await save('profile-photo', change);
+            setMessage(file ? 'Profile photo updated.' : 'Profile photo removed.');
         } catch (error) {
             setMessage('');
             setError(error instanceof DOMException ? 'This photo could not be opened. Choose another image.' : error.message);
@@ -47,7 +47,11 @@ function ProfileSummary() {
     return <section className="ac-banner">
         <div className="ac-avatar ac-profile-avatar">
             {user.profilePhoto ? <img src={user.profilePhoto} alt="" /> : <Icon name="user" size={44} />}
-            <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={uploadPhoto} />
+            <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={event => {
+                const file = event.target.files[0];
+                event.target.value = '';
+                if (file) updatePhoto(file);
+            }} />
             <button className="ac-profile-camera" type="button" aria-label={photoAction} title={photoAction}
                 aria-disabled={uploading} onClick={() => { if (!uploading) picker.current.click(); }}>
                 <Icon name="camera" size={18} />
@@ -56,6 +60,12 @@ function ProfileSummary() {
         <div className="ac-grow"><h2>Hello, {user.name}</h2>
             <div className="ac-contact"><span><Icon name="mail" size={19} />{email(user.email)}</span>
                 <span><Icon name="phone" size={19} />{phone(user.mobile)}</span></div>
+            {user.profilePhoto && <div className="ac-photo-actions">
+                {confirming ? <>Remove profile photo?
+                    <button type="button" onClick={() => updatePhoto(null)}>Remove</button>
+                    <button type="button" onClick={() => setConfirming(false)}>Cancel</button>
+                </> : <button type="button" disabled={uploading} onClick={() => setConfirming(true)}><Icon name="trash" size={15} />Remove photo</button>}
+            </div>}
             <p className="ac-photo-feedback" role="status">{message}</p>
             {error && <p className="ac-photo-feedback" role="alert">{error}</p>}
         </div>
@@ -64,13 +74,13 @@ function ProfileSummary() {
 }
 
 export function Overview() {
-    const { orders, waste, electronics, upcoming, open } = useAccount();
+    const { orders, waste, electronics, upcoming, open, sections } = useAccount();
     const latest = electronics[0];
     return <>
         <ProfileSummary />
         <div className="ac-grid ac-overview">
             <Panel title="My Orders" icon="cart" action={<Go to="orders">View Orders</Go>}>
-                <Stats items={[[ 'package', orders.length, 'Total Orders'], ['refresh', count(orders,'Processing') + count(orders,'In Transit'), 'Active Orders','amber'],
+                <Stats items={[[ 'package', orders.length, 'Total Orders'], ['refresh', count(orders,'Order placed') + count(orders,'Processing') + count(orders,'In Transit'), 'Active Orders','amber'],
                     ['checkCircle', count(orders,'Delivered'), 'Delivered']]} />
             </Panel>
             <Panel title="Waste Submitted" icon="recycle" action={<Go to="waste">View Requests</Go>}>
@@ -93,11 +103,31 @@ export function Overview() {
                 </button>)}
             </Panel>
             <Panel title="Quick Links" icon="grid">
-                <div className="ac-quick">{tabs.slice(5).map(([id,icon,label]) => <Link key={id} to={pathFor(id)}>
+                <div className="ac-quick">{sections.slice(5).map(([id,icon,label]) => <Link key={id} to={pathFor(id)}>
                     <Icon name={icon} />{label}<Icon name="chevronRight" size={16} /></Link>)}</div>
             </Panel>
         </div>
     </>;
+}
+
+export function Quotes() {
+    const { quotes, open, reload } = useAccount();
+    return <Panel title="Material quotes" icon="file" action={<div className="ac-actions">
+        <Go onClick={reload}>Refresh</Go>
+        <Link className="ac-button primary" to="/businesses/bulk-order">Request a quote</Link>
+    </div>}>
+        {!quotes.length ? <Empty>No enquiries yet</Empty> : <div className="ac-table">
+            <table>
+                <thead><tr><th>Reference</th><th>Material</th><th>Quantity</th><th>Quote</th><th>Status</th><th>Updated</th></tr></thead>
+                <tbody>{quotes.map(row => <tr key={row.reference}>
+                    <td><button className="ac-go" onClick={() => openDetails(open, row, 'Enquiry details')}>{row.reference}</button></td>
+                    <td data-label="Material">{row.material}</td><td data-label="Quantity">{row.quantity}</td>
+                    <td data-label="Quote">{row.estimatedPaise == null ? '—' : money(row.estimatedPaise)}</td>
+                    <td data-label="Status"><Badge>{status(row)}</Badge></td><td data-label="Updated">{date(row.updatedAt)}</td>
+                </tr>)}</tbody>
+            </table>
+        </div>}
+    </Panel>;
 }
 
 function Filters({ rows, labels, selected, set }) {
@@ -112,7 +142,7 @@ export function Orders() {
     const [days, setDays] = useState('');
     const [sort, setSort] = useState('recent');
     const [filter, setFilter] = useState(0);
-    const labels = ['All Orders','Processing','In Transit','Delivered','Cancelled'];
+    const labels = ['All Orders','Order placed','Processing','In Transit','Delivered','Cancelled'];
     const rows = orders.filter(r => (!days || Date.now() - new Date(r.createdAt) < Number(days) * 86400000) &&
         [r.reference, ...r.order.lines.map(l => l.name)].join(' ').toLowerCase().includes(search.toLowerCase().trim()));
     const visible = rows.filter(r => !filter || status(r) === labels[filter]);
@@ -133,14 +163,17 @@ export function Orders() {
             const product = products.find(p => String(p.id) === first?.productId || p._id === first?.productId);
             return <section className="ac-panel ac-order" key={r.reference}>
                 <header><h2><Icon name="package" />Order #{r.reference}</h2><span>{date(r.createdAt)}</span>
-                    <strong>{money(r.order.totalPaise)}</strong><Badge>{status(r)}</Badge>
+                    <strong>{money(r.order.totalPaise)}</strong>
                     <div className="ac-actions">
+                        {r.order.directUpi && !r.order.upiPaidAt && r.status !== 'cancelled' &&
+                            <Link className="ac-button" to={'/tracking?type=order&code=' + encodeURIComponent(r.reference)}>View UPI payment</Link>}
                         <button className="ac-button primary" onClick={() => openDetails(open,r,'Track Order')}><Icon name="pin" size={16} />Track Order</button>
                         <button className="ac-button" onClick={() => openDetails(open,r,'Order details')}>View Details</button>
                         {r.status === 'completed' && <button className="ac-button" onClick={() => download(r,'Invoice')}><Icon name="download" size={16} />Invoice</button>}
                         {product?.stock > 0 && r.order.lines.length === 1 && <button className="ac-button" onClick={() => onAdd(product, Math.min(first.quantity, product.stock))}>Buy Again</button>}
                     </div>
                 </header>
+                <OrderProgress status={r.status} />
                 {r.order.lines.map(line => <div className="ac-row" key={line.productId}><Thumb line={line} />
                     <div className="ac-grow"><b>{line.name}</b><small>Qty {line.quantity} {line.unit === 'each' ? '' : line.unit}　 |　 Sold by Recyclo</small></div>
                     <strong>{money(line.totalPaise)}</strong></div>)}
@@ -150,17 +183,20 @@ export function Orders() {
 }
 
 export function Selling() {
-    const { view, waste, electronics, open, pickups } = useAccount();
+    const { view, waste, electronics, open } = useAccount();
     const [search, setSearch] = useState('');
     const [filter, setFilter] = useState(0);
     const scrap = view === 'waste';
     const rows = scrap ? waste : electronics;
     const labels = ['All Requests','Pending Valuation','Pickup Scheduled','Completed','Cancelled'];
+    for (const label of ['Approved','Pickup in Progress','Collected']) {
+        if (rows.some(r => status(r) === label)) labels.push(label);
+    }
     const visible = rows.filter(r => (!filter || status(r) === labels[filter]) &&
         [r.reference,name(r),r.material].join(' ').toLowerCase().includes(search.toLowerCase().trim()));
     return <>
         <Stats items={labels.map((label, i) => [['recycle','hourglass','truck','checkCircle','crossCircle'][i],
-            i ? count(rows, label) : rows.length, i ? label : 'Total Requests', i === 1 ? 'amber' : i === 4 ? 'red' : ''])} />
+            i ? count(rows, label) : rows.length, i ? label : 'Total Requests', i === 1 ? 'amber' : i === 4 ? 'red' : '']).slice(0, 5)} />
         {scrap && <div className="ac-banner ac-info"><Icon name="help" size={30} />
             <p><strong>Non-recoverable waste</strong> is sent for appropriate treatment and disposal when repair, refurbishment and recycling are unavailable.</p></div>}
         <div className="ac-actions"><Filters rows={rows} labels={labels} selected={filter} set={setFilter} />
@@ -170,13 +206,15 @@ export function Selling() {
             <div className="ac-panel ac-table"><table><thead><tr><th>{scrap ? 'Waste Item' : 'Device'} / Request Details</th>
                 <th>Submitted Date</th><th>{scrap ? 'Est. Weight' : 'Quantity'}</th><th>Valuation Status</th><th>Pickup Status</th><th>Action</th></tr></thead>
                 <tbody>{visible.map(r => {
-                    const track = r.status === 'confirmed';
+                    const approved = r.status === 'confirmed';
+                    const track = approved && r.pickup;
                     const complete = r.status === 'completed';
                     return <tr key={r.reference}><td><div className="ac-item"><Thumb item={r} /><div><b>{name(r)}</b><small>Request ID {r.reference}</small></div></div></td>
-                        <td data-label="Submitted">{date(r.createdAt)}</td><td data-label="Quantity">{r.quantity}</td><td data-label="Valuation"><Badge>{complete || track ? 'Valuation Completed' : r.status === 'cancelled' ? 'Cancelled' : 'Pending Valuation'}</Badge></td>
-                        <td data-label="Pickup">{!complete && !track && r.status !== 'cancelled' ? 'Not Scheduled' : <Badge>{status(r)}</Badge>}</td>
+                        <td data-label="Submitted">{date(r.createdAt)}</td><td data-label="Quantity">{r.quantity}</td><td data-label="Valuation"><Badge>{approved ? 'Approved' : complete ? 'Valuation Completed' : r.status === 'cancelled' ? 'Cancelled' : 'Pending Valuation'}</Badge>
+                            {r.estimatedPaise != null && <small>Estimate {money(r.estimatedPaise)}</small>}</td>
+                        <td data-label="Pickup">{r.pickup ? <Badge>{status(r.pickup)}</Badge> : !complete && r.status !== 'cancelled' ? 'Not Scheduled' : <Badge>{status(r)}</Badge>}</td>
                         <td><button className={'ac-button' + (track ? ' primary' : '')} onClick={() => complete ? download(r) :
-                            openDetails(open, track ? pickups.find(p => p.relatedReference === r.reference) || r : r, track ? 'Track Pickup' : 'Request details')}>
+                            openDetails(open, track || r, track ? 'Track Pickup' : 'Request details')}>
                             {complete ? 'Download Receipt' : track ? 'Track Pickup' : 'View Request'}</button></td></tr>;
                 })}</tbody></table></div>}
     </>;

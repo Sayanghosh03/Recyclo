@@ -2,150 +2,213 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon';
 import { CartProductImage } from '../cart/CartContent';
-import DeliveryAddressFields, { readDeliveryAddress } from './DeliveryAddressFields';
+import { getMinimumQuantity } from '../cart/cartItems';
+import DeliveryAddressFields from './DeliveryAddressFields';
 import { formatBulkPrice } from '../products/bulkPricing';
+import { apiRequest } from '../../services/api';
 import { paymentMethods, shippingMethods } from '../../../../shared/checkout.mjs';
 
 const money = paise => formatBulkPrice(paise / 100);
-const formatQuantity = new Intl.NumberFormat('en-IN').format;
+const short = rupees => '₹' + rupees.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const addressLine = row => row.address?.includes(row.pinCode) ? row.address : [row.address, row.pinCode].filter(Boolean).join(' ');
+const units = (item, quantity) => quantity.toLocaleString('en-IN') + ' ' +
+    (item.unit === 'each' ? (quantity === 1 ? 'unit' : 'units') : item.unit || 'kg');
 
-export function CheckoutAddress({ address, editing, pending, error, onEdit, onSave }) {
-    function saveAddress(event) {
-        event.preventDefault();
-        if (!pending) onSave(readDeliveryAddress(event.currentTarget));
-    }
-
-    return <section className="checkout-panel" aria-labelledby="checkout-address-title">
+export function CheckoutAddress({ addresses, selected, editing, initial, onSelect, onEdit, onSubmit, pending }) {
+    const form = editing?._id ? editing : initial;
+    return <form className="checkout-panel" id="checkout-address-form" onSubmit={onSubmit}>
         <header className="checkout-panel-heading">
-            <h2 id="checkout-address-title"><Icon name="pin" size={21} /> Delivery Address</h2>
-            {!editing && <button type="button" className="checkout-change" onClick={onEdit}>Change</button>}
+            <h2>Delivery Address</h2>
+            {!!addresses?.length && <button type="button" className="checkout-link" disabled={pending} onClick={() => onEdit(editing ? null : {})}>
+                {!editing && <Icon name="plus" size={19} />}{editing ? 'Cancel' : 'Add new address'}
+            </button>}
         </header>
-        {editing ? <>
-            <form id="checkout-address-form" onSubmit={saveAddress}>
-                <fieldset className="checkout-address-form" disabled={pending}>
-                    <legend className="sr-only">Delivery details</legend>
-                    <DeliveryAddressFields address={address} />
-                </fieldset>
-            </form>
-            {error && <p className="checkout-error" role="alert">{error}</p>}
-        </> : <div className="checkout-delivery-summary">
-            <span className="checkout-option-icon"><Icon name="home" size={23} /></span>
-            <div><strong>{address.name}</strong><p>{address.address}</p><p>PIN {address.pinCode} · {address.phone}</p></div>
-        </div>}
-    </section>;
+        {!addresses ? <p role="status">Loading addresses…</p> : editing || !addresses.length ?
+            <fieldset className="checkout-address-form" disabled={pending}>
+                <label>Address label<select name="label" defaultValue={form.label || 'Home'}><option>Home</option><option>Office</option><option>Other</option></select></label>
+                <DeliveryAddressFields address={form} />
+            </fieldset> :
+            addresses.map(row => <div key={row._id} className="checkout-row checkout-saved" data-selected={selected === row}>
+                <label><input type="radio" name="addressId" checked={selected === row} onChange={() => onSelect(row)} disabled={pending} />
+                    <span><strong>{row.label}</strong>
+                        {selected === row && <span>{row.name}</span>}
+                        <span>{addressLine(row)}</span>
+                        {selected === row && row.phone && <span>+91 ••••••{row.phone.slice(-4)}</span>}
+                    </span>
+                </label>
+                <button type="button" className="checkout-link" onClick={() => onEdit(row)} disabled={pending}><Icon name="pencil" size={19} /> Edit</button>
+            </div>)}
+    </form>;
 }
 
 export function CheckoutShipping({ selected, onChange }) {
-    const [showEcoDetails, setShowEcoDetails] = useState(false);
-
-    return <fieldset className="checkout-panel checkout-fieldset">
-        <legend className="sr-only">Shipping Method</legend>
-        <h2 className="checkout-section-title"><Icon name="truck" size={22} /> Shipping Method</h2>
-        <div className="checkout-options">
-            {shippingMethods.map(option => <div key={option.id} className="checkout-shipping-row" data-selected={option.id === selected}>
-                <label className="checkout-option">
-                    <input type="radio" name="shipping" value={option.id} checked={selected === option.id} onChange={() => onChange(option.id)} />
-                    <span className="checkout-option-icon"><Icon name={option.icon} size={20} /></span>
-                    <span className="checkout-option-copy"><strong>{option.label}</strong><small>Estimated in {option.days}</small></span>
-                    <b>{money(option.feePaise)}</b>
-                </label>
-                {option.id === 'eco' && <button className="checkout-eco-help" type="button"
-                    aria-label="How Eco Delivery works" aria-expanded={showEcoDetails} aria-controls="checkout-eco-details"
-                    onClick={() => setShowEcoDetails(value => !value)}><Icon name="help" size={17} /></button>}
-            </div>)}
-            <div id="checkout-eco-details" className="checkout-eco-details" hidden={!showEcoDetails}>
-                <h3>How Eco Delivery works</h3>
-                <ul>
-                    <li><strong>Combined shipments.</strong> We group orders going to the same area.</li>
-                    <li><strong>Shorter routes.</strong> We plan efficient routes to use less fuel.</li>
-                    <li><strong>Lower-waste packaging.</strong> We use recycled cardboard and paper and minimise plastic.</li>
-                    <li><strong>Electric vehicles.</strong> We use them where available.</li>
-                    <li><strong>A flexible delivery window.</strong> Extra time lets us combine and route shipments more efficiently.</li>
-                </ul>
-            </div>
-        </div>
-    </fieldset>;
-}
-
-export function CheckoutPaymentOptions({ selected, onChange, pending, options }) {
-    const method = paymentMethods.find(option => option.id === selected);
-    return <fieldset className="checkout-panel checkout-fieldset" disabled={pending}>
-        <legend className="sr-only">Payment Methods</legend>
-        <h2 className="checkout-section-title"><Icon name="paymentCard" size={22} /> Payment Methods</h2>
-        {options.mode === 'test' && <p className="checkout-payment-note">Online checkout is in Razorpay test mode.</p>}
-        <div className="checkout-payment-inline">
-            <div className="checkout-options">
-                {paymentMethods.filter(option => options.methods.includes(option.id)).map(option => <label key={option.id} className="checkout-option" data-selected={option.id === selected}>
-                    <input type="radio" name="payment" value={option.id} checked={selected === option.id} onChange={() => onChange(option.id)} />
-                    <span className="checkout-option-icon"><Icon name={option.icon} size={20} /></span>
-                    <span className="checkout-option-copy"><strong>{option.label}</strong><small>{option.description}</small></span>
-                </label>)}
-            </div>
-            <div className="checkout-payment-note">
-                <h3>{selected === 'cod' ? 'Pay on delivery' : `Pay with ${method.label}`}</h3>
-                <Icon name={selected === 'upi' ? 'qr' : method.icon} size={34} />
-                <p>{selected === 'cod' ? 'Place your order and pay when it arrives.'
-                    : 'Complete payment on the next step to place your order.'}</p>
-            </div>
-        </div>
-    </fieldset>;
-}
-
-export function CheckoutPaymentDetails({ method, totalPaise, pending, onPlaceOrder, online, onRetry }) {
-    const { session, opening, problem } = online;
-    const amount = money(session?.totalPaise ?? totalPaise);
-    const cod = method.id === 'cod';
-    return <section className="checkout-panel checkout-payment-details" aria-labelledby="checkout-payment-title">
-        <h2 id="checkout-payment-title">{cod ? 'Pay on delivery' : `Pay with ${method.label}`}</h2>
-        {cod ? <>
-            <span className="checkout-option-icon"><Icon name={method.icon} size={21} /></span>
-            <p>We’ll confirm whether cash on delivery is available at your address.</p>
-            <button type="button" className="checkout-primary" disabled={pending} onClick={onPlaceOrder}>
-                <Icon name="bag" size={18} /> {pending ? 'Submitting…' : `Place Order · ${amount}`}
-            </button>
-        </> : <>
-            {session?.state === 'starting' && <p role="status">Preparing your payment…</p>}
-            {session?.state === 'restoring' && <p role="status">Checking your payment session…</p>}
-            {session?.state === 'processing' && <p role="status">Verifying your payment. Your order will appear here once payment is confirmed.</p>}
-            {session?.state === 'expired' && <p role="status">This payment session has expired. Go back to start a new payment.</p>}
-            {session?.state === 'pending' && (session.channel === 'qr' ? <>
-                <p>Scan this code with your UPI app.</p>
-                <img className="checkout-qr" src={session.imageUrl} alt="Scan to pay with UPI" width={224} height={224} />
-                <strong className="checkout-payment-amount">{amount}</strong>
-                <p role="status">Waiting for payment. This page updates automatically.</p>
-            </> : <>
-                <p>{method.id === 'card' ? 'Enter your card number, expiry date and CVV in the secure payment form.'
-                    : method.id === 'upi' ? 'Open the secure payment window to pay with UPI.'
-                        : 'Choose your bank in the secure payment window.'}</p>
-                <button type="button" className="checkout-primary" disabled={opening} onClick={onPlaceOrder}>
-                    <Icon name="shieldCheck" size={18} /> {opening ? 'Opening payment…' : `Pay ${amount}`}
-                </button>
-            </>)}
-            {problem && <p className="checkout-payment-error" role="alert">{problem}</p>}
-            {!session && <button type="button" className="checkout-primary" onClick={onRetry}>Retry payment setup</button>}
-        </>}
+    return <section className="checkout-panel" aria-labelledby="checkout-shipping">
+        <h2 id="checkout-shipping">Shipping Method</h2>
+        {shippingMethods.map(option => <label key={option.id} className="checkout-row" data-selected={option.id === selected}>
+            <input type="radio" name="shipping" value={option.id} checked={selected === option.id} onChange={() => onChange(option.id)} />
+            <span className="checkout-icon"><Icon name={option.id === 'express' ? 'delivery' : option.icon} size={30} /></span>
+            <span className="checkout-stretch"><strong>{option.label}</strong><small>Delivery in {option.days}</small></span>
+            <b>{short(option.feePaise / 100)}</b>
+        </label>)}
+        {selected === 'eco' && <details><summary>How Eco Delivery works</summary>
+            We combine nearby shipments to reduce trips and use lower-waste packaging when available.</details>}
     </section>;
 }
 
-export function CheckoutSummary({ lines, amounts, paying = false, children }) {
-    return <section className="checkout-panel checkout-summary" aria-labelledby="checkout-summary-title">
-        <header className="checkout-panel-heading"><h2 id="checkout-summary-title"><Icon name="bag" size={21} /> Order Summary</h2>
+function CheckoutCoupon({ coupon, onCoupon, pending, setPending }) {
+    const [error, setError] = useState('');
+    async function apply(event) {
+        event.preventDefault();
+        const code = new FormData(event.currentTarget).get('code');
+        setPending(true);
+        setError('');
+        try {
+            const result = await apiRequest('/checkout/coupon', { method: 'POST', body: JSON.stringify({ code }) });
+            onCoupon(result.coupon);
+        } catch (failure) {
+            setError(failure.message);
+        } finally {
+            setPending(false);
+        }
+    }
+    return <form className="checkout-row checkout-coupon" onSubmit={apply}>
+        <Icon name="tag" size={29} />
+        {coupon ? <>
+            <strong role="status">{coupon.code} applied · {coupon.percent}% off</strong>
+            <button type="button" className="checkout-link" onClick={() => onCoupon(null)}>Remove</button>
+        </> : <>
+            <input type="text" name="code" placeholder="Apply coupon code" aria-label="Coupon code" maxLength={32} required />
+            <button type="submit" className="checkout-primary" disabled={pending}>{pending ? 'Checking…' : 'Apply'}</button>
+        </>}
+        {error && <p className="checkout-error" role="alert">{error}</p>}
+    </form>;
+}
+
+export function CheckoutReview({ address, shipping, lines, onBack, onChange, ...couponProps }) {
+    return <section className="checkout-panel checkout-review">
+        <h2>Review Your Order</h2>
+        <div className="checkout-row checkout-tinted">
+            <Icon name="pin" size={34} />
+            <div className="checkout-stretch"><strong>{address.label} · {address.name}</strong><span>{addressLine(address)}</span></div>
+            <button type="button" className="checkout-change" onClick={onBack}>Change</button>
+        </div>
+        {lines.map(({ item, quantity, unitPrice }) => {
+            const full = Math.max(item.price, item.previousPrice || 0);
+            const discount = Math.round(100 * (1 - unitPrice / full));
+            return <div className="checkout-row checkout-product" key={item.id ?? item._id}>
+                <div className="checkout-photo"><CartProductImage item={item} /></div>
+                <div className="checkout-stretch">
+                    <strong>{item.name}</strong><span>{[item.grade, units(item, 1) + ' pack'].filter(Boolean).join(' · ')}</span>
+                    <div className="checkout-prices"><b>{short(unitPrice)}</b>
+                        {discount > 0 && <><del>{short(full)}</del><em>{discount}% off</em></>}
+                    </div>
+                    {quantity > item.stock && <small className="checkout-error" role="alert">Available stock · {units(item, item.stock)}</small>}
+                </div>
+                <div className="checkout-controls">
+                    <div><button type="button" disabled={quantity <= getMinimumQuantity(item)} aria-label={'Decrease ' + item.name}
+                        onClick={() => onChange(item, -1)}>−</button>
+                        <b>{quantity}</b>
+                        <button type="button" disabled={quantity >= item.stock} aria-label={'Increase ' + item.name}
+                            onClick={() => onChange(item, 1)}>+</button>
+                    </div>
+                    <button type="button" className="checkout-link" onClick={() => onChange(item, 0)}>Remove</button>
+                </div>
+            </div>;
+        })}
+        <div className="checkout-row">
+            <Icon name="truck" size={34} />
+            <div className="checkout-stretch"><strong>{shipping.label}</strong><small>{shipping.days}</small></div>
+            <button type="button" className="checkout-change" onClick={onBack}>Change</button>
+        </div>
+        <CheckoutCoupon {...couponProps} />
+    </section>;
+}
+
+function PaymentAction({ method, total, options, online, pending, onPay, onBack }) {
+    const { session, opening, problem, locked } = online;
+    const amount = money(session?.totalPaise ?? total);
+    const direct = method === 'upi' && !session && options.directUpi;
+    const qr = method === 'upi' && (options.inlineQr || direct);
+    const button = method === 'cod' ? 'Place Order · ' + amount : session ? 'Pay ' + amount :
+        direct ? 'Place order & pay ' + amount : qr ? 'Generate QR for ' + amount : 'Continue with ' + paymentMethods.find(row => row.id === method).label;
+    return <div className="checkout-action">
+        {session?.state === 'starting' && <p role="status">Preparing your payment…</p>}
+        {session?.state === 'restoring' && <p role="status">Checking your payment session…</p>}
+        {session?.state === 'processing' && <p role="status">Verifying your payment. Your order will appear here once confirmed.</p>}
+        {session?.state === 'expired' && <><p role="status">This payment session has expired.</p>
+            <button type="button" className="checkout-change" onClick={onBack}>Return to checkout</button></>}
+        {session?.state === 'pending' && session.channel === 'qr' && <>
+            <p>Scan with your UPI app to pay {amount}</p>
+            <img src={session.imageUrl} alt="Scan to pay with UPI" width={224} height={224} />
+            <p role="status">Waiting for payment. This page updates automatically.</p>
+        </>}
+        {(!session || (session.state === 'pending' && session.channel !== 'qr')) && <div className="checkout-pay-now">
+            {method === 'upi' && <div className="checkout-apps"><b>Google Pay</b><b>PhonePe</b><b>Paytm</b></div>}
+            <div>
+                {qr && !session && <><Icon name="qr" size={44} /><p>Scan with any UPI app</p></>}
+                {direct && <p className="checkout-note">{direct.name} · {direct.id}<br />We’ll confirm payment after checking the bank credit.</p>}
+                {session && <p>Complete payment in the secure Razorpay window.</p>}
+                <button type="button" className="checkout-primary" disabled={pending || locked} onClick={onPay}>
+                    {pending ? 'Submitting…' : opening ? 'Opening payment…' : button}</button>
+            </div>
+        </div>}
+        {problem && <p className="checkout-error" role="alert">{problem}</p>}
+    </div>;
+}
+
+export function CheckoutPaymentOptions({ selected, address, onChange, onAddress, restored, ...action }) {
+    const { options, online, pending, onBack } = action;
+    const locked = pending || online.locked;
+    const methods = paymentMethods.filter(row => restored ? row.id === selected : !options.mode || options.methods.includes(row.id));
+    if (!options.mode) methods.sort((a, b) => Number(options.methods.includes(b.id)) - Number(options.methods.includes(a.id)));
+    return <section className="checkout-panel checkout-payments">
+        <h2>{restored ? 'Resume Payment' : 'Select a Payment Method'}</h2>
+        {!restored && <div className="checkout-destination">
+            <Icon name="pin" size={25} /><span className="checkout-stretch">Delivering to <b>{address.label} · {address.pinCode}</b></span>
+            <button type="button" className="checkout-change" onClick={onAddress} disabled={locked}>Change</button>
+        </div>}
+        {options.mode === 'test' && <p>Razorpay is in test mode. No money will be charged.</p>}
+        {!restored && options.methods.length === 1 && <p className="checkout-note">Online payments are currently unavailable. You can pay in cash on delivery.</p>}
+        {methods.map(row => {
+            const active = selected === row.id;
+            const available = restored || options.methods.includes(row.id);
+            return <div key={row.id} className="checkout-method" data-selected={active}>
+                <label className="checkout-row" data-available={available}>
+                    <input type="radio" name="payment" checked={active} value={row.id} disabled={locked || !available || restored} onChange={() => onChange(row.id)} />
+                    <span className="checkout-icon"><Icon name={row.icon} size={28} /></span>
+                    <span className="checkout-stretch"><strong>{row.label}
+                        {row.id === 'upi' && available && <em>Recommended</em>}</strong><small>{row.description}</small></span>
+                    {available && row.id === 'card' && <span className="checkout-networks">Visa · Mastercard · RuPay</span>}
+                    {available ? <Icon name="down" size={21} /> : <small>Unavailable</small>}
+                </label>
+                {active && <PaymentAction method={row.id} {...action} />}
+            </div>;
+        })}
+        {!locked && online.session?.state !== 'expired' && <button type="button" className="checkout-link" onClick={onBack}>
+            <Icon name="left" size={16} />{restored ? 'Return to checkout' : 'Back to order summary'}</button>}
+    </section>;
+}
+
+export function CheckoutSummary({ lines, amounts, shipping, children }) {
+    return <aside className="checkout-panel checkout-summary" aria-labelledby="checkout-summary-title">
+        <header className="checkout-panel-heading"><h2 id="checkout-summary-title"><Icon name="bag" size={29} /> Order Summary</h2>
             <span>{lines.length} {lines.length === 1 ? 'item' : 'items'}</span></header>
         <ul className="checkout-items">
             {lines.map(({ item, quantity, total }) => <li key={item.id ?? item._id}>
-                <div className="checkout-item-photo"><CartProductImage item={item} /></div>
-                <div><Link to={`/products/${encodeURIComponent(item.id ?? item._id)}`}><strong>{item.name}</strong></Link>
-                    <p>Qty {formatQuantity(quantity)} {(item.unit ?? 'kg') === 'each' ? (quantity === 1 ? 'unit' : 'units') : item.unit ?? 'kg'}</p></div>
-                <strong>{formatBulkPrice(total)}</strong>
+                <div className="checkout-photo"><CartProductImage item={item} /></div>
+                <div className="checkout-stretch"><Link to={'/products/' + encodeURIComponent(item.id ?? item._id)}><b>{item.name}</b></Link>
+                    <p>Qty {units(item, quantity)}</p></div>
+                <b>{formatBulkPrice(total)}</b>
             </li>)}
         </ul>
         <dl className="checkout-totals">
             <div><dt>Subtotal</dt><dd>{money(amounts.subtotalPaise)}</dd></div>
-            <div><dt>Delivery</dt><dd>{money(amounts.shippingPaise)}</dd></div>
-            {amounts.discountPaise > 0 && <div className="checkout-discount"><dt>Discount</dt><dd>−{money(amounts.discountPaise)}</dd></div>}
-            <div className="checkout-total"><dt>{paying ? 'Total payable' : 'Total'}</dt><dd>{money(amounts.totalPaise)}</dd></div>
+            {amounts.discountPaise > (amounts.couponPaise || 0) && <div className="checkout-discount"><dt>Discount</dt><dd>−{money(amounts.discountPaise - (amounts.couponPaise || 0))}</dd></div>}
+            {amounts.couponPaise > 0 && <div className="checkout-discount"><dt>Coupon · {amounts.couponCode}</dt><dd>−{money(amounts.couponPaise)}</dd></div>}
+            <div><dt>{shipping.label}</dt><dd>{money(amounts.shippingPaise)}</dd></div>
+            <div className="checkout-tinted checkout-total"><dt>Total</dt><dd aria-live="polite">{money(amounts.totalPaise)}</dd></div>
         </dl>
-        {amounts.discountPaise > 0 && <p className="checkout-savings"><Icon name="leaf" size={19} /> You save {money(amounts.discountPaise)} on this order.</p>}
+        {amounts.discountPaise > 0 && <p className="checkout-tinted checkout-savings"><Icon name="leaf" size={23} /> You save {money(amounts.discountPaise)} on this order.</p>}
         {children}
-    </section>;
+    </aside>;
 }
