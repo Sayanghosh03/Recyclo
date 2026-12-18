@@ -1,29 +1,34 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../components/common/Icon';
-import BrandMark from '../components/layout/BrandMark';
 import { recoverySteps } from '../features/waste-listings/recoverySteps';
 import './process.css';
 
 const stepIcons = ['truck', 'search', 'chip', 'sprout'];
 const stepLabels = ['Collect', 'Sort and assess', 'Refurbish or recover', 'Residual treatment'];
+const stepImages = [
+    '/images/process/collect.png',
+    '/images/process/repair-refurbish.png',
+    '/images/process/recover-materials.png',
+    '/images/process/responsible-disposal.png',
+];
 const processOutcomes = [
     {
         title: 'Repair & Refurbish',
         description: 'Devices that can be repaired are restored, tested, and prepared for resale.',
-        image: '/images/process/repair-refurbish.jpg',
+        image: '/images/process/repair-refurbish.png',
         alt: 'Technician repairing a laptop.',
     },
     {
         title: 'Recover Materials',
         description: 'Unusable devices are dismantled to recover valuable materials such as copper, aluminium, and plastics.',
-        image: '/images/process/recover-materials.jpg',
+        image: '/images/process/recover-materials.png',
         alt: 'Gloved technician working with electronic components.',
     },
     {
         title: 'Responsible Disposal',
         description: 'Remaining hazardous or non-recoverable waste is sent for appropriate treatment.',
-        image: '/images/process/responsible-disposal.jpg',
+        image: '/images/process/responsible-disposal.png',
         alt: 'Workers sort electronic waste at a recycling facility.',
     },
 ];
@@ -53,49 +58,50 @@ const processBenefits = [
 export default function Process() {
     const [active, setActive] = useState(0);
     const step = recoverySteps[active];
-    const total = recoverySteps.length;
-
-    function moveStep() {
-        setActive(current => (current + 1) % total);
-    }
 
     return <div className="process-page">
         <section className="process-hero" aria-labelledby="process-title">
             <div className="shell">
-                <p className="process-eyebrow">How Recyclo works</p>
-                <h1 id="process-title">From waste to a valuable resource.</h1>
-                <p>We collect electronic waste, restore devices for reuse, recover valuable materials, and send the remaining waste for treatment.</p>
+                <div className="process-hero-copy">
+                    <h1 id="process-title">From waste to valuable resources.</h1>
+                    <p>We collect e-waste, restore devices for reuse, recover valuable materials, and safely treat what remains.</p>
+                    <div className="process-hero-actions">
+                        <Link className="process-hero-primary" to="/pickup">Request a Pickup <Icon name="arrow" size={17} /></Link>
+                        <Link className="process-hero-secondary" to="/shop">Explore Marketplace</Link>
+                    </div>
+                </div>
+                <div className="process-hero-media" aria-hidden="true">
+                    <img src="/images/process/process-hero.png" alt="" fetchPriority="high" />
+                </div>
             </div>
         </section>
         <section className="shell process-journey" aria-labelledby="journey-title">
             <div className="process-intro">
-                <p className="process-eyebrow">Our four-step journey</p>
-                <h2 id="journey-title">What happens after collection?</h2>
-                <p>Choose a step to see how Recyclo handles devices and materials.</p>
+                <p className="process-eyebrow">How our process works</p>
+                <h2 id="journey-title">A simple, responsible four-step process.</h2>
+                <p>From collection to treatment, here’s how Recyclo gives e-waste a life.</p>
             </div>
             <div className="process-layout">
                 <div className="process-cycle" role="group" aria-label="Recovery steps">
-                    <div className="process-hub" aria-hidden="true"><BrandMark /> Recyclo</div>
                     {recoverySteps.map(({ title }, index) => (
                         <button key={title} type="button" className="process-step" aria-pressed={active === index}
                             aria-controls="process-detail" onClick={() => setActive(index)}>
-                            <span>{String(index + 1).padStart(2, '0')}</span>
-                            <Icon name={stepIcons[index]} size={20} />
-                            {stepLabels[index]}
+                            <span className="process-step-icon"><Icon name={stepIcons[index]} size={27} /></span>
+                            <span className="process-step-copy">
+                                <strong>{index + 1}. {index === 1 ? 'Sort & assess' : stepLabels[index]}</strong>
+                                <small>{index === 0 ? 'Households and businesses schedule an e-waste pickup or drop-off.' :
+                                    index === 1 ? 'Devices are checked securely and grouped for reuse, recovery, or treatment.' :
+                                    index === 2 ? 'Repairable devices are prepared for reuse; others for material recovery.' :
+                                    'Remaining waste goes to authorized treatment facilities.'}</small>
+                            </span>
                         </button>
                     ))}
                 </div>
                 <div id="process-detail" className="process-detail">
-                    <div aria-live="polite" aria-atomic="true">
-                        <p className="process-eyebrow">Step {String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}</p>
-                        <h3>{step.title}</h3>
+                    <img src={stepImages[active]} alt={stepLabels[active]} />
+                    <div className="process-detail-copy" aria-live="polite" aria-atomic="true">
+                        <h3>{active + 1}. {step.title}</h3>
                         <p>{step.description}</p>
-                    </div>
-                    <div className="process-controls">
-                        <div className="process-dots" aria-hidden="true">
-                            {recoverySteps.map(({ title }, index) => <span key={title} data-active={active === index} />)}
-                        </div>
-                        <button type="button" aria-label="Next step" onClick={moveStep}><Icon name="arrow" size={18} /></button>
                     </div>
                 </div>
             </div>

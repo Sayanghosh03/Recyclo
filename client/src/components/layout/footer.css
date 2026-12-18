@@ -4,9 +4,9 @@
     --footer-highlight: var(--theme-footer-highlight);
     --footer-field: #f5faf6;
     --footer-button: #28674b;
-    --footer-top-space: clamp(1.1rem, 1.6vw, 1.6rem);
-    --footer-bottom-gap: clamp(.7rem, 1.25vw, 1.1rem);
-    --footer-bottom-space: .6rem;
+    --footer-top-space: clamp(1.35rem, 2vw, 1.85rem);
+    --footer-bottom-gap: clamp(.85rem, 1.35vw, 1.25rem);
+    --footer-bottom-space: .65rem;
     padding-top: var(--footer-top-space);
     background: var(--theme-footer-background);
     color: var(--footer-ink);
