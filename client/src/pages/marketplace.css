@@ -52,3 +52,258 @@
         grid-template-columns: 1fr;
     }
 }
+
+.sell-electronics-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    height: clamp(13rem, 19vw, 17rem);
+    min-height: clamp(13rem, 19vw, 17rem);
+    margin: clamp(.65rem, 1.35vw, 1.2rem) auto 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--media-radius);
+    background: var(--theme-tint);
+    color: var(--ink);
+}
+.sell-electronics-hero-copy {
+    position: relative;
+    z-index: 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: clamp(1.2rem, 3.4vw, 2.8rem);
+    background: linear-gradient(110deg, var(--theme-tint), var(--theme-tint));
+}
+.sell-electronics-hero-copy::after {
+    position: absolute;
+    z-index: -1;
+    inset: -18% -6.5rem -18% auto;
+    width: 12rem;
+    border-radius: 50%;
+    background: var(--theme-tint);
+    content: "";
+}
+.sell-electronics-hero .eyebrow {
+    color: var(--accent);
+    font-size: .72rem;
+    letter-spacing: .11em;
+}
+.sell-electronics-hero h1 {
+    max-width: 13ch;
+    margin-block: .5rem .62rem;
+    font-size: clamp(2rem, 4vw, 3.3rem);
+    font-weight: 820;
+    letter-spacing: -.045em;
+    line-height: 1.02;
+    text-wrap: balance;
+}
+.sell-electronics-hero h1::after {
+    display: block;
+    width: 2.35rem;
+    height: 3px;
+    margin-top: .68rem;
+    border-radius: 2px;
+    background: #23804c;
+    content: "";
+}
+.sell-electronics-hero p {
+    max-width: 48ch;
+    color: var(--muted);
+    font-size: clamp(.87rem, 1.1vw, 1rem);
+    line-height: 1.5;
+}
+.sell-electronics-hero > img {
+    grid-column: 2;
+    width: calc(100% + 3.8rem);
+    height: 100%;
+    min-height: inherit;
+    margin-left: -3.8rem;
+    object-fit: cover;
+    object-position: center;
+}
+
+.electronics-options.page-section {
+    padding-block: clamp(1.15rem, 2vw, 1.65rem) clamp(1.25rem, 2.1vw, 1.8rem);
+}
+.electronics-options-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .85rem;
+}
+.electronics-options-heading h2 {
+    margin: 0;
+    font-size: clamp(1.35rem, 2.15vw, 1.8rem);
+    font-weight: 800;
+}
+.electronics-options-heading h2::after { display: none; }
+.electronics-options-heading > a {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: .42rem;
+    color: var(--accent);
+    font-size: .86rem;
+    font-weight: 720;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+}
+.electronics-options-heading > a:hover { color: var(--theme-action-hover); }
+.electronics-options-heading svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+.electronics-options-grid { gap: clamp(.7rem, 1.2vw, 1rem); }
+.electronics-options-grid article {
+    border-radius: .65rem;
+    box-shadow: 0 2px 6px rgb(18 45 34 / .035);
+}
+.electronics-options-grid img {
+    display: block;
+    aspect-ratio: 2.55;
+    object-fit: cover;
+}
+.electronics-options-grid article > div { padding: .72rem clamp(.8rem, 1.3vw, 1rem) .8rem; }
+.electronics-options-grid h3 {
+    color: var(--ink);
+    font-size: clamp(1.2rem, 1.7vw, 1.45rem);
+    font-weight: 800;
+}
+.electronics-options-grid p {
+    margin-top: .23rem;
+    color: var(--muted);
+    font-size: .9rem;
+    line-height: 1.45;
+}
+.electronics-options-grid .text-button {
+    min-height: 2.35rem;
+    margin-top: .18rem;
+    font-size: .87rem;
+}
+.electronics-options-grid .text-button span { font-size: 1.1rem; }
+.electronics-card-cta {
+    display: inline-flex;
+    min-height: 2.45rem;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    margin-top: .58rem;
+    padding: .48rem .9rem;
+    border-radius: .5rem;
+    background: var(--theme-action);
+    color: var(--theme-action-ink);
+    font-size: .87rem;
+    font-weight: 740;
+    line-height: 1.25;
+}
+.electronics-card-cta:hover { background: var(--theme-action-hover); }
+.electronics-card-cta span { font-size: 1.12rem; }
+
+.sell-electronics-form-section.page-section { padding-block: 0 clamp(1.4rem, 2.5vw, 2rem); }
+.sell-electronics-form.site-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .72rem clamp(.8rem, 1.5vw, 1.2rem);
+    padding: clamp(.9rem, 1.65vw, 1.2rem);
+    border-radius: .65rem;
+    background: var(--theme-surface);
+    box-shadow: 0 2px 8px rgb(18 45 34 / .035);
+}
+.sell-electronics-form-heading {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .08rem;
+}
+.sell-electronics-form-heading .electronics-form-title {
+    font-size: clamp(1.3rem, 2vw, 1.65rem);
+    font-weight: 800;
+}
+.sell-electronics-form-heading .electronics-form-title::after { display: none; }
+.sell-electronics-form-heading p {
+    margin-top: .15rem;
+    color: var(--muted);
+    font-size: .9rem;
+}
+.sell-electronics-form-note {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: .45rem;
+    padding: .45rem .7rem;
+    border-radius: .48rem;
+    background: var(--theme-tint);
+    color: var(--ink);
+    font-size: .76rem;
+    line-height: 1.25;
+}
+.sell-electronics-form-note > span {
+    display: grid;
+    width: 1rem;
+    height: 1rem;
+    place-items: center;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: .68rem;
+    font-weight: 800;
+}
+.sell-electronics-form.site-form label {
+    gap: .32rem;
+    font-size: .84rem;
+    font-weight: 730;
+}
+.sell-electronics-form.site-form :is(input, select, textarea) {
+    min-height: 2.45rem;
+    padding: .52rem .72rem;
+    border-radius: .36rem;
+    font-size: .87rem;
+}
+.sell-electronics-form.site-form select { color: var(--muted); }
+.sell-electronics-form.site-form textarea { min-height: 3rem; resize: vertical; }
+.sell-electronics-form .sell-electronics-details { grid-column: 1 / -1; }
+.sell-electronics-form.site-form > button {
+    min-width: 11.5rem;
+    min-height: 2.65rem;
+    padding: .52rem .95rem;
+    border-radius: .48rem;
+    background: var(--theme-action);
+    color: var(--theme-action-ink);
+    font-size: .92rem;
+}
+.sell-electronics-form.site-form > button:hover { background: var(--theme-action-hover); }
+
+@media (max-width: 39rem) {
+    .sell-electronics-hero { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; }
+    .sell-electronics-hero-copy { padding: 1.15rem 1.1rem .85rem; }
+    .sell-electronics-hero-copy::after { display: none; }
+    .sell-electronics-hero h1 { max-width: 15ch; font-size: clamp(1.8rem, 8vw, 2.5rem); }
+    .sell-electronics-hero > img {
+        grid-column: 1;
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        max-height: 13rem;
+        margin: 0;
+        aspect-ratio: 2.2;
+    }
+    .electronics-options-heading { align-items: flex-start; flex-direction: column; gap: .45rem; }
+    .electronics-options-heading > a { font-size: .77rem; }
+    .electronics-options-heading svg { width: 1rem; height: 1rem; }
+    .electronics-options-grid { grid-template-columns: minmax(0, 1fr); }
+    .electronics-options-grid img { aspect-ratio: 2.6; }
+    .sell-electronics-form.site-form { grid-template-columns: minmax(0, 1fr); }
+    .sell-electronics-form-heading { align-items: flex-start; flex-direction: column; }
+    .sell-electronics-form .sell-electronics-details { grid-column: 1; }
+    .sell-electronics-form.site-form > button { width: 100%; }
+}
