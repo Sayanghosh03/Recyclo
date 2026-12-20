@@ -30,6 +30,7 @@ const Policy = lazy(() => import('./pages/Policy'));
 const Help = lazy(() => import('./pages/Help'));
 const SellGuide = lazy(() => import('./pages/SellGuide'));
 const Business = lazy(() => import('./pages/Business'));
+const SecureDataDestruction = lazy(() => import('./pages/SecureDataDestruction'));
 const BulkOrder = lazy(() => import('./pages/BulkOrder'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Pickup = lazy(() => import('./pages/Pickup'));
@@ -107,6 +108,7 @@ function AppRoutes() {
                 <Route path="/sell-waste" element={<SellWaste />} />
                 <Route path="/sell-electronics" element={<SellElectronicsRedirect />} />
                 <Route path="/businesses" element={<Business />} />
+                <Route path="/businesses/secure-data-destruction" element={<SecureDataDestruction />} />
                 <Route path="/businesses/bulk-order" element={<BulkOrder materials={bulkMaterials} loading={loadingProducts} />} />
                 <Route path="/process" element={<Process />} />
                 <Route path="/about" element={<About />} />

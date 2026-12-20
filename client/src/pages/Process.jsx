@@ -16,20 +16,20 @@ const processOutcomes = [
     {
         title: 'Repair & Refurbish',
         description: 'Devices that can be repaired are restored, tested, and prepared for resale.',
-        image: '/images/process/repair-refurbish.png',
-        alt: 'Technician repairing a laptop.',
+        image: '/images/process/outcome-repair-refurbish.png',
+        alt: 'Technicians repairing and testing computer hardware.',
     },
     {
         title: 'Recover Materials',
         description: 'Unusable devices are dismantled to recover valuable materials such as copper, aluminium, and plastics.',
-        image: '/images/process/recover-materials.png',
-        alt: 'Gloved technician working with electronic components.',
+        image: '/images/process/outcome-recover-materials.png',
+        alt: 'Workers sorting copper and electronic components at a recycling facility.',
     },
     {
         title: 'Responsible Disposal',
         description: 'Remaining hazardous or non-recoverable waste is sent for appropriate treatment.',
-        image: '/images/process/responsible-disposal.png',
-        alt: 'Workers sort electronic waste at a recycling facility.',
+        image: '/images/process/outcome-responsible-disposal.png',
+        alt: 'Technicians sorting and inspecting electronic equipment for responsible handling.',
     },
 ];
 const processBenefits = [

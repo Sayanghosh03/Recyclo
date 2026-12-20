@@ -261,7 +261,7 @@ function Compliance() {
                     <span className="b2b-spotlight-icon"><Icon name="lock" size={27} /></span>
                     <h3>Secure<br />Data Destruction</h3>
                     <p>Ask about secure handling for data-bearing equipment and the records available for your collection.</p>
-                    <BusinessLink to={enquiry} variant="lime" state={{ message: 'I’d like to discuss secure data destruction and the available documentation.' }}>Learn More</BusinessLink></div>
+                    <BusinessLink to="/businesses/secure-data-destruction" variant="lime">Learn More</BusinessLink></div>
             </article>
             <article data-home-reveal>
                 <img src={images + 'electronics-recovery.webp'} alt="" loading="lazy" />

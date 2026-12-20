@@ -160,7 +160,9 @@
 
 .process-cycle {
     display: grid;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
     gap: .25rem;
+    height: 100%;
 }
 
 .process-step {
@@ -220,7 +222,8 @@
 
 .process-detail {
     position: relative;
-    min-height: 23.5rem;
+    width: 100%;
+    aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: .8rem;
     background: #dce8de;
@@ -372,8 +375,18 @@
 }
 
 .process-cta-banner {
+    position: relative;
     width: min(72rem, calc(100% - 2rem));
     margin-inline: auto;
+}
+
+.process-cta-actions {
+    position: absolute;
+    right: -4.5rem;
+    top: 82%;
+    transform: translateY(-50%);
+    flex-direction: row;
+    flex-wrap: nowrap;
 }
 
 .process-cta-eyebrow {
@@ -467,10 +480,6 @@
         max-width: 34rem;
     }
 
-    .process-detail {
-        min-height: 21rem;
-    }
-
     .process-outcome-grid {
         grid-template-columns: minmax(0, 1fr);
         max-width: 34rem;
@@ -495,16 +504,27 @@
             linear-gradient(90deg, rgb(12 72 49 / 92%), rgb(12 72 49 / 48%)),
             url("/images/process/process-cta-bg.png") 62% center / cover no-repeat;
     }
+
+    .process-cta-actions {
+        position: static;
+        transform: none;
+        margin-top: 1.15rem;
+    }
 }
 
 @media (max-width: 28rem) {
     .process-hero-actions,
     .process-cta-actions {
-        flex-direction: column;
+        flex-direction: row;
+        flex-wrap: nowrap;
     }
 
     .process-hero-actions a,
     .process-cta-actions a {
-        width: 100%;
+        width: auto;
+        flex: 1 1 0;
+        min-width: 0;
+        padding-inline: .7rem;
+        white-space: nowrap;
     }
 }
