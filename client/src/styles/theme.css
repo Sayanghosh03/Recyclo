@@ -83,7 +83,7 @@
 .home-page :is(h1, h2)::after,
 .auth-dialog :is(.auth-form-panel h2, .auth-story h3)::after,
 .page-main :is(.page-hero h1, .section-head h2, .content-grid h2,
-    .electronics-options h2, .electronics-form-title, .process-hero h1, .process-intro h2,
+    .electronics-form-title, .process-hero h1, .process-intro h2,
     .process-detail h3)::after {
     display: block;
     width: 2.35rem;

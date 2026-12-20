@@ -13,7 +13,7 @@ const categories = [
     ['Recovered Materials', 'layers', '/shop/raw-materials'],
     ['Refurbished Devices', 'laptop', '/shop/refurbished'],
     ['Recycled Products', 'bag', '/shop/recycled-products'],
-    ['Sell Electronics', 'mobile', '/sell-electronics'],
+    ['Sell Electronics', 'mobile', '/sell#electronics-valuation'],
     ['Sell E-Waste', 'recycle', '/sell-waste'],
     ['Request a Pickup', 'calendar', '/pickup'],
     ['Bulk Collection', 'truck', '/pickup?type=bulk'],

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { apiRequest } from '../../services/api';
@@ -20,13 +20,29 @@ export default function RequestPage({
     submitAccessory,
     submitIcon,
     submitDisabled = false,
+    submitAccessoryFirst = false,
     serializeValues = values => values,
     onSubmitted,
+    modalOpen,
+    onModalClose,
+    dialogClassName,
+    dialogLabelledBy,
+    dialogCloseLabel = 'Close request form',
 }) {
     const { token, user } = useAuth();
     const [pending, setPending] = useState(false);
     const [reference, setReference] = useState('');
     const [error, setError] = useState('');
+    const dialogRef = useRef(null);
+
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        if (!dialog) return;
+        if (modalOpen) {
+            if (!dialog.open) dialog.showModal();
+            dialog.querySelector('button')?.focus();
+        } else if (dialog.open) dialog.close();
+    }, [modalOpen]);
 
     async function submit(event) {
         event.preventDefault();
@@ -50,6 +66,7 @@ export default function RequestPage({
 
     const sectionClasses = ['shell', 'page-section', sectionClassName].filter(Boolean).join(' ');
     const formClasses = ['site-form', formClassName].filter(Boolean).join(' ');
+    const isModal = modalOpen !== undefined;
     const submitButton = <button className="lime" type="submit" disabled={pending || submitDisabled}>
         {pending ? 'Sending…' : submitLabel}
         {!pending && submitIcon}
@@ -67,20 +84,31 @@ export default function RequestPage({
         <form className={formClasses} onSubmit={submit} aria-busy={pending || submitDisabled}>
             {children}
             {error && <p className="request-error" role="alert">{error}</p>}
-            {submitAccessory ? <div className="request-submit-actions">{submitButton}{submitAccessory}</div> : submitButton}
+            {submitAccessory ? <div className="request-submit-actions">
+                {submitAccessoryFirst ? <>{submitAccessory}{submitButton}</> : <>{submitButton}{submitAccessory}</>}
+            </div> : submitButton}
         </form>
     );
 
     return <>
-        {hero || <PageHero eyebrow={eyebrow} title={title}><p>{description}</p></PageHero>}
-        {intro}
-        <section className={sectionClasses}>
+        {!isModal && (hero || <PageHero eyebrow={eyebrow} title={title}><p>{description}</p></PageHero>)}
+        {!isModal && intro}
+        {isModal ? (
+            <dialog ref={dialogRef} className={dialogClassName} aria-labelledby={dialogLabelledBy}
+                onClose={() => { if (modalOpen) onModalClose?.(); }}
+                onClick={event => { if (event.target === dialogRef.current) onModalClose?.(); }}>
+                <button className="request-dialog-close" type="button" aria-label={dialogCloseLabel} onClick={onModalClose}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+                </button>
+                {requestContent}
+            </dialog>
+        ) : <section className={sectionClasses}>
             {aside ? (
                 <div className={['request-page-layout', layoutClassName].filter(Boolean).join(' ')}>
                     {requestContent}
                     {aside}
                 </div>
             ) : requestContent}
-        </section>
+        </section>}
     </>;
 }

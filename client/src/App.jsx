@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import MainLayout from './components/layout/MainLayout';
 import StorefrontNotice from './components/layout/StorefrontNotice';
 import { storefrontPage } from '../../shared/storefrontPages.mjs';
@@ -19,7 +19,6 @@ import NotFound from './pages/NotFound';
 import Process from './pages/Process';
 import Sell from './pages/Sell';
 import SellWaste from './pages/SellWaste';
-import SellElectronics from './pages/SellElectronics';
 import Wishlist from './pages/Wishlist';
 
 const Account = lazy(() => import('./pages/Account'));
@@ -47,6 +46,11 @@ export default function App() {
             </Routes>
         </BrowserRouter>
     );
+}
+
+function SellElectronicsRedirect() {
+    const { search } = useLocation();
+    return <Navigate to={{ pathname: '/sell', search, hash: '#electronics-valuation' }} replace />;
 }
 
 function AppRoutes() {
@@ -101,7 +105,7 @@ function AppRoutes() {
                 <Route path="/sell" element={<Sell />} />
                 <Route path="/sell/what-belongs-where" element={<SellGuide />} />
                 <Route path="/sell-waste" element={<SellWaste />} />
-                <Route path="/sell-electronics" element={<SellElectronics />} />
+                <Route path="/sell-electronics" element={<SellElectronicsRedirect />} />
                 <Route path="/businesses" element={<Business />} />
                 <Route path="/businesses/bulk-order" element={<BulkOrder materials={bulkMaterials} loading={loadingProducts} />} />
                 <Route path="/process" element={<Process />} />

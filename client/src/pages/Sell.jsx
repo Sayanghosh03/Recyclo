@@ -1,13 +1,16 @@
-import { useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../components/common/Icon';
 import SellCatalogue from './SellCatalogue';
 import SellHero from './SellHero';
+import ElectronicsValuationDialog from '../features/waste-listings/ElectronicsValuationDialog';
+import SellWaste from './SellWaste';
+import { reusableDevices } from '../../../shared/sellMaterials.mjs';
 import './sell.css';
 
 const images = '/images/sell/guide/';
-const reuseUrl = '/sell-electronics#electronics-valuation';
-const scrapUrl = '/sell-waste#sell-waste-form';
+const reuseUrl = '/sell#electronics-valuation';
+const scrapUrl = '/sell#waste-valuation';
 const guideUrl = '/sell/what-belongs-where';
 
 const devices = [
@@ -102,8 +105,8 @@ const faqs = [
     ['Do you offer pickup for my location?', 'Enter your collection PIN code and contact details. The team will confirm eligibility and arrange a date if pickup is available.'],
 ];
 
-function SellLink({ to, children }) {
-    return <Link className="sell-button" to={to}>
+function SellLink({ to, children, onClick }) {
+    return <Link className="sell-button" to={to} onClick={onClick}>
         {children}<Icon name="arrow" size={18} />
     </Link>;
 }
@@ -204,7 +207,9 @@ function SellRecommendation() {
                     {title && <div className="sell-recommendation-result">
                         <span className="sell-recommendation-result-icon"><Icon name={icon} size={25} /></span>
                         <div><h3>{title}</h3><p>{description}</p></div>
-                        <SellLink to={url}>{url === guideUrl ? 'View Guide' : 'Continue'}</SellLink>
+                        <SellLink to={url} onClick={() => dialogRef.current.close()}>
+                            {url === guideUrl ? 'View Guide' : 'Continue'}
+                        </SellLink>
                     </div>}
                 </div>
             </div>
@@ -235,6 +240,38 @@ function SellingGuidePreview() {
 }
 
 export default function Sell() {
+    const [params] = useSearchParams();
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [valuationOpen, setValuationOpen] = useState(false);
+    const [wasteValuationOpen, setWasteValuationOpen] = useState(false);
+    const selectedDevice = params.get('material');
+    const initialDevice = reusableDevices.includes(selectedDevice) ? selectedDevice : '';
+
+    useEffect(() => {
+        if (location.hash === '#electronics-valuation') {
+            setValuationOpen(true);
+            setWasteValuationOpen(false);
+        } else if (location.hash === '#waste-valuation') {
+            setWasteValuationOpen(true);
+            setValuationOpen(false);
+        }
+    }, [location.hash]);
+
+    function closeValuation() {
+        setValuationOpen(false);
+        if (location.hash === '#electronics-valuation') {
+            navigate({ pathname: location.pathname, search: location.search }, { replace: true });
+        }
+    }
+
+    function closeWasteValuation() {
+        setWasteValuationOpen(false);
+        if (location.hash === '#waste-valuation') {
+            navigate({ pathname: location.pathname, search: location.search }, { replace: true });
+        }
+    }
+
     return <div className="sell-page">
         <SellHero electronicsUrl={reuseUrl} wasteUrl={scrapUrl} />
         <div className="sell-sections shell">
@@ -271,5 +308,7 @@ export default function Sell() {
                 </details>)}
             </section>
         </div>
+        <ElectronicsValuationDialog open={valuationOpen} onClose={closeValuation} initialDevice={initialDevice} />
+        <SellWaste modalOpen={wasteValuationOpen} onModalClose={closeWasteValuation} />
     </div>;
 }

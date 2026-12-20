@@ -202,7 +202,7 @@ export function Selling() {
         <div className="ac-actions"><Filters rows={rows} labels={labels} selected={filter} set={setFilter} />
             <label className="ac-search"><Icon name="search" size={18} /><input type="search" aria-label="Search requests" placeholder="Search by request ID or item…" value={search} onChange={e => setSearch(e.target.value)} /></label>
         </div>
-        {!visible.length ? <Empty>No matching requests. <Link className="ac-go" to={scrap ? '/sell-waste' : '/sell-electronics'}>Get a valuation</Link></Empty> :
+        {!visible.length ? <Empty>No matching requests. <Link className="ac-go" to={scrap ? '/sell-waste' : '/sell#electronics-valuation'}>Get a valuation</Link></Empty> :
             <div className="ac-panel ac-table"><table><thead><tr><th>{scrap ? 'Waste Item' : 'Device'} / Request Details</th>
                 <th>Submitted Date</th><th>{scrap ? 'Est. Weight' : 'Quantity'}</th><th>Valuation Status</th><th>Pickup Status</th><th>Action</th></tr></thead>
                 <tbody>{visible.map(r => {

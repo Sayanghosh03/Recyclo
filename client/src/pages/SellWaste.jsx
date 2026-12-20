@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import RequestPage from '../features/waste-listings/RequestPage';
 import MaterialSelect from '../features/waste-listings/MaterialSelect';
+import BrandMark from '../components/layout/BrandMark';
 import impactMetrics from '../data/impactMetrics';
 import useSectionReveal from '../hooks/useSectionReveal';
 import encodePhoto from '../utils/encodePhoto';
@@ -234,20 +235,20 @@ function WasteProcessingPanel() {
     </div>;
 }
 
-export default function SellWaste() {
+export default function SellWaste({ modalOpen, onModalClose }) {
     const [params] = useSearchParams();
     const quantity = Number(params.get('quantity'));
     const initialMaterial = params.get('material');
     const [material, setMaterial] = useState(() => wasteCategories.includes(initialMaterial) ? initialMaterial : '');
+    const isModal = modalOpen !== undefined;
     const soldByWeight = scrapCategories.includes(material);
     const initialQuantity = soldByWeight ? Number.isFinite(quantity) && quantity >= 0.01 : Number.isSafeInteger(quantity) && quantity > 0;
     const [photos, setPhotos] = useState([]);
     const [preparingPhotos, setPreparingPhotos] = useState(false);
     const [photoError, setPhotoError] = useState('');
 
-    async function selectPhotos(event) {
-        const files = [...event.currentTarget.files];
-        event.currentTarget.value = '';
+    async function preparePhotos(files) {
+        if (!files.length || preparingPhotos) return;
         if (files.length + photos.length > 3) {
             setPhotoError('You can attach up to three photos.');
             return;
@@ -266,36 +267,48 @@ export default function SellWaste() {
         }
     }
 
-    const serializeValues = values => ({ ...values, photos: photos.map(photo => photo.data) });
+    function selectPhotos(event) {
+        const files = [...event.currentTarget.files];
+        event.currentTarget.value = '';
+        preparePhotos(files);
+    }
 
-    return <RequestPage eyebrow="Sell waste" title="Turn unwanted materials into value." description="Share what you have and request a valuation." endpoint="valuation"
-        hero={<SellWasteHero />} intro={<><AcceptedItems /><WhySellAndFaq /></>} sectionClassName="sell-waste-section"
-        formClassName="sell-waste-form" layoutClassName="sell-waste-form-layout" aside={<WasteProcessingPanel />}
-        submitLabel="Submit for Evaluation"
-        submitDisabled={preparingPhotos} serializeValues={serializeValues}
-        onSubmitted={() => { setPhotos([]); setPhotoError(''); }}>
-        <h2 id="sell-waste-form">Waste &amp; Scrap Valuation</h2>
-        <h3>Item details</h3>
-        <p className="sell-waste-form-wide sell-waste-form-intro">Selling a working or repairable device? <Link className="text-button" to="/sell-electronics">Sell Electronics</Link></p>
-        <MaterialSelect className="sell-waste-form-field" value={material} includeScrap onChange={event => setMaterial(event.target.value)} />
-        <label className="sell-waste-form-field">Item name<input name="productName" required maxLength={160} /></label>
+    function dropPhotos(event) {
+        event.preventDefault();
+        preparePhotos([...event.dataTransfer.files]);
+    }
+
+    const itemFields = <>
+        <MaterialSelect className="sell-waste-form-field" value={material} includeScrap requiredIndicator={isModal}
+            onChange={event => setMaterial(event.target.value)} />
+        <label className="sell-waste-form-field">Item name{isModal && <span aria-hidden="true"> *</span>}
+            <input name="productName" required maxLength={160} placeholder={isModal ? 'Enter item name' : undefined} />
+        </label>
         {!soldByWeight && <>
-            <label className="sell-waste-form-field">Brand and model (optional)<input name="brandModel" maxLength={160} /></label>
-            <label className="sell-waste-form-field">Item condition<select name="deviceCondition" defaultValue="" required>
-                <option value="" disabled>Select the item condition</option>
+            <label className="sell-waste-form-field">Brand and model (optional)<input name="brandModel" maxLength={160}
+                placeholder={isModal ? 'Enter brand and model' : undefined} /></label>
+            <label className="sell-waste-form-field">Item condition{isModal && <span aria-hidden="true"> *</span>}<select name="deviceCondition" defaultValue="" required>
+                <option value="" disabled>Select item condition</option>
                 <option>Working</option>
                 <option>Damaged</option>
                 <option>Not Working</option>
             </select></label>
         </>}
-        <label className="sell-waste-form-field">{soldByWeight ? 'Estimated weight (kg)' : 'Quantity'}
+        <label className={isModal ? 'sell-waste-form-field sell-waste-form-wide' : 'sell-waste-form-field'}>
+            {soldByWeight ? 'Estimated weight (kg)' : 'Quantity'}{isModal && <span aria-hidden="true"> *</span>}
             <input key={String(soldByWeight)} name="quantity" type="number" min={soldByWeight ? '0.01' : '1'} step={soldByWeight ? '0.01' : '1'}
-                defaultValue={initialQuantity ? quantity : undefined} required />
+                defaultValue={initialQuantity ? quantity : undefined} required placeholder={isModal ? 'e.g. 5 units or 10 kg' : undefined} />
         </label>
-        <label className="sell-waste-form-wide sell-waste-photo-upload">Upload product photographs (optional, up to 3)
-            <input type="file" accept="image/jpeg,image/png,image/webp" multiple
+        <label className={`sell-waste-photo-upload${isModal ? ' sell-waste-dialog-upload' : ''} sell-waste-form-wide`}
+            onDragOver={isModal ? event => event.preventDefault() : undefined} onDrop={isModal ? dropPhotos : undefined}>
+            Upload product photographs (optional, up to 3)
+            {isModal && <span className="sell-waste-upload-prompt">
+                <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 21V7m0 0-5 5m5-5 5 5M7 20v5h18v-5" /></svg>
+                <span><strong>Drag and drop photos here, or click to upload</strong><small>JPG, PNG or WebP · Up to 3 files</small></span>
+            </span>}
+            <input className={isModal ? 'sell-waste-dialog-file' : undefined} type="file" accept="image/jpeg,image/png,image/webp" multiple
                 disabled={photos.length >= 3 || preparingPhotos} onChange={selectPhotos} />
-            <small>JPEG, PNG or WebP; up to 8 MB per photo.</small>
+            {!isModal && <small>JPEG, PNG or WebP; up to 8 MB per photo.</small>}
         </label>
         {preparingPhotos && <p className="sell-waste-form-wide sell-waste-photo-status" role="status">Preparing photos…</p>}
         {photoError && <p className="sell-waste-form-wide sell-waste-photo-error" role="alert">{photoError}</p>}
@@ -308,11 +321,73 @@ export default function SellWaste() {
                 </button>
             </div>)}
         </div>}
-        <h3>Pickup and contact details</h3>
-        <label className="sell-waste-form-wide">Pickup address<textarea name="address" autoComplete="street-address" rows={3} maxLength={500} required /></label>
-        <label>Pickup PIN code<input name="pinCode" required inputMode="numeric" pattern="[0-9]{6}" placeholder="6-digit PIN code" /></label>
-        <label>Contact number<input name="phone" type="tel" autoComplete="tel" pattern="[0-9+\(\). \-]{7,20}" maxLength={20} required /></label>
-        <label className="sell-waste-form-wide">Additional description<textarea name="message" rows={4} maxLength={1200} /></label>
-        <p className="sell-waste-form-wide sell-waste-price-note">Final value depends on the type, condition and quantity or weight of the material, confirmed after inspection.</p>
+    </>;
+    const pickupFields = <>
+        <label className="sell-waste-form-wide">Pickup address{isModal && <span aria-hidden="true"> *</span>}
+            <textarea name="address" autoComplete="street-address" rows={3} maxLength={500} required
+                placeholder={isModal ? 'Enter pickup address' : undefined} />
+        </label>
+        <label>Pickup PIN code{isModal && <span aria-hidden="true"> *</span>}
+            <input name="pinCode" required inputMode="numeric" pattern="[0-9]{6}" placeholder={isModal ? 'Enter 6-digit PIN code' : '6-digit PIN code'} />
+        </label>
+        <label>Contact number{isModal && <span aria-hidden="true"> *</span>}
+            <input name="phone" type="tel" autoComplete="tel" pattern="[0-9+\(\). \-]{7,20}" maxLength={20} required
+                placeholder={isModal ? 'Enter contact number' : undefined} />
+        </label>
+        <label className="sell-waste-form-wide">Additional description
+            <textarea name="message" rows={isModal ? 3 : 4} maxLength={1200} placeholder={isModal ? 'Add any additional details (optional)' : undefined} />
+        </label>
+    </>;
+    const serializeValues = values => ({ ...values, photos: photos.map(photo => photo.data) });
+
+    return <RequestPage eyebrow="Sell waste" title="Turn unwanted materials into value." description="Share what you have and request a valuation." endpoint="valuation"
+        hero={<SellWasteHero />} intro={<><AcceptedItems /><WhySellAndFaq /></>} sectionClassName="sell-waste-section"
+        formClassName={isModal ? 'sell-waste-form sell-waste-dialog-form' : 'sell-waste-form'} layoutClassName="sell-waste-form-layout"
+        aside={isModal ? undefined : <WasteProcessingPanel />}
+        submitLabel={isModal ? 'Submit for evaluation' : 'Submit for Evaluation'}
+        submitAccessory={isModal ? <button className="sell-waste-dialog-cancel" type="button" onClick={onModalClose}>Cancel</button> : undefined}
+        submitAccessoryFirst={isModal} modalOpen={modalOpen} onModalClose={onModalClose}
+        dialogClassName={isModal ? 'sell-waste-dialog' : undefined}
+        dialogLabelledBy={isModal ? 'sell-waste-valuation-title' : undefined}
+        dialogCloseLabel="Close waste valuation"
+        submitDisabled={preparingPhotos} serializeValues={serializeValues}
+        onSubmitted={() => { setPhotos([]); setPhotoError(''); }}>
+        {isModal ? <>
+            <header className="sell-waste-dialog-titlebar">
+                <span className="sell-waste-dialog-brand"><BrandMark standalone /><strong>Recyclo</strong></span>
+                <span className="sell-waste-dialog-divider" aria-hidden="true" />
+                <h2 id="sell-waste-valuation-title">Waste &amp; Scrap Valuation</h2>
+            </header>
+            <div className="sell-waste-dialog-intro">
+                <p>Get an estimated value for your waste or scrap items.</p>
+                <p>Selling working or repairable electronics? <Link to="/sell#electronics-valuation">Sell Electronics</Link></p>
+            </div>
+            <section className="sell-waste-dialog-panel" aria-labelledby="sell-waste-item-details">
+                <h3 id="sell-waste-item-details">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a.6.6 0 0 1 0 .8Z" /><circle cx="7.5" cy="8" r="1.25" /></svg>
+                    Item details
+                </h3>
+                {itemFields}
+            </section>
+            <section className="sell-waste-dialog-panel sell-waste-dialog-pickup" aria-labelledby="sell-waste-pickup-details">
+                <h3 id="sell-waste-pickup-details">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v11H3zM15 10h4l3 3v4h-7z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="18.5" cy="19" r="1.5" /></svg>
+                    Pickup &amp; contact details
+                </h3>
+                {pickupFields}
+            </section>
+            <p className="sell-waste-form-wide sell-waste-price-note sell-waste-dialog-note">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></svg>
+                Final value depends on item type, condition and quantity or weight, confirmed after inspection.
+            </p>
+        </> : <>
+            <h2 id="sell-waste-form">Waste &amp; Scrap Valuation</h2>
+            <h3>Item details</h3>
+            <p className="sell-waste-form-wide sell-waste-form-intro">Selling a working or repairable device? <Link className="text-button" to="/sell#electronics-valuation">Sell Electronics</Link></p>
+            {itemFields}
+            <h3>Pickup and contact details</h3>
+            {pickupFields}
+            <p className="sell-waste-form-wide sell-waste-price-note">Final value depends on the type, condition and quantity or weight of the material, confirmed after inspection.</p>
+        </>}
     </RequestPage>;
 }

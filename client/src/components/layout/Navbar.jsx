@@ -19,7 +19,7 @@ export default function Navbar({ onSearch, user, checkingSession, onLogin, onSig
     cartOpen, headerRef, cartTriggerRef, searchProducts, searchLoading, searchError }) {
     const { key, pathname, search } = useLocation();
     const query = pathname === '/' || pathname.startsWith('/shop') ? new URLSearchParams(search).get('q') : '';
-    const onValuationPage = pathname === '/sell-waste' || pathname === '/sell-electronics';
+    const onValuationPage = pathname === '/sell-waste' || pathname === '/sell';
     const [menuOpen, setMenuOpen] = useState(false);
     const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark');
     const toggleRef = useRef(null);

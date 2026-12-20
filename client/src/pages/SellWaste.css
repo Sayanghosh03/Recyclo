@@ -865,6 +865,262 @@
     }
 }
 
+.sell-waste-dialog {
+    position: fixed;
+    width: min(calc(100% - 2rem), 62rem);
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #dfe9df;
+    border-radius: .9rem;
+    background: #fff;
+    color: #17241b;
+    box-shadow: 0 1.5rem 4rem rgb(6 25 15 / .28);
+}
+.sell-waste-dialog::backdrop {
+    background: rgb(37 55 44 / .56);
+    backdrop-filter: blur(5px);
+}
+.sell-waste-dialog .request-dialog-close {
+    top: .65rem;
+    right: .8rem;
+    width: 2.45rem;
+    height: 2.45rem;
+    color: #123a20;
+}
+.sell-waste-dialog .request-dialog-close:hover { background: #dcefdc; }
+.sell-waste-dialog-form.site-form {
+    max-width: none;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: .75rem 1rem;
+    margin: 0;
+    padding: 0 1.15rem 1.05rem;
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: none;
+}
+.sell-waste-dialog-titlebar {
+    grid-column: 1 / -1;
+    display: flex;
+    min-height: 4.1rem;
+    align-items: center;
+    gap: 1rem;
+    padding: .68rem 3.8rem .68rem 1.2rem;
+    background: #e7f2e5;
+}
+.sell-waste-dialog-brand {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: .28rem;
+    color: #0e3f22;
+    font-size: 1.45rem;
+    font-weight: 850;
+    letter-spacing: -.055em;
+}
+.sell-waste-dialog-brand .brand-mark {
+    width: 2rem;
+    height: 2rem;
+}
+.sell-waste-dialog-divider { width: 1px; height: 2.1rem; background: #91b99a; }
+.sell-waste-dialog-titlebar h2 {
+    color: #123c22;
+    font-size: clamp(1.45rem, 2.6vw, 2.15rem);
+    font-weight: 830;
+    letter-spacing: -.035em;
+    line-height: 1.1;
+}
+.sell-waste-dialog-intro {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: .15rem;
+    padding: 0 .1rem .25rem;
+    color: #25342b;
+    font-size: .96rem;
+    line-height: 1.45;
+}
+.sell-waste-dialog-intro a {
+    color: #145d31;
+    font-weight: 760;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+}
+.sell-waste-dialog-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: .68rem .85rem;
+    min-width: 0;
+}
+.sell-waste-dialog-pickup {
+    padding-left: 1rem;
+    border-left: 1px solid #d3ddd4;
+}
+.sell-waste-dialog-panel > h3 {
+    grid-column: 1 / -1;
+    display: flex;
+    min-height: 2.35rem;
+    align-items: center;
+    gap: .6rem;
+    margin: 0;
+    padding: .42rem .7rem;
+    border-radius: .48rem;
+    background: #e9f3e7;
+    color: #174527;
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+.sell-waste-dialog-panel > h3 svg {
+    width: 1.45rem;
+    height: 1.45rem;
+    fill: none;
+    stroke: #177a35;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+.sell-waste-dialog-form.site-form .sell-waste-form-field,
+.sell-waste-dialog-form.site-form .sell-waste-dialog-panel > label {
+    min-width: 0;
+    gap: .32rem;
+    color: #17251d;
+    font-size: .86rem;
+    font-weight: 740;
+}
+.sell-waste-dialog-form.site-form :is(input, select, textarea) {
+    width: 100%;
+    min-height: 2.4rem;
+    padding: .48rem .7rem;
+    border: 1px solid #acb7b0;
+    border-radius: .45rem;
+    background: #fff;
+    color: #26332b;
+    font-size: .88rem;
+    font-weight: 450;
+}
+.sell-waste-dialog-form.site-form :is(input, select, textarea)::placeholder { color: #68746c; opacity: 1; }
+.sell-waste-dialog-form.site-form textarea { min-height: 4.1rem; resize: vertical; }
+.sell-waste-dialog-form.site-form :is(input, select, textarea):focus-visible {
+    outline: 2px solid #287546;
+    outline-offset: 2px;
+}
+.sell-waste-dialog-form.site-form .sell-waste-dialog-upload {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: .42rem;
+    min-height: 5.2rem;
+    padding: .5rem .65rem;
+    border: 1px dashed #7ebd86;
+    border-radius: .55rem;
+    background: #f7fbf6;
+}
+.sell-waste-upload-prompt {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    gap: .6rem;
+    color: #202b23;
+    text-align: left;
+}
+.sell-waste-upload-prompt svg {
+    width: 2rem;
+    height: 2rem;
+    fill: none;
+    stroke: #16833c;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+.sell-waste-upload-prompt strong { display: block; font-size: .8rem; font-weight: 740; }
+.sell-waste-upload-prompt small { display: block; margin-top: .12rem; color: #57645b; font-size: .73rem; font-weight: 450; }
+.sell-waste-dialog-form.site-form .sell-waste-photo-upload input[type="file"] {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.sell-waste-dialog-upload:focus-within { outline: 2px solid #287546; outline-offset: 2px; }
+.sell-waste-dialog-form .sell-waste-photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
+.sell-waste-dialog-form .sell-waste-photo-preview button { margin: .1rem .35rem; }
+.sell-waste-dialog-note {
+    display: flex;
+    min-height: 3.2rem;
+    align-items: center;
+    gap: .65rem;
+    margin: 0;
+    padding: .55rem .75rem;
+    border: 0;
+    border-radius: .55rem;
+    background: #e9f3e7;
+    color: #25382a;
+    font-size: .82rem;
+    line-height: 1.4;
+}
+.sell-waste-dialog-note svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: none;
+    fill: none;
+    stroke: #16833c;
+    stroke-linecap: round;
+    stroke-width: 1.8;
+}
+.sell-waste-dialog-form.site-form .request-submit-actions {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 1.1rem;
+    margin: 0;
+}
+.sell-waste-dialog-form.site-form .request-submit-actions > button {
+    min-height: 2.75rem;
+    padding: .58rem 1rem;
+    border-radius: .5rem;
+    font-size: .93rem;
+}
+.sell-waste-dialog-form.site-form .request-submit-actions > .lime {
+    min-width: 15rem;
+    background: #146331;
+    color: #fff;
+}
+.sell-waste-dialog-form.site-form .request-submit-actions > .lime:hover { background: #0d4c25; }
+.sell-waste-dialog-cancel {
+    border: 0 !important;
+    background: transparent !important;
+    color: #146331 !important;
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: .16em;
+}
+.sell-waste-dialog-cancel:hover { color: #0b481f !important; }
+.sell-waste-dialog-form.site-form .request-error { grid-column: 1 / -1; margin: 0; }
+
+@media (max-width: 47rem) {
+    .sell-waste-dialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
+    .sell-waste-dialog-form.site-form { grid-template-columns: minmax(0, 1fr); gap: .7rem; padding-inline: .8rem; }
+    .sell-waste-dialog-titlebar { gap: .65rem; padding: .65rem 3.3rem .65rem .8rem; }
+    .sell-waste-dialog-brand { font-size: 1.15rem; }
+    .sell-waste-dialog-brand .brand-mark { width: 1.65rem; height: 1.65rem; }
+    .sell-waste-dialog-titlebar h2 { font-size: clamp(1.2rem, 5vw, 1.65rem); }
+    .sell-waste-dialog-intro { font-size: .87rem; }
+    .sell-waste-dialog-pickup { padding-left: 0; border-left: 0; }
+    .sell-waste-dialog-note,
+    .sell-waste-dialog-form.site-form .request-submit-actions { grid-column: 1; }
+    .sell-waste-dialog-form.site-form .request-submit-actions { justify-content: space-between; gap: .5rem; }
+    .sell-waste-dialog-form.site-form .request-submit-actions > .lime { min-width: 0; flex: 1; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sell-waste-action,
     .sell-waste-category,
